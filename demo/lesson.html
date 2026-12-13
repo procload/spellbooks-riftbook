@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0eee9">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Study the changes with your favorite teachers, then play them in the interactive tab.">
+<title>Deal · Buffalo ’89 | Riftbook Sessions</title>
+<link rel="icon" href="pick.svg">
+<link rel="preload" href="fonts/AveriaLibre-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Rubik-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="session.css">
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="concert.css">
+</head>
+<body>
+<header class="top wrap lessonTop">
+  <a class="brand brandLink" href="./" aria-label="Riftbook songbook"><img src="pick.svg" width="37" height="42" alt="">Riftbook</a>
+  <nav aria-label="Study mode">
+    <button id="watchMode" class="navBtn active" aria-pressed="true">Watch</button>
+    <button id="lessonMode" class="navBtn" aria-pressed="false">Solo tab</button>
+    <button id="practiceMode" class="navBtn" aria-pressed="false">Practice</button>
+  </nav>
+  <div class="topTools">
+    <a class="homeLink" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Songs</a>
+    <div class="hair"></div>
+    <button id="instructors" title="For instructors" aria-label="For instructors"><i data-icon="board"></i><span>For instructors</span></button>
+    <button id="help" class="iconBtn" aria-label="Lesson guide and credits" title="Lesson guide and credits"><i data-icon="help"></i></button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel planCard" id="planCard" hidden>
+    <i data-icon="ear"></i>
+    <div class="planWords"><h2 id="planHeading">From your Deal practice</h2><p id="planMessage"></p></div>
+    <div class="planAction"><button id="viewPlan">See plan</button><button class="cta" id="startPlan">Practice 3 phrases</button></div>
+  </section>
+  <section id="watch" aria-label="Deal video lesson">
+    <div class="cinema">
+      <div class="projection">
+        <div id="stage">
+          <div id="cover">
+            <div class="coverWords">
+              <div class="ticket">BUFFALO <span>✦</span> JUL 4, 1989</div>
+              <h1>Deal</h1><div class="byline">Grateful Dead</div>
+              <div class="coverActions">
+                <button id="watchStart"><i data-icon="play"></i><span>Play lesson</span></button>
+                <button type="button" id="liveFilm" aria-haspopup="dialog" aria-controls="modal"><i data-icon="film"></i>Concert film</button>
+              </div>
+            </div>
+          </div>
+          <div id="playerMount" hidden></div>
+          <div id="offline" hidden>
+            <div class="unavailable">
+              <h2 id="offlineTitle">Watch on YouTube</h2>
+              <p id="reason"></p>
+              <div class="recover"><a id="direct" target="_blank" rel="noopener" class="cta">Open on YouTube</a><button id="retry">Retry here</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="vdeck">
+          <button id="showExercise" aria-label="Try this chapter on guitar"><i data-icon="ear"></i>Try it</button>
+          <div class="transport">
+            <button class="iconBtn" id="vprev" title="Previous chapter" aria-label="Previous chapter"><i data-icon="previous"></i></button>
+            <button id="vplay" class="primaryPlay" aria-label="Play video" title="Play or pause (Space)"><i data-icon="play"></i></button>
+            <button class="iconBtn" id="vnext" title="Next chapter" aria-label="Next chapter"><i data-icon="next"></i></button>
+          </div>
+          <div class="vtime">
+            <span id="vcurrent">0:00</span>
+            <div class="splice">
+              <div id="segments" aria-hidden="true"></div>
+              <input type="range" id="vscrub" aria-label="Position across all chapters" min="0" max="688" step=".1" value="0">
+              <output id="vtip" hidden></output>
+            </div>
+            <span id="vtotal">11:28</span>
+          </div>
+          <button class="deckBtn" id="vloop" aria-label="Loop chapter" aria-pressed="false" title="Loop this chapter (L)"><i data-icon="loop"></i><span>Loop</span></button>
+        </div>
+      </div>
+      <div class="source">
+        <a id="sourceLink" href="https://www.youtube.com/watch?v=E9KvrpEmU2c&amp;t=51s" target="_blank" rel="noopener">
+          <svg class="yt" viewBox="0 0 30 21" aria-hidden="true"><rect x="0" y="0" width="30" height="21" rx="5.8" fill="#c33823"/><path d="M12 5.75V15.25L20 10.5Z" fill="#fff"/></svg>
+          <span id="credit"></span><span id="clipTimes"></span><i data-icon="link"></i>
+        </a>
+        <button id="references">All sources</button>
+      </div>
+      <div id="videoNotice" role="status" hidden></div>
+    </div>
+    <aside class="panel chapters" aria-label="Video chapters">
+      <div class="queueTop"><h2>Lesson chapters</h2>
+        <button class="editControl" id="editQueue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4zM14 6l4 4"/></svg>Edit</button>
+      </div>
+      <div id="queue"></div>
+      <div class="advance"><span id="queueMeta"></span><button role="switch" aria-checked="true" id="auto">Auto-advance<span class="lever" aria-hidden="true"></span></button></div>
+    </aside>
+    <section id="bridge" class="panel" aria-label="Try this on your guitar">
+      <div class="bridgeCue">
+        <div class="bridgeTitle"><i data-icon="ear"></i><h2 id="bridgeName"></h2></div>
+        <p id="bridgeText"></p>
+      </div>
+      <div class="study">
+        <div class="chordLine" id="chordLine" aria-label="Practice bars"></div>
+        <div class="studyActions">
+          <button class="cta" id="slowLoop"></button>
+          <button class="openTab" id="goTab"><i data-icon="tab"></i>Open tab</button>
+        </div>
+      </div>
+    </section>
+  </section>
+  <div id="studio" hidden>
+  <section class="record" aria-label="Deal, verse solo player">
+    <div class="art">
+      <div class="recordTitle"><h1>Deal</h1>
+        <div class="artist">Grateful Dead</div>
+        <div class="details">
+          <span><i data-icon="notes"></i>A major</span><span><i data-icon="metro"></i>137 BPM</span><span><i data-icon="fork"></i>Standard<span class="longTune">&nbsp;tuning</span></span>
+        </div>
+      </div>
+      <button class="filmBtn" id="film" aria-label="Concert film" aria-haspopup="dialog" aria-controls="modal"><i data-icon="play"></i><span><span class="longFilm">Concert </span>film</span></button>
+    </div>
+    <div class="deck">
+      <div class="transport">
+        <button class="iconBtn" id="prev" title="Previous phrase" aria-label="Previous phrase"><i data-icon="previous"></i></button>
+        <button id="play" class="primaryPlay" aria-label="Play solo" title="Play or pause (Space)"><i data-icon="play"></i></button>
+        <button class="iconBtn" id="next" title="Next phrase" aria-label="Next phrase"><i data-icon="next"></i></button>
+      </div>
+      <div class="scrub">
+        <span id="elapsed">0:00</span>
+        <div class="track" id="track">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input id="seek" aria-label="Solo position" type="range" min="0" step="0.001" max="62.889" value="0" aria-valuetext="0 minutes 0 seconds">
+          <output id="bubble" hidden></output>
+        </div>
+        <span>1:03</span>
+      </div>
+      <div class="deckTools">
+        <div class="popWrap">
+          <button class="deckBtn" id="rate" aria-label="Playback speed 1×" aria-expanded="false" aria-controls="speedPop"><span id="rateLabel">1×</span><i data-icon="down"></i></button>
+          <div class="popup" id="speedPop" hidden><h4>Playback speed</h4><div id="speeds" class="choices"></div></div>
+        </div>
+        <div class="hair"></div>
+        <button class="deckBtn" id="loop" aria-pressed="false" aria-label="Loop selected phrase" title="Loop this phrase (L)"><i data-icon="loop"></i><span>Loop</span></button>
+        <div class="popWrap">
+          <button id="mix" class="iconBtn" aria-label="Mix and volume" title="Mix and volume" aria-expanded="false" aria-controls="mixPop"><i data-icon="speaker"></i></button>
+          <div class="popup" id="mixPop" hidden>
+            <h4>Listen to</h4><div id="mixes" class="choices"></div>
+            <div class="volume"><button class="iconBtn" id="mute" aria-label="Mute"><i data-icon="speaker"></i></button><input type="range" id="level" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="cuebar" class="cuebar" hidden></div>
+  <div class="work">
+    <section class="panel score" id="learn" aria-label="Interactive score">
+      <div class="scoreHead">
+        <div class="switch" aria-label="Score view">
+          <button class="switchBtn active" id="tabBtn" aria-pressed="true"><i data-icon="tab"></i>Guitar tab</button>
+          <button class="switchBtn" id="neckBtn" aria-pressed="false"><i data-icon="neck"></i>Fretboard</button>
+        </div>
+        <div class="paging">
+          <button class="iconBtn" id="barPrev" aria-label="Previous bars"><i data-icon="left"></i></button>
+          <span id="barLabel">Bars 1–2</span>
+          <button class="iconBtn" id="barNext" aria-label="Next bars"><i data-icon="right"></i></button>
+        </div>
+      </div>
+      <div class="notation">
+        <div id="tabSurface" aria-label="Standard tuning, high E on top. Select a fret number to hear a note."></div>
+        <div id="neckSurface" hidden></div>
+        <div class="overlayText" id="noteInfo" hidden></div>
+      </div>
+      <div class="teaching">
+        <i data-icon="tip"></i>
+        <div class="copy"><h2 id="lessonHeading">The opening rake</h2><p id="lessonCue"></p><div id="signed" hidden></div></div>
+        <button class="textBtn" id="try">Try it <i data-icon="right"></i></button>
+      </div>
+    </section>
+    <section class="panel practice" id="practice" hidden aria-label="Practice exercise"></section>
+    <aside class="panel phrases">
+      <div class="phraseHead"><h2>Solo phrases</h2><span id="progress"></span></div>
+      <div id="phraseList"></div>
+    </aside>
+  </div>
+  </div>
+  <footer><div><strong>Riftbook</strong><span> by Spellbooks</span></div><button id="sources">Buffalo ’89 <span aria-hidden="true">·</span> Credits <i data-icon="info"></i></button></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="modalTop"><span id="kicker"></span><button id="dismiss" class="iconBtn" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<audio id="trackAudio" preload="metadata" playsinline></audio>
+<audio id="smallAudio" preload="none" playsinline></audio>
+<div id="toast" hidden role="status"></div>
+<script src="memory.js"></script><script src="score.js"></script><script src="brown-score.js"></script>
+<script src="brown.js"></script><script src="select.js"></script><script src="lesson.js"></script><script src="player.js"></script><script src="practice.js"></script><script src="panels.js"></script>
+<script src="chapters.js"></script><script src="session.js"></script><script src="editor.js"></script>
+<script src="concert-score.js"></script><script src="clock.js"></script><script src="chart.js"></script><script src="match-panel.js"></script><script src="concert.js"></script>
+<script src="transfer.js"></script>
+</body>
+</html>

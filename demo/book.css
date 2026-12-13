@@ -1,0 +1,178 @@
+.songbook .top{display:flex;justify-content:space-between}
+.songbook .topTools button{font-weight:460}
+#historyBtn .ic{width:21px}
+.shelfHeading,.strip,.album .openBook,.carry,.carryText,.historyList a,.historyList h3,.planCard,.homeLink,.planAction,.pathLabel{display:flex;align-items:center}
+.shelfHeading{margin:32px 0 21px;gap:22px;justify-content:space-between}
+.shelfHeading h1{font:700 clamp(2.6rem,4vw,3.75rem)/1.06 var(--display);letter-spacing:-.049em;-webkit-text-stroke:.66px}
+#countLabel{font:400 .98rem var(--mono);color:var(--moss);text-align:right}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:21px}
+.album{min-width:0;overflow:hidden;border-radius:17px;background:var(--panel);box-shadow:0 2px 3px #2431190b,0 0 0 1px #152d2045}
+.poster{display:flex;align-items:center;aspect-ratio:1.68;container-type:inline-size;position:relative;isolation:isolate;text-decoration:none;color:var(--cream)}
+.poster:before,.poster:after{position:absolute;content:"";inset:0;z-index:-1}
+.poster:before{background:#173120 url('deal.webp') 54% 50% / cover;transition:transform .4s ease}
+.poster:after{background:linear-gradient(90deg,#0c2014f7,#0b2115ce 25%,#12221561 51%,transparent 65%),linear-gradient(0deg,#08191085,transparent 34%)}
+.blue .poster:before{background-image:url('cabin.webp');background-position:50% 50%}
+.blue .poster:after{background:linear-gradient(90deg,#071c22fa 0%,#081e24e9 23%,#0c2225b8 40%,#05142105 65%),linear-gradient(0deg,#0016198f,transparent 32%)}
+.poster{overflow:hidden}
+.poster:focus-visible{outline-offset:-5px;outline:3px solid #ffba80}
+.jacket{position:absolute;left:6%;top:13%;text-shadow:0 2px 7px #09201148}
+.gig{font:400 2.43cqw/1.3 var(--mono);color:#ffdfa7;letter-spacing:.054em}
+.gig span{color:#eda35b}
+.jacket h2{display:flex;align-items:flex-end;font:700 16cqw/.94 var(--display);margin-left:-.034em;letter-spacing:-.043em;-webkit-text-stroke:.2cqw;margin-top:4.4cqw;min-height:16cqw}
+.blue .jacket h2{font-size:9cqw;line-height:.94;letter-spacing:-.047em;-webkit-text-stroke:.09cqw;margin-top:3.48cqw}
+.musician{font:700 4.95cqw/1.2 var(--display);letter-spacing:-.035em;margin-top:1.6cqw}
+.album .openBook{position:absolute;left:6%;bottom:11.5%;border-radius:40px;background:var(--cream);color:var(--ink);font-weight:550;justify-content:center;padding:0 clamp(15px,3.85cqw,25px);min-height:clamp(39px,8.05cqw,49px);font-size:clamp(.91rem,2.95cqw,1.08rem)}
+.strip{height:74px;gap:16px;padding:0 21px}
+.preview{border-radius:50%;background:var(--clay);color:var(--cream);height:43px;width:43px;flex-shrink:0}
+.preview .ic{height:21px;width:21px}
+.strip .miniWave{display:block;min-width:0;height:34px;flex:1;width:0}
+.strip .key,.strip .speed{font-weight:460;letter-spacing:-.02em;white-space:nowrap}
+.strip .speed{border-left:1px solid #aeb3a6;padding-left:16px}
+.carry{gap:26px;justify-content:space-between;margin:26px 0 27px;padding:23px 27px}
+.carryText{gap:19px}
+.carry .ic{height:36px;width:36px;stroke-width:1.5;color:var(--clay)}
+.carry h2,.planCard h2{font:700 1.52rem/1.12 var(--display);letter-spacing:-.032em}
+.carry p,.planCard p{margin-top:6px;text-wrap:pretty;color:#354a3a}
+.carry .cta,.planAction{flex-shrink:0}
+.songbook footer{font-size:.89rem;padding-top:20px}
+.historyList{margin-top:22px}
+.historyList h3,.historyList a{justify-content:space-between}
+.historyList h3{padding-bottom:7px}
+.historyList small{font:400 .84rem var(--mono);color:var(--moss)}
+.historyList a{min-height:42px;text-decoration:none;border-top:1px solid var(--line);gap:12px}
+.historyList a span{font-weight:450}
+.historyList .state-independent{color:#116034}
+.historyList .state-guided,.historyList .state-review{color:var(--hot)}
+/* Both lessons use the same physical controls, with distinct jacket art. */
+.brandLink{color:var(--ink);text-decoration:none}
+.homeLink{min-height:44px;text-decoration:none;gap:7px;color:var(--ink);font-weight:470}
+.homeLink svg{width:20px;height:20px}
+.lessonTop .topTools{gap:16px}
+.lessonTop .topTools #instructors{min-width:40px}
+.lessonTop .topTools #instructors span{display:none}
+.bew #cover,.bew #offline{background-image:url('cabin.webp');background-position:51% 52%}
+.bew #cover:before{background:linear-gradient(90deg,#081d24f2 0%,#0d2126e0 27%,#0d2126a8 41%,transparent 59%),linear-gradient(0deg,#001b2166,transparent 28%)}
+.bew .projection,.bew .record{background:#102b31}
+.bew .coverWords h1{font-size:9.25cqw;letter-spacing:-.047em;line-height:.92;-webkit-text-stroke:.1cqw;margin-top:3.4cqw;margin-bottom:1.65cqw}
+.bew .coverWords .byline{font-size:max(4.55cqw,1.25rem)}
+.coverActions{display:flex;gap:clamp(8px,1.9cqw,16px);align-items:center;margin-top:4.65cqw}
+.coverActions #watchStart{margin-top:0}
+#liveFilm:not([hidden]){display:inline-flex;min-height:clamp(40px,6.25cqw,50px);align-items:center;gap:.44em;font-weight:500;font-size:clamp(.85rem,2.13cqw,1.05rem);padding:0 clamp(12px,2.4cqw,22px);border:1px solid #faeed7a6;background:#061f27bc;color:var(--cream);border-radius:40px;text-decoration:none}
+#liveFilm:hover{background:#061f27ed}
+#liveFilm .ic{width:1em;height:1em}
+@container (max-width:305px){#liveFilm:not([hidden]){font-size:.77rem;padding:0 9px}}
+.bew .art{background:#0c1f24}
+.bew .art:before{background-image:url('cabin.webp');background-position:100% 50%}
+.bew .art:after{background:linear-gradient(90deg,#0b1d23,#0b1e23f2 19%,#0a202466 44%,transparent 62%)}
+.bew .recordTitle h1{font-size:clamp(3.1rem,5.25vw,4.3rem);letter-spacing:-.045em;line-height:.94;-webkit-text-stroke:1px}
+.bew .recordTitle .artist{margin-top:6px;font-size:clamp(1.37rem,2.36vw,1.91rem)}
+.bew .art .details{margin-top:12px}
+.bew .filmBtn{background:#0b252be8}
+.planCard{margin:19px 0 -5px;gap:18px;padding:15px 20px;justify-content:space-between;background:#e5ebe3;border-color:#a3b09f}
+.planCard .ic{color:#285647;width:28px;height:28px}
+.planCard .planWords{flex:1}
+.planCard h2{font-size:1.35rem}
+.planCard p{margin-top:3px;font-size:.968rem}
+.planAction{gap:12px}
+#viewPlan{font-weight:460;min-height:40px;text-decoration:underline;text-underline-offset:4px}
+.pathLabel{font-size:.9rem;color:#2d5d45;font-weight:500;gap:9px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.pathLabel small{font:400 .82rem var(--mono)}
+#practice .handoff{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.handoff a{font-size:.97rem;font-weight:530}
+.planList{margin:15px 0;padding:0;list-style:none}
+.planList button{display:block;width:100%;text-align:left;padding:13px 4px;border-top:1px solid var(--line);color:var(--hot)}
+.planList small{display:block;color:var(--moss);margin-top:4px;font-size:.92rem;font-weight:400}
+@media(hover:hover){
+ .poster:hover:before{transform:scale(1.025)}
+ .poster:hover .openBook{background:#ffe4ad}
+ .preview:hover,.cta:hover{background:#9a3415}
+ .homeLink:hover,.historyList a:hover span{text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:1030px){
+ .strip{padding:0 14px;gap:10px;height:65px}.strip .speed{padding-left:10px}
+ .carry{gap:16px;padding:18px 20px}.carryText{gap:13px}
+ .shelf{gap:16px}.planCard{padding:13px 16px;gap:11px}
+ .planAction{flex-direction:column-reverse;gap:0}#viewPlan{min-height:33px}
+}
+@media(max-width:890px){
+ .lessonTop .topTools{gap:10px}.shelfHeading{margin:23px 0 17px}
+ .strip .key,.strip .speed{font-size:.9rem}.gig{font-size:clamp(.68rem,2.43cqw,.93rem)}
+ .planCard{margin-bottom:0}.carry h2{font-size:1.37rem}
+}
+@media(max-width:760px){
+ .songbook .top{display:flex;flex-wrap:nowrap;height:66px;padding:0;gap:5px}
+ .shelf{grid-template-columns:1fr;gap:18px}
+ .songbook .wrap{width:min(94%,590px)}
+ .poster{aspect-ratio:2.05}.jacket{top:10%;left:5%}.jacket h2{margin-top:2.1cqw;font-size:14.9cqw;min-height:14.9cqw}
+ .blue .jacket h2{margin-top:1.96cqw;font-size:8.1cqw}.musician{margin-top:1.1cqw;font-size:4.8cqw}
+ .album .openBook{left:5%;bottom:9%;min-height:clamp(38px,7.5cqw,45px)}
+ .strip{height:60px;gap:13px}.strip .speed{padding-left:13px}
+ .preview{height:40px;width:40px}.strip .miniWave{height:32px}
+ .carry{margin:18px 0 21px;flex-direction:column;align-items:stretch;gap:12px}
+ .carryText{align-items:flex-start}.carryText .ic{width:27px;height:27px}
+ .carry .cta{align-self:flex-start;margin-left:40px}
+ .songbook footer{padding-top:15px;font-size:.81rem}
+ .planCard{flex-wrap:wrap;gap:9px;margin:12px 0 3px;padding:14px}.planAction{width:100%;flex-direction:row-reverse;justify-content:flex-end;gap:18px}
+ .planCard .ic{display:none}
+ .planAction .cta{font-size:.94rem;min-height:41px}
+ .planCard p{font-size:.92rem}
+ .bew .recordTitle h1{font-size:clamp(2.25rem,6.45vw,3.16rem)}
+ .bew .art:before{background-position:50% 55%}
+}
+@media(max-width:620px){
+ .bew .art .details{margin-top:0}
+ .bew .art:after{background:linear-gradient(90deg,#081d24f5,#0d2126dc 28%,#0d21268c 49%,transparent 76%),linear-gradient(0deg,#001b21d3,transparent 34%)}
+ .bew .recordTitle .artist{font-size:1.32rem}
+ .lessonTop .topTools{gap:8px}
+ #instructors .ic{display:block!important}
+ #help .ic{width:23px;height:23px}
+ .homeLink{font-size:.92rem;gap:5px}
+}
+@media(max-width:490px){
+ .shelfHeading{margin:21px 0 14px}.shelfHeading h1{font-size:2.29rem}
+ #countLabel{font-size:.82rem;max-width:48%}
+ .poster{aspect-ratio:1.83}
+ .jacket{top:10.5%}.jacket h2{margin-top:2.9cqw;font-size:15.1cqw}
+ .blue .jacket h2{font-size:8.5cqw;margin-top:2.3cqw}
+ .album .openBook{bottom:9.5%;font-size:.88rem;min-height:37px;padding:0 15px}
+ .songbook .topTools{gap:10px}.songbook .topTools button{font-size:.88rem}
+ .carry{padding:15px}.carry h2{font-size:1.28rem}.carry p{font-size:.95rem}
+ .bew .art:before{background-size:cover;background-position:49% 50%}
+ .bew .recordTitle h1{font-size:8.8vw}.bew .ticket{font-size:2.65cqw}
+ .bew .coverWords h1{font-size:9.4cqw;margin:3.2cqw 0 2cqw}
+ .bew .coverWords .byline{font-size:1.14rem}
+ .homeLink svg{width:17px}.lessonTop .topTools{gap:6px}
+ .lessonTop .topTools #instructors{min-width:34px}
+}
+@media(max-width:370px){
+ .topTools .hair{display:none}
+ .shelfHeading h1{font-size:2.08rem}
+ .songbook .topTools button{font-size:.83rem}
+ .songbook .topTools .ic:not(.ic-help){width:18px;height:18px}
+ .strip{gap:9px;padding:0 11px}.strip .speed{padding-left:9px}
+ .jacket h2{margin-top:2cqw}
+ .album .openBook{min-height:34px;font-size:.82rem;bottom:8%}
+ .carryText .ic{display:none}.carry .cta{margin-left:0}
+ .homeLink svg{display:none}.planAction{gap:10px}
+ .bew .coverWords h1{font-size:9.35cqw;margin:3cqw 0 1.5cqw}
+}
+.build{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 0 8px}
+.build h2{font:1.6rem var(--display);margin:0 0 6px}
+.build p{color:var(--moss);line-height:1.48;margin:0;max-width:610px}
+.build a{color:var(--hot);text-underline-offset:3px}
+.build .repo{flex:none;border:1px solid var(--stick);border-radius:28px;padding:12px 20px;text-decoration:none;color:var(--ink);font-weight:500}
+.build .repo:hover{background:var(--ink);color:white}
+@media(max-width:660px){.build{align-items:start;flex-direction:column}.songbook footer{flex-wrap:wrap;gap:8px}}
+.build details{margin-top:12px;max-width:610px}
+.build summary{cursor:pointer;color:var(--hot);font-weight:500}
+.build summary:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+.build details p{margin-top:10px}
+.build blockquote{margin:12px 0;padding:4px 0 4px 16px;border-left:3px solid var(--clay);line-height:1.55}
+.build code{font: .95em var(--mono)}
+.sourceCode{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-underline-offset:4px}
+@media(max-width:560px){
+ .songbook #historyBtn span,.songbook .topTools .hair{display:none}
+ .songbook #historyBtn{width:38px}
+ .songbook .topTools{gap:6px}
+ .sourceCode{font-size:.94rem;margin-right:4px}
+}

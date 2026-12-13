@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "spellbooks-riftbook",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "workers_dev": false,
+  "preview_urls": true,
+  "previews": {},
+  "routes": [
+    {
+      "pattern": "riftbook.spellbooks.ai",
+      "zone_name": "spellbooks.ai",
+      "custom_domain": true
+    }
+  ]
+}

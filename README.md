@@ -1,27 +1,46 @@
-# Riftbook
+# Riftbook by Spellbooks
 
-Build an interactive guitar lesson from a local recording or a timed score. Riftbook generates one offline HTML file with synchronized tablature, a fretboard, phrase navigation, looping, speed controls and a synthesized guitar guide.
+[Open the songbook](https://riftbook.spellbooks.ai/) · [Deal](https://riftbook.spellbooks.ai/lesson?song=deal) · [Brown-Eyed Women](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women) · [MIT software](LICENSE)
 
-[Play the two full studies](https://riftbook.procload.chatgpt.site/) · [Deal](examples/deal.json) · [Brown-Eyed Women](examples/brown-eyed-women.json)
+Riftbook is open-source infrastructure for generative music education. Start with a phrase you want to play. Listen for the note that lands when the chord changes. Find it on your guitar, then try landing on the same note somewhere else on the neck.
 
-## Give it to Codex
+The CLI turns a timed score or local recording into a single HTML lesson with playable tab, a synchronized fretboard, a synthesized guide, measure loops and speed controls. The [Codex skill](.agents/skills/riftbook-lesson/SKILL.md) helps you write the exercise, check the fingering and test the result. The CLI runs without an API key, account, network call or npm install.
 
-Open this repository in Codex. The repository instructions point to [the lesson skill](.agents/skills/riftbook-lesson/SKILL.md). Try this prompt.
+## Try the full songbook
 
-> Use $riftbook-lesson to make an interactive study from work/my-take.wav. It's my single-note lead over E, A, B and E at 96 BPM. I struggle to land on chord tones. Give me two four-bar loops with a specific listening goal. Build and check the lesson, then show me how to play along.
+The live demo is a noncommercial study of two Grateful Dead performances. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Solo tab**. Tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch on another string or fret.
 
-No API key, package install or hosted account is needed by Riftbook. The agent runs in your existing environment. Node.js 20+ is required. Install FFmpeg for local audio or video analysis.
+Open **Brown-Eyed Women** to try the same skill in E major. Your answers in Deal shape a three-phrase plan. Practice history, saved cues and chapter edits live in this browser on this origin. They do not follow you to another device, a preview or a new hostname.
 
-## Play an example
+**Concert film** opens the original YouTube player with an interactive concert chart. Jump to a solo, loop a bar or use **Timing** to nudge the chart. **Concert audio** streams the audience tape from Internet Archive. **Local file** accepts your own compatible audio or video. The Capitol Theatre study also matches files by sound, offers manual cues and can listen to eight seconds of speaker audio with microphone permission. The Buffalo study uses its film cue and manual timing. Use the same performance. Another performance will not stay in sync.
+
+The browser analyzes selected files and microphone samples locally. External streams contact YouTube or Internet Archive and depend on their availability, playback policies and regional restrictions. The official Buffalo film can block embedding. Choose **Watch on YouTube** at the selected time, **Play concert audio** for the synchronized audience tape, or **Local file**. The two generated [Deal](https://riftbook.spellbooks.ai/engine/deal/) and [Brown-Eyed Women](https://riftbook.spellbooks.ai/engine/brown-eyed-women/) pages run offline once saved. They use the compact CLI player. The full curated experience, teacher chapters and cross-song exercises live in [demo/](demo/).
+
+## Install and play an example
+
+Use Node.js 20 or newer for the standalone CLI. Install FFmpeg on your PATH for local audio analysis, transcription and matching. Use Node 24 for the full development setup.
 
 ```sh
 git clone https://github.com/procload/spellbooks-riftbook.git
 cd spellbooks-riftbook
-node bin/riftbook.cjs build examples/brown-eyed-women.json
-node bin/riftbook.cjs serve
+node bin/riftbook.cjs --help
+node bin/riftbook.cjs validate examples/deal.json
+node bin/riftbook.cjs build examples/deal.json -o out/deal
+node bin/riftbook.cjs build examples/brown-eyed-women.json -o out/brown
+node bin/riftbook.cjs serve out/deal
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/) or open `out/index.html` directly. Click a fret to hear it. Try looping a measure at 0.75×. The same CLI builds `examples/deal.json`. The full hosted songbook also includes instructor chapters, ear checks and concert playback. The generated lessons have a smaller, offline player and link to the teachers on YouTube.
+Open [localhost:4173](http://127.0.0.1:4173/) or open either generated `index.html` directly. The server listens on loopback and only serves that lesson. Choose a fresh output directory for every study.
+
+## Generate a lesson with Codex
+
+Open the cloned repository root in Codex. Select `$riftbook-lesson` in the skills picker or mention it in your prompt. Codex uses your existing session. Riftbook has no model credentials to configure.
+
+> Use $riftbook-lesson to compose an eight-bar call and response in D major at 92 BPM. Keep it on the top three strings, give me a listening cue for each four-bar loop and check that the last note lands on D. Build and test it under work/answer.
+
+> Use $riftbook-lesson with work/my-take.wav. Run the local CLI to transcribe my single-note lead over E, A, B and E at 96 BPM. Flag uncertain notes. Match work/camera.mp4 from the same take, then validate and build a separate lesson for the film.
+
+The skill drafts and validates JSON, then checks the generated lesson. Review the notes by ear and edit the JSON. Keep recordings, profiles and drafts under `work/`. A standalone page contains the chart, notes, cues, source links and timing points. It does not embed your recording. Review anything you share.
 
 ## Build a different song
 
@@ -87,10 +106,47 @@ node bin/riftbook.cjs build work/band.json -o work/band
 
 This keeps recording-relative timestamps. Start at the measured phrase. The Python model focuses on lead notes in MIDI 51–80. Both guitars can be in the stem. Neither the model nor the lightweight detector can verify the performer's fingering. Review by ear. Recordings are limited to 20 minutes for the CLI. Use short excerpts for model work.
 
-## Development and sharing
+## How it fits together
 
-Run `npm test`. The suite builds both examples, checks timing inversion and validates a synthetic melody against known pitches. The FFmpeg integration test skips if FFmpeg is absent.
+| Path | Responsibility |
+| --- | --- |
+| [bin/](bin/) and [engine/](engine/) | Local CLI, score validation, pitch estimation, tab layout, audio fingerprints and reversible timing maps |
+| [templates/](templates/) and [examples/](examples/) | Self-contained offline player and version 1 lesson inputs |
+| [.agents/skills/](.agents/skills/) | Codex instructions for authoring and checking a lesson |
+| [demo/](demo/) | Curated songbook, extended concert scores, teacher links, practice logic, artwork and synthesized guides |
+| [tools/](tools/) and [tests/](tests/) | Static build, release guard, HTTPS verification, engine tests and browser checks |
 
-The CLI runs locally. It serves only the generated index on loopback. Lesson text, cues, note data, links and timing points are included in the HTML. Check them before sharing. Never commit private material or secrets.
+The [build](tools/build.mjs) generates each study from the example JSON and the original waveform data, compiles both standalone pages, and shares the engine’s chart and clock with the full player. A Web Worker matches fingerprints and an AudioWorklet captures an optional microphone sample. Only an explicit list of web files and [hash-checked assets](demo/assets.json) goes to `dist/`. The demo never calls the CLI or a model server.
 
-Code is MIT licensed. The two noncommercial study examples are independent teaching material. The code license grants no rights to the underlying songs, videos or recordings. No endorsement is implied. The linked videos stay with their creators.
+## Local development
+
+```sh
+npm ci
+npm test
+npm run build
+npm run ci:check
+npm run dev
+```
+
+Open [127.0.0.1:8787](http://127.0.0.1:8787/). Restart the dev command after changing source files to rebuild. In another terminal, with FFmpeg installed, run the browser checks.
+
+```sh
+npx playwright install chromium
+npm run test:browser
+```
+
+The Node suite includes an original melody with known pitches and timing. Its FFmpeg integration test skips when FFmpeg is absent. The browser suite checks both layouts, audio, video, a synthetic reference match, loops, practice history and both generated players. It isolates external providers. Check live chapters, films and archive streams separately before a release.
+
+## Cloudflare releases
+
+[Workers Builds](docs/deployment.md) runs `npm run ci:build` on pushes. Successful `main` builds run `npm run ci:deploy` and compare the published files to the build over HTTPS. Other repository branches use `npx wrangler preview` for a separate public preview. Fork pull requests have a credential-free build and packaging check. Run `npm run check-production` after building the exact release locally to repeat the public check.
+
+The [Worker configuration](wrangler.jsonc) serves Static Assets on `riftbook.spellbooks.ai`. There is no database, sign-in requirement or server-side AI. See the [deployment guide](docs/deployment.md) for domain provisioning, Git settings and rollback.
+
+## Contributing
+
+Work on a branch and explain the musical or technical problem in your pull request. For a timing change, include a small original test case with expected notes or seconds. Keep the engine independent from song-specific cues. Run the checks above and exercise both layouts when the UI changes. Never commit learner profiles, local paths, credentials, media from a lesson or model weights. Obtain permission for new examples and document their sources before proposing them.
+
+## License and credits
+
+The [MIT license](LICENSE) covers the software and documentation. Rights to songs, recordings, instructional material, artwork and fonts are separate. The two demonstrations are independent noncommercial studies. Neither the artists nor the teachers endorse the project. Read the [source credits and redistribution notes](docs/attribution.md) before sharing or adapting any study material.

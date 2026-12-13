@@ -1,0 +1,230 @@
+{
+  "audio/0-good-slow.mp3": {
+    "sha256": "d83668ee76ce2be27d8afb2cc8b254059197e546599d42985d91634fc8386448"
+  },
+  "audio/0-good.mp3": {
+    "sha256": "41cad484d3f507720f3a7d6783f59092e9a20c943ab1280c3139ce4204aa6fbb"
+  },
+  "audio/0-other-slow.mp3": {
+    "sha256": "dd371033770e0535d25be48c4734330a888e931d4bd2a0019060bbc9ce3f28e7"
+  },
+  "audio/0-other.mp3": {
+    "sha256": "9ed6c6dfff11252bd97e0c71d7d67c2bb523ae6891431127b859567724bb2c1c"
+  },
+  "audio/0-target.mp3": {
+    "sha256": "37781d01507a5e26ce544def3ef0dde47a66a25b571294544d4fe428bca58c7f"
+  },
+  "audio/1-good-slow.mp3": {
+    "sha256": "619cb9fbcc077401cec5cf0e7d9b2d055a5a5db56ceb32579cd931ffde696af7"
+  },
+  "audio/1-good.mp3": {
+    "sha256": "082ab901c8ba580388b4880e6c1ace08a5b168544f9b1b38a261ed7915a9771a"
+  },
+  "audio/1-other-slow.mp3": {
+    "sha256": "24c4215dcc387d8b979316add4e301765f29208647a4a007ae83db37e17e1713"
+  },
+  "audio/1-other.mp3": {
+    "sha256": "22f4f99b433935d8b1cbca89aafb183ee07257c32f665c2583d76872b0001b43"
+  },
+  "audio/1-target.mp3": {
+    "sha256": "7ef997dc24a9675a861443b148affb6be99ffcbe38958bd19204fa040fa274ad"
+  },
+  "audio/2-good-slow.mp3": {
+    "sha256": "81b50779e363cc1e03b376f0f9473cda8b048b17a3be31606495246d9641562d"
+  },
+  "audio/2-good.mp3": {
+    "sha256": "9d829e87e52cd2aea0f482e969baadc4494f8957b484d8847e82ab7ee212fed2"
+  },
+  "audio/2-other-slow.mp3": {
+    "sha256": "e85989ddd50a228330d8b56a2adef05b7016c3a03f738931ff2976c17980d71c"
+  },
+  "audio/2-other.mp3": {
+    "sha256": "be32c2eaa8f999fec29644e5cc89b31cecc6a7a7d4521dfa17f1cc5551e1fe4c"
+  },
+  "audio/2-target.mp3": {
+    "sha256": "de572dd24f663e574b23cb10cf89568959187ceaa386c45f13f63f3c5b544140"
+  },
+  "audio/3-good-slow.mp3": {
+    "sha256": "413ef81c8c493b82a3b54e0339142032e520093e07f6f3d2207d977abc49ab19"
+  },
+  "audio/3-good.mp3": {
+    "sha256": "18084f98e772da20abf21b672dba881de614772538ed01791d9455ab351434ff"
+  },
+  "audio/3-other-slow.mp3": {
+    "sha256": "05bb597315e3a4104630c99901b40052fa74cd77be7f52bab94c8378b6f62f86"
+  },
+  "audio/3-other.mp3": {
+    "sha256": "1cc454ee3498fd92de6f539223fe23c5013d9931311396da014d02742b8dda57"
+  },
+  "audio/3-target.mp3": {
+    "sha256": "b40b39f6fb0c1b7fd2015c7c5ecfa9473e4fd2539ba028f388836943dd684e81"
+  },
+  "audio/4-good-slow.mp3": {
+    "sha256": "9ee1539a4510df03f08940ff044dee6dbb21ee95a8b0184449516d19971005e7"
+  },
+  "audio/4-good.mp3": {
+    "sha256": "aef589ba0d147dc5c28c99d0b20d06cd4f403fa7a955275d6a9939934c02f130"
+  },
+  "audio/4-other-slow.mp3": {
+    "sha256": "18d1327ff10d3d1859216d7702638726e896271d11c6516346c52571e3412950"
+  },
+  "audio/4-other.mp3": {
+    "sha256": "112c1373f4ae32f2882428c392c7cbba1bea38f9161efcec2666ca9f7187aaf6"
+  },
+  "audio/4-target.mp3": {
+    "sha256": "274e469eed6a94c9bc09bed14254b65d8dd83a53206317f5f20f797626357669"
+  },
+  "audio/5-good-slow.mp3": {
+    "sha256": "ee9302279f8293b912e56060eebdd39aad7423e1122c0563191993bd7eb25c3e"
+  },
+  "audio/5-good.mp3": {
+    "sha256": "1e37f0f543dacba193658e9c025c482f574531ca8cd782ed90518d52fe37d38d"
+  },
+  "audio/5-other-slow.mp3": {
+    "sha256": "6378e1c7ac66f6f715e6bbcc640238baad212d4e651044f4c74035fa25da1f77"
+  },
+  "audio/5-other.mp3": {
+    "sha256": "d16a11d573d18db77d0ccced967d2f915ea5a425f76372da2cfc938a987cf0ef"
+  },
+  "audio/5-target.mp3": {
+    "sha256": "7edc7f1da88ea449a6f7e1c8ae7338127ac9acd459ba5a66ef88d73b0d8b74a3"
+  },
+  "audio/band.mp3": {
+    "sha256": "1a5cab35a82a98944f1cdbe5087b9797643fbcfa4e1fe9b4f1a37376238e53e0"
+  },
+  "audio/bew/0-good-slow.mp3": {
+    "sha256": "7863548623f2b9a3eb6450a024e2116a949a3e806f08d9685c0eb9d7bfeae097"
+  },
+  "audio/bew/0-good.mp3": {
+    "sha256": "e42ca176615dbf2635a7fa9e48c64c756f47d0e36dc7d520118f097b34a0fe57"
+  },
+  "audio/bew/0-other-slow.mp3": {
+    "sha256": "dccd8ffc098622c2751b7b628044ad22f3093c853ca0b87ac93a7b99218b1ec3"
+  },
+  "audio/bew/0-other.mp3": {
+    "sha256": "9bb273e090d4a41d2a2557ab5787ccd6feb86325cbefc15acc166b33a8c6e568"
+  },
+  "audio/bew/0-target.mp3": {
+    "sha256": "e6163854581f8ebf8f1e15fb20f72a0e31dfc52aa4b1c2e778f8ea7955bd56b7"
+  },
+  "audio/bew/1-good-slow.mp3": {
+    "sha256": "217557de8689debfb425390a8245b21f11047120a4cb06bdcd57e1ae2cdf0937"
+  },
+  "audio/bew/1-good.mp3": {
+    "sha256": "d01eb442c3aae08dc06cdf83efc5fc6d04a67cc6d07eae0617e95a4db9a2092c"
+  },
+  "audio/bew/1-other-slow.mp3": {
+    "sha256": "b0c4d7d9e572a8f100180b66b8835a03bfa617068f4c3d818b2d6e13c2fa021e"
+  },
+  "audio/bew/1-other.mp3": {
+    "sha256": "2617414fb5afaf67fba439064036cfee097427a654c66745846097bcd1f78885"
+  },
+  "audio/bew/1-target.mp3": {
+    "sha256": "e3da3ae3e35189df38524c51dbcc47b0b2f3ac2176cda3062ea986bb6a2217b8"
+  },
+  "audio/bew/2-good-slow.mp3": {
+    "sha256": "b7f14db361b045a04c19a17335b9a1b8b2f7b6df276ffd8a5e182e20ed659aa1"
+  },
+  "audio/bew/2-good.mp3": {
+    "sha256": "7fe4cbf6fc7b1cf5ee5a1b16bea444a7748670282e9c56bb0e1dc28a51581c31"
+  },
+  "audio/bew/2-other-slow.mp3": {
+    "sha256": "a58921d5ddd48dc579b7ac1b1e4c0bfbb26d241e91723922c1e360666206a125"
+  },
+  "audio/bew/2-other.mp3": {
+    "sha256": "85ee6d845eacbc889375dd57f428bfc54f9a5ef96007a901334a62d8a320d73a"
+  },
+  "audio/bew/2-target.mp3": {
+    "sha256": "c24be5ead5d17bdda5a98db28b18d97a33fdec402407a433926d98a25c0974f9"
+  },
+  "audio/bew/3-good-slow.mp3": {
+    "sha256": "16ede12d11eb2872c8fb621ded547779cefe27ccf4fdaa4713f8f842390a57ed"
+  },
+  "audio/bew/3-good.mp3": {
+    "sha256": "ca47c25277c3b64568289f0f2bda2c7fed732c9a017cdce9f4eadb1d810f9489"
+  },
+  "audio/bew/3-other-slow.mp3": {
+    "sha256": "89badf646300df65052fc5fe9cfb51c5aa84147272790235c5db0e0857037808"
+  },
+  "audio/bew/3-other.mp3": {
+    "sha256": "14d52c48ad0a7d9602811e9ab731e73f0e33a679cc7899ed26bb483b3fbaf5dc"
+  },
+  "audio/bew/3-target.mp3": {
+    "sha256": "e8ba62e9b1bb9617eab6008c6f3825c6a64e3f1349a321b8ed89b4db50ae5042"
+  },
+  "audio/bew/4-good-slow.mp3": {
+    "sha256": "a0956bb6617dfe453642ee7612883eedc7f74ace675909cf1bdb8601b42cf2e9"
+  },
+  "audio/bew/4-good.mp3": {
+    "sha256": "7b55790b14bee6a7897ec62f0b2ca2f78fe1f630fac2cf74815e5fe02c67ddb5"
+  },
+  "audio/bew/4-other-slow.mp3": {
+    "sha256": "1f2183acfa9c2f2b0d89b5f2ddcc7f9f87d09ed0c51e54772e221f9730124e9b"
+  },
+  "audio/bew/4-other.mp3": {
+    "sha256": "25c6e9af96de8b6190dcc375586a8a3f0815dcc8a9b90e90812f0726e27b3d8a"
+  },
+  "audio/bew/4-target.mp3": {
+    "sha256": "2711a691d6eae29e317a5a20117b46f5cb43c828c27f2af9dc87b5d07b95a494"
+  },
+  "audio/bew/5-good-slow.mp3": {
+    "sha256": "3018db59c08e269c55724819f8c0860a83fd66feac99d78bf9d2dbf5d401ac8a"
+  },
+  "audio/bew/5-good.mp3": {
+    "sha256": "46721a9acf438d35a2095ba406c246d1e7199c81c738873749619d140da5a511"
+  },
+  "audio/bew/5-other-slow.mp3": {
+    "sha256": "128c9c87afae48cfacc9b81fb0079c7a8739eacb3e90911e79c6761dd692f88e"
+  },
+  "audio/bew/5-other.mp3": {
+    "sha256": "2489ace2603e4298f2ba364c8c7daf35729bf9b2d258347d29604ebe2b620096"
+  },
+  "audio/bew/5-target.mp3": {
+    "sha256": "360c6208c29c17f781e158166c2caea2ddf07de82a325cccb9e7e5edcd1b1b22"
+  },
+  "audio/bew/band.mp3": {
+    "sha256": "4fcf5b2248843b45a9d7d3050b680e5b676e7cef95a596bc02357e56a4b5fb95"
+  },
+  "audio/bew/guitar.mp3": {
+    "sha256": "5f3197b274ea9e967fb4f3947ed31692e8a28756e3d8d5c333e0348139bb6010"
+  },
+  "audio/bew/study.mp3": {
+    "sha256": "07f28f14d4ea1663953e29238adac680c3efc0ee4f2b7ac0be400ddc26ac4411"
+  },
+  "audio/guitar.mp3": {
+    "sha256": "8a2c9ab55eb42027da0e9381cd41b800656a2236a708aaa73d797146a9142e21"
+  },
+  "audio/study.mp3": {
+    "sha256": "016cc013dfa84b38d5bc5f169b4d6726b9c9fe541d2254396bf678948a8ea263"
+  },
+  "cabin.webp": {
+    "sha256": "ea7b7ee915c443a9c9e94f87219a3208d9d0cf18050791cc34d04ee71495690b"
+  },
+  "capitol.bin": {
+    "sha256": "af864e1b8d1d74959d1677fcef13fa8c5a0f31ac98522f0ce70ec00525e4f598"
+  },
+  "deal.webp": {
+    "sha256": "10fa6c0b652d899cce6b4b769d005dc8bf6b7eddbd9e8787fd7fb2f41d27a0b0"
+  },
+  "fonts/AveriaLibre-OFL.txt": {
+    "sha256": "90d05a6f01be189dc66364c126de7c4a7785b082e2f0a05887d65d638bb39075"
+  },
+  "fonts/AveriaLibre-Regular.ttf": {
+    "sha256": "2e7eba0c22c1cfea71c508c07788fd2315e929c97cb8a3943ed74ed23a9e835d"
+  },
+  "fonts/DMMono_400Regular.ttf": {
+    "sha256": "f98ada968dc3b6b2c08d3f5caaf266977df0bfe0929372b93df5a06cf2ace450"
+  },
+  "fonts/Rubik-OFL.txt": {
+    "sha256": "3cb6a6084f5d942a8f3b5fda0f6a90dde18d7f7f1798886f4043d18f8c1a811e"
+  },
+  "fonts/Rubik-VariableFont_wght.ttf": {
+    "sha256": "673ed4786dc1e4a5df68dd0adf07ae3b9a91a01d56e543b854ae85bfb8721572"
+  },
+  "fonts/dm-mono.txt": {
+    "sha256": "f5898de81851415b71431c1a8ea527c88a4e79caeb23936483428d2e911af40c"
+  },
+  "pick.svg": {
+    "sha256": "52079b3eac3f06181b0ac704e0aa59995b046d4f791c1c38befadbf7563670fb"
+  }
+}

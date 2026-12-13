@@ -1,7 +1,8 @@
 # Riftbook
 
-When asked to create, transcribe, synchronize or improve a guitar lesson, read [.agents/skills/riftbook-lesson/SKILL.md](.agents/skills/riftbook-lesson/SKILL.md) and run the CLI from the repository root. No model credentials belong in this project.
-
-Keep song-specific changes in lesson JSON. Use work/<song>/ for local drafts, media and generated builds. Only publish a lesson or commit new examples on explicit request. Do not include recordings, environment files, weights, local paths or personal profiles.
-
-Use Node 20 or newer. Run npm test after engine changes. FFmpeg enables the recording test. Test the generated HTML and the exact input lesson before reporting success. The public songbook is a separate hosted demo. CLI users need only this checkout.
+- For lesson creation, transcription, synchronization or editing, use the [riftbook-lesson skill](.agents/skills/riftbook-lesson/SKILL.md) and run the CLI from the repository root. Put drafts, generated pages and local media in `work/<song>/`. Validate the exact input and test the generated HTML.
+- Keep `engine/`, `bin/` and `templates/` independent of the songbook. They run locally on Node 20+ without a key or package install. Use Node 24 and `npm ci` for development. Keep models optional and local.
+- Edit the study scores in `examples/`. The extended concert charts, practice drills and chapter cues live in `demo/`. Never edit generated `dist/` or publish a new lesson without explicit permission.
+- This is a public repository. Never commit or ship private recordings, model files, credentials, learner state or machine paths. Keep third-party media on the original hosts. Review the [asset notes](docs/attribution.md) and every staged file. Never bulk-add ignored media.
+- Run `npm run ci:build` and `npm run ci:check`. Use FFmpeg for the transcription test. For UI or timing changes also run `npm run dev` and `npm run test:browser` in separate terminals. Check both songs and both generated pages.
+- A push to `main` is a production release. Use a topic branch for review. Keep previews isolated, never put deployment credentials in the repository, and follow [deployment instructions](docs/deployment.md) for a release.
