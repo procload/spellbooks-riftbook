@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- Riftbook generated lesson -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riftbook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1efe8;color:#142f27;font:16px/1.45 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:18px clamp(12px,4vw,36px) 45px}
+header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #b8beaf;padding-bottom:15px}header b{font: bold 26px Georgia}
+h1{font: bold clamp(34px,6vw,58px)/1.08 Georgia;margin:22px 0 7px;letter-spacing:-.04em}p{margin:7px 0 15px;max-width:72ch}button,select,label{font:inherit;color:inherit;cursor:pointer;padding:8px 13px;background:#fffdf6;border:1px solid #bbc2b6;border-radius:9px}button:hover,label:hover{border-color:#a64119}#play,[aria-pressed=true]{background:#ac431e;color:white;border-color:#ac431e}button:disabled{opacity:.45}
+#deck{background:#123432;color:#fff9e8;border-radius:15px;padding:14px 18px;margin:15px 0 12px}#deck .row{justify-content:space-between}#note{color:#ffc483;font:bold 18px monospace}
+#chord{font:bold 29px Georgia}svg{display:block;width:100%;max-height:215px}#seek{flex:1;min-width:90px;accent-color:#b74821}
+#tab{background:#fffdf7;border-radius:12px;overflow-x:auto;border:1px solid #d6d3c9;margin:12px 0}
+#lanes{position:relative;height:171px;margin:10px 32px 5px 43px;background:repeating-linear-gradient(to bottom,transparent 0 12px,#a4ac9c 12px 13px,transparent 13px 26px);background-size:100% 156px;background-repeat:no-repeat}
+#lanes i{position:absolute;left:-28px;font:14px monospace}#lanes button{padding:0;position:absolute;width:24px;height:25px;transform:translateX(-50%);border:0;font:15px monospace;border-radius:5px}#lanes button:hover{outline:2px solid #bf5226}
+#lanes .uncertain{text-decoration:underline dotted}#line{position:absolute;height:156px;border-left:2px solid #ca5228}
+#time,#bar{font:14px monospace}#controls{justify-content:space-between}#section{flex:1;min-width:0;max-width:100%}
+footer{margin-top:22px;border-top:1px solid #c5c8b8;padding-top:15px}a{color:#90411e;margin-right:18px}#file{max-width:100%}video{width:100%;max-height:37vh;background:black;border-radius:12px}small{display:block;margin:5px 0;color:#465e50}#cue{margin-bottom:4px}
+@media(max-width:520px){button,select,label{padding:7px 9px;font-size:14px}#deck{padding:10px}#note{font-size:14px}.row{gap:6px}#section{flex-basis:100%}}
+</style></head>
+<body><main>
+<header><b>Riftbook</b><span id="meta"></span></header>
+<h1 id="title"></h1><p id="about"></p>
+<div class="row" id="controls"><select id="section" aria-label="Phrase"></select><button id="prev">Previous bar</button><span id="bar"></span><button id="next">Next bar</button><button id="loop" aria-pressed="false">Loop bar</button></div>
+<p id="cue"></p>
+<video id="media" playsinline hidden></video>
+<section id="deck"><div class="row"><span id="chord"></span><span id="note"></span></div><svg id="board" role="img" aria-label="Guitar fretboard"></svg></section>
+<div class="row"><button id="play">Play</button><span id="time"></span><input aria-label="Seek" type="range" min="0" step=".001" id="seek"><select aria-label="Speed" id="speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select></div>
+<div id="tab"><div id="lanes"></div></div>
+<small>Tap a fret to hear it. Dotted numbers are less certain. Fingerings are suggestions.</small>
+<footer><div class="row"><label for="file">Open local audio or film</label><input type="file" id="file" accept="audio/*,video/*" hidden><button id="reset" hidden>Use synth</button></div><small id="status" role="status">Synthesized guide · Your own audio or video stays on this device.</small><div id="links"></div></footer>
+</main>
+<script>
+/*ENGINE*/
+const d=/*DATA*/;
+const el=id=>document.getElementById(id),media=el('media'),clock=SongClock.warp(d.anchors||[]);
+const c=concertChart({end:d.duration,notes:d.notes,hold:true,parts:d.sections.map(s=>[s.bar,s.title]),bars:d.bars.map(([t,a,b],i)=>{
+ const stop=d.bars[i+1]?.[0]??d.duration;
+ return [[0,1,2,3].map(j=>t+j*(stop-t)/4),a,b];
+})});
+const labels=['','e','B','G','D','A','E'],tuning=[0,64,59,55,50,45,40];
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let frame=0,pos=0,playing=false,loop=false,speed=1,ref=0,stamp=0,objectURL=null,context,last=-1,hit=null;
+document.title=d.title+' · Riftbook';el('title').textContent=d.title;
+el('meta').textContent=[d.artist,d.key,d.bpm+' BPM'].filter(Boolean).join(' · ');
+el('about').textContent=d.description||'';
+d.sections.forEach((s,i)=>el('section').add(new Option(s.title,i)));
+for(const s of d.sources||[]){
+ const a=document.createElement('a');a.textContent=s.title+' ↗';a.target='_blank';a.rel='noopener noreferrer';
+ a.href='https://www.youtube.com/watch?v='+s.youtube+'&t='+Math.floor(s.start)+'s';el('links').append(a);
+}
+el('seek').max=d.duration;
+function initSound(){context??=new AudioContext();context.resume()}
+function pluck(n){
+ initSound();const [t,s,f,,bend,end]=n,at=context.currentTime;
+ const gain=context.createGain(),osc=context.createOscillator();
+ osc.type='triangle';osc.frequency.value=440*2**((tuning[s]+f-69)/12);
+ if(bend!=null){osc.frequency.setValueAtTime(osc.frequency.value,at);osc.frequency.exponentialRampToValueAtTime(440*2**((tuning[s]+bend-69)/12),at+.15)}
+ const stop=at+Math.max(.11,Math.min(.8,((end??t+.52)-t)/speed));
+ gain.gain.setValueAtTime(.09,at);gain.gain.exponentialRampToValueAtTime(.0001,stop);
+ osc.connect(gain).connect(context.destination);osc.start(at);osc.stop(stop);
+}
+function board(group){
+ const notes=group?.notes||[],svg=el('board'),f=Math.max(1,Math.max(0,...notes.map(n=>n[2]))-7);
+ let html='';svg.setAttribute('viewBox','0 0 540 160');
+ for(let i=0;i<=8;i++){
+  const x=45+60*i;
+  html+='<path stroke="#64807a" d="M'+x+' 13v115"/>';
+  if(i<8)html+='<text x="'+(x+30)+'" y="151" fill="#e4e4cb" text-anchor="middle">'+(i+f)+'</text>';
+ }
+ for(let i=1;i<=6;i++){
+  const y=i*22-7;
+  html+='<text x="5" y="'+(y+5)+'" fill="#e4e4cb">'+labels[i]+'</text><path stroke="#96aca2" d="M25 '+y+'h500"/>';
+ }
+ for(const [,s,k] of notes){
+  const x=k?75+60*(k-f):31,y=s*22-7;
+  html+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="#f79c5b"/><text fill="#123432" text-anchor="middle" x="'+x+'" y="'+(y+5)+'">'+k+'</text>';
+ }
+ svg.innerHTML=html;
+ el('note').textContent=notes.length===1?labels[notes[0][1]]+' · fret '+notes[0][2]+' · '+['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][(tuning[notes[0][1]]+notes[0][2])%12]:notes.length?'Chord shape':'';
+}
+function draw(){
+ const p=c.read(pos),m=p.m;
+ if(m.i!==last){
+  last=m.i;el('bar').textContent=(last+1)+' / '+c.list.length;
+  el('section').value=m.part;el('cue').textContent=d.sections[m.part].cue||'';
+  el('prev').disabled=!last;el('next').disabled=last===c.list.length-1;
+  const box=el('lanes');box.innerHTML='<span id="line"></span>';
+  box.style.minWidth=Math.max(210,m.groups.length*34)+'px';
+  for(let i=1;i<=6;i++){const l=document.createElement('i');l.style.top=(i-1)*26+4+'px';l.textContent=labels[i];box.append(l)}
+  for(const g of m.groups)for(const n of g.notes){
+   const b=document.createElement('button');b.textContent=n[2];b.dataset.at=g.t;
+   b.setAttribute('aria-label',labels[n[1]]+' fret '+n[2]);b.style.left=g.x*100+'%';b.style.top=(n[1]-1)*26+'px';
+   if(n[3]==='check')b.className='uncertain';
+   b.onclick=()=>{pause();jump(g.t);pluck(n)};box.append(b);
+  }
+  el('tab').scrollLeft=0;hit=undefined;
+ }
+ el('line').style.left=c.x(m,pos)*100+'%';
+ el('chord').textContent=p.chord==='?'?'Listen':p.chord;
+ if(p.active!==hit){
+  hit=p.active;board(hit);
+  for(const b of el('lanes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.at===hit?.t));
+  if(playing&&!objectURL&&hit)hit.notes.forEach(pluck);
+  const sc=el('tab');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=Math.max(0,el('line').offsetLeft-sc.clientWidth*.45);
+ }
+ el('seek').value=pos;el('time').textContent=fmt(pos)+' / '+fmt(d.duration);
+}
+function jump(t){
+ pos=ref=clamp(t,0,d.duration);stamp=performance.now();
+ if(objectURL)media.currentTime=Math.max(0,clock.video(pos));draw();
+}
+function pause(){cancelAnimationFrame(frame);playing=false;media.pause();el('play').textContent='Play'}
+function tick(){
+ if(!playing)return;
+ const now=objectURL?clock.score(media.currentTime):ref+(performance.now()-stamp)*speed/1000;
+ if(loop&&now>=c.start(last+1)){jump(c.start(last))}
+ else if(now>=d.duration){pause();jump(0);return}
+ else{pos=Math.max(0,now);draw()}
+ frame=requestAnimationFrame(tick);
+}
+el('play').onclick=async()=>{
+ if(playing)return pause();
+ if(pos>=d.duration-.01)jump(0);
+ if(objectURL){try{await media.play()}catch{return el('status').textContent='Unable to play this file. Choose a compatible recording.'}}
+ else initSound();
+ ref=pos;stamp=performance.now();playing=true;hit=undefined;el('play').textContent='Pause';tick();
+};
+el('prev').onclick=()=>jump(c.start(last-1));el('next').onclick=()=>jump(c.start(last+1));
+el('section').onchange=e=>jump(c.start(d.sections[+e.target.value].bar));
+el('seek').oninput=e=>jump(+e.target.value);
+el('speed').onchange=e=>{jump(pos);speed=media.playbackRate=+e.target.value};
+el('loop').onclick=()=>{loop=!loop;el('loop').setAttribute('aria-pressed',String(loop))};
+function clear(){
+ pause();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null;
+ media.removeAttribute('src');media.hidden=true;el('reset').hidden=true;el('file').value='';
+ el('status').textContent='Synthesized guide';
+}
+el('reset').onclick=clear;
+el('file').onchange=e=>{
+ const file=e.target.files[0];if(!file)return;clear();
+ objectURL=URL.createObjectURL(file);media.src=objectURL;media.hidden=!file.type.startsWith('video');
+ el('status').textContent=file.name+' · '+(clock.pairs.length?clock.pairs.length+' timing points':'Using score time');
+ el('reset').hidden=false;
+};
+media.onloadedmetadata=()=>{media.playbackRate=speed;jump(pos)};
+media.onended=()=>{pause();jump(0)};
+media.onerror=()=>{if(objectURL){pause();el('status').textContent='Unsupported media. Choose another file or use the synth.'}};
+draw();
+</script></body></html>

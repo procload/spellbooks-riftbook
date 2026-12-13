@@ -1,0 +1,10 @@
+{
+ "name":"spellbooks-riftbook",
+ "version":"0.1.0",
+ "private":true,
+ "description":"Build standalone, synchronized guitar lessons from local audio or a score",
+ "license":"MIT",
+ "bin":{"riftbook":"bin/riftbook.cjs"},
+ "engines":{"node":">=20"},
+ "scripts":{"test":"node --test tests/*.test.cjs","start":"node bin/riftbook.cjs serve","demo":"node bin/riftbook.cjs build examples/brown-eyed-women.json"}
+}
