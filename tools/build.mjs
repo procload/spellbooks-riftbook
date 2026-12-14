@@ -16,7 +16,7 @@ const files = [
   'index.html', 'lesson.html', 'main.css', 'book.css', 'concert.css', 'session.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'player.js', 'practice.js', 'sample-worklet.js',
-  'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js'
+  'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js', 'words.js'
 ];
 rmSync('dist', { recursive: true, force: true });
 for (const dir of ['', 'fonts', 'audio/bew']) mkdirSync('dist/' + dir, { recursive: true });

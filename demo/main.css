@@ -149,6 +149,17 @@ footer button .ic{width:16px;height:16px}
 .marker{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff7df;color:var(--ink);border:2px solid #d37146;font:400 .88rem/1 var(--mono)}
 .marker.now{color:white;background:var(--clay);border-color:var(--cream)}
 .practice{padding-bottom:19px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.askNeck{position:relative;height:178px;margin:16px 0 4px}
+.askNeck .neck{top:9%;bottom:24%;left:34px;right:8px}
+.askNeck .neckString.asked{background:#f3e7c2;box-shadow:0 0 0 1px #f3e7c255}
+.askNeck .neckString.lit{background:var(--peach);box-shadow:0 0 0 3px #f9dcba66,0 0 14px 2px #f9dcba99}
+.marker.ghost{display:grid;place-items:center;opacity:.5;border-color:#cfc9ae;background:#3a4d3b;color:#f1ead0;width:22px;height:22px;font-size:.78rem}
+.marker.ask{width:38px;height:38px;font-size:1rem;font-weight:500;z-index:2;box-shadow:0 2px 8px #0005}
+.marker.ask:before{content:'';position:absolute;inset:-5px}
+.marker.ask.missed{opacity:.45;background:#57665a;border-color:#8a9483;color:#dfe2d2;box-shadow:none}
+.shapeNote{font:400 .86rem/1.4 var(--mono);color:var(--moss);margin-top:2px}
+.shapeNote+.prCopy{min-height:2.9em}
 .prHead{height:57px;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:17px}
 .prHead>span{gap:9px;font-size:1.02rem;font-weight:570}
 .prHead button{font-size:.9rem}
@@ -271,6 +282,7 @@ body:has(dialog[open]){overflow:hidden}
  .sample:first-child{grid-column:1/-1;grid-template-columns:32px auto minmax(0,1fr)}
  .sample:first-child canvas{grid-column:3;grid-row:1}
  .sample{padding:9px;gap:4px 7px}
+ .askNeck{height:158px}.askNeck .neck{left:24px;right:4px}.marker.ask{width:34px;height:34px}
  .sample canvas{height:27px}.pickLine>span{font-size:.875rem}.pickLine>div,.options{display:grid;grid-template-columns:1fr 1fr;width:100%}
  .options{grid-template-columns:1fr 1fr 1fr}.answer{padding:10px 6px;min-width:0}
  .practice{padding-bottom:15px}
