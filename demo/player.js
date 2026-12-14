@@ -358,7 +358,8 @@ function render(){
   lastBar=current;$('barLabel').textContent=(isWind?'Line ':'Bar ')+(current+1)+' of '+bars.length;
   $('barPrev').disabled=pos<=.01;$('barNext').disabled=current>=bars.length-1;
  }
- if(view==='tab'){if(!strip)drawTab();placeCursor();return}
+ // Nothing to draw while the tab is out of sight, such as during Watch.
+ if(view==='tab'){if(!strip&&$('tabSurface').offsetParent)drawTab();placeCursor();return}
  const count=narrow.matches?1:2,first=Math.floor(current/count)*count;
  if(first!==page){page=first;lastNote=-2;drawNeck(first,count)}
  const id=groupStarts.findLastIndex(v=>v<=pos+.00001),b=bars[current];

@@ -193,6 +193,22 @@ await check('tab: glides under a fixed playhead with the next bars in view', asy
   }
 });
 
+await check('tab: nothing is drawn while it is out of sight', async open => {
+  const v = await open('/lesson?song=deal');
+  await explore(v);
+  const builds = await v.page.evaluate(async () => {
+    let n = 0;
+    const watch = new MutationObserver(list => { n += list.length; });
+    watch.observe(document.querySelector('#tabSurface'), { childList: true });
+    for (let i = 0; i < 20; i++) { render(); await new Promise(requestAnimationFrame); }
+    watch.disconnect();
+    return n;
+  });
+  assert.equal(builds, 0, 'the hidden tab was rebuilt ' + builds + ' times');
+  await v.click('#lessonMode');
+  await v.loc('.roll .measure').first().waitFor();
+});
+
 await check('tab: reduced motion steps by the bar instead of gliding', async open => {
   const v = await open('/lesson?song=deal&view=tab&phrase=1', { ...desktop, reducedMotion: 'reduce' });
   await explore(v);
@@ -309,7 +325,7 @@ await check('wording: no string-and-fret shorthand anywhere in practice', async 
       const title = await v.page.evaluate(() => sections[sel].title);
       assert.doesNotMatch((await v.loc('#practice').innerText()).replace(title, ''), shorthand, song + ' phrase ' + (i + 1) + ' found');
     }
-    assert.match(await v.loc('#phraseCount, .listHead small, #doneCount').first().innerText().catch(() => '6 of 6 found'), /6 of 6 found/);
+    assert.match(await v.loc('#studio').innerText(), /6 of 6 found/);
   }
 });
 
@@ -387,6 +403,11 @@ await check('makers: teaching tools stay out of the learner’s way until asked 
   const v = await open('/lesson?song=deal');
   await explore(v);
   assert.ok(await v.loc('#instructors').isHidden());
+  assert.ok(await v.loc('#editQueue').isHidden());
+  // An empty saved playlist is not a sign of a maker.
+  await v.page.evaluate(() => { profile.playlist = []; save(); });
+  await v.page.reload();
+  assert.ok(!await v.page.evaluate(() => document.body.classList.contains('maker')));
   assert.ok(await v.loc('#editQueue').isHidden());
   assert.match(await v.loc('footer').innerText(), /Make a lesson/);
   const home = await open('/');
