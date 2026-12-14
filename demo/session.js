@@ -371,6 +371,12 @@ const VideoSession=(()=>{
   if(window.transfer?.suggested())return window.transfer.begin();
   leave();resetPlayer();enterPractice(which,true);
  }
+ // Back and forward return to the chapter the address names, in the default order only.
+ function follow(q){
+  if(profile.playlist?.length)return;
+  const n=/^\d{1,2}$/.test(q.get('chapter')||'')?+q.get('chapter')-1:0;
+  if(n!==idx&&n>=0&&n<clips.length)choose(n);
+ }
  function show(){
   if(visible())return;
   pause();stopSamples();closeMenus();$('studio').hidden=true;$('watch').hidden=false;
@@ -398,6 +404,6 @@ const VideoSession=(()=>{
  };
  $('goTab').onclick=()=>tab(true); $('watchMode').onclick=show;$('references').onclick=credits;
  queue();paint();
- return {api,leave,show,interrupt,practice,tab,focus,credits,replace,get chapter(){return profile.playlist?.length?0:idx},get list(){return profile.playlist||C.defaults}};
+ return {api,leave,show,follow,interrupt,practice,tab,focus,credits,replace,get chapter(){return profile.playlist?.length?0:idx},get list(){return profile.playlist||C.defaults}};
 })();
 window.videoLesson=VideoSession;

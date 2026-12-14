@@ -183,7 +183,7 @@ function syncAddress(){
  lastView=v;
  profile.last={view:v,phrase:sel};save();
 }
-function applyAddress(q=new URLSearchParams(location.search)){
+function applyAddress(q=new URLSearchParams(location.search),history=false){
  const {view:v,phrase:n}=Memory.place(q,sections.length);
  applying=true;
  try{
@@ -193,11 +193,11 @@ function applyAddress(q=new URLSearchParams(location.search)){
    enterPractice(n,true,false,kept||null);
   }
   else if(v==='tab'){if(!$('watch').hidden)window.videoLesson.leave();pause();enterLesson();setView('tab');go(sections[n].start)}
-  else window.videoLesson.show();
+  else{if(history)window.videoLesson.follow(q);window.videoLesson.show()}
  }finally{applying=false}
  lastView=currentView();
 }
-window.addEventListener('popstate',()=>{if($('modal').open)$('modal').close();applyAddress()});
+window.addEventListener('popstate',()=>{if($('modal').open)$('modal').close();applyAddress(undefined,true)});
 function modePage(newMode){
  if(!$('watch').hidden)window.videoLesson?.leave();
  $('planCard').hidden=true;

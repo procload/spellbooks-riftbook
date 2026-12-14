@@ -749,6 +749,17 @@ await check('address: the Watch chapter is kept and can be linked', async open =
   await linked.page.waitForFunction(() => !new URLSearchParams(location.search).has('chapter'));
   const bad = await open('/lesson?song=deal&chapter=99');
   assert.ok(await bad.loc('button.cut').first().getAttribute('aria-current'), 'an unknown chapter falls back to the first');
+  // Back returns to the chapter the address names.
+  await linked.loc('button.cut').nth(1).click();
+  await linked.page.waitForFunction(() => new URLSearchParams(location.search).get('chapter') === '2');
+  await linked.click('#lessonMode');
+  await linked.click('#watchMode');
+  await linked.loc('button.cut').nth(2).click();
+  await linked.page.waitForFunction(() => new URLSearchParams(location.search).get('chapter') === '3');
+  await linked.page.goBack();
+  await linked.page.goBack();
+  await linked.page.waitForFunction(() => !document.querySelector('#watch').hidden && new URLSearchParams(location.search).get('chapter') === '2');
+  assert.ok(await linked.loc('button.cut').nth(1).getAttribute('aria-current'), 'the chapter shown matches the address');
   // In a learner's own chapter order the number would mean another clip, so it is neither written nor followed.
   await bad.page.evaluate(() => videoLesson.replace([...videoLesson.list].reverse()));
   await bad.loc('button.cut').nth(3).click();

@@ -20,9 +20,11 @@ const Memory=(()=>{
   return 'new';
  }
  // A three-phrase practice is finished once each of its phrases has been found since it began.
+ // Found since a moment: a later miss on a phrase found earlier writes a new time, but is not a find.
+ const foundSince=(dest,i,since)=>{const a=dest?.attempts?.[i];return !!dest?.done?.includes(i)&&!!a&&!a.review&&!a.needsFret&&(a.at||0)>=(since||0)};
  function planDone(dest){
   const pl=dest?.plan;
-  return !!pl&&Array.isArray(pl.sequence)&&pl.sequence.length>0&&pl.sequence.every(i=>dest.done?.includes(i)&&(dest.attempts?.[i]?.at||0)>=(pl.at||0));
+  return !!pl&&Array.isArray(pl.sequence)&&pl.sequence.length>0&&pl.sequence.every(i=>foundSince(dest,i,pl.at));
  }
  // The three phrases remembered in this song, while they are well formed.
  function kept(dest,count=6){
@@ -41,7 +43,7 @@ const Memory=(()=>{
   // Three phrases already under way stay the same three until they are found, whatever is found on the side.
   const underway=planDone(dest)?null:kept(dest);
   const sequence=underway||ordered.filter(i=>here(i)!=='independent').concat(ordered.filter(i=>here(i)==='independent')).slice(0,3);
-  const met=i=>dest.done?.includes(i)&&(dest.attempts?.[i]?.at||0)>=(dest.plan?.at||0);
+  const met=i=>foundSince(dest,i,dest.plan?.at);
   const since=underway?sequence.filter(met).length:0,first=since?sequence.find(i=>!met(i)):sequence[0];
   const level=state(root),assisted=['review','guided'].includes(level);
   const where='“'+route.lines[root]+'” in '+route.name;

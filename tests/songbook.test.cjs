@@ -227,6 +227,9 @@ test('a finished three-phrase practice is acknowledged and points to the next op
   assert.match(plan.message, /^Three-phrase practice complete\. 3 of 6 phrases found here\. Next, bend F♯/);
   // Phrases found before the practice began do not finish it.
   assert.equal(Memory.planDone({ plan: { sequence: [0, 3, 5], at: 10 }, done: [0, 3, 5], attempts: { 0: { at: 2 }, 3: { at: 12 }, 5: { at: 13 } } }), false);
+  // A miss on a phrase found earlier is a recent attempt, not a find.
+  for (const miss of [{ review: true, help: true, at: 20 }, { needsFret: true, help: true, at: 20 }])
+    assert.equal(Memory.planDone({ ...after, attempts: { ...after.attempts, 3: miss } }), false);
   for (const bad of [undefined, {}, { plan: {} }, { plan: { sequence: [] } }, { plan: { sequence: 'abc' } }]) assert.equal(Memory.planDone(bad), false);
 });
 
