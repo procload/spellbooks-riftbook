@@ -52,8 +52,9 @@ const Memory=(()=>{
  }
  // Someone who has not practised yet, or is part-way through the first steps, and has not closed them.
  function newcomer(p){
-  const untouched=!(p.done?.length)&&!Object.keys(p.attempts||{}).length;
-  return !p.path?.closed&&(untouched||!!p.path?.started);
+  const touched=[...(p.done||[]),...Object.keys(p.attempts||{})].map(Number);
+  // Part-way through the first steps counts, until another phrase has been practised.
+  return !p.path?.closed&&(!touched.length||(!!p.path?.started&&touched.every(i=>i===0)));
  }
  // The place a learner left, if the stored value still names a real phrase.
  function resume(p,count=6){

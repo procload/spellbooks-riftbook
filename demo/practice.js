@@ -69,8 +69,9 @@ function askNeck(s){
 }
 function hearChoice(s,k){
  const frets=choices(s)[k];
- pluck([0,s.string,frets[0]]);
- if(frets.length>1)setTimeout(()=>pluck([0,s.string,frets[1]]),330);
+ // A tap asks to hear the note, so it sounds even when the player is muted.
+ pluck([0,s.string,frets[0]],true);
+ if(frets.length>1)setTimeout(()=>pluck([0,s.string,frets[1]],true),330);
 }
 function showTrial(){
  stopSamples();const s=sections[sel],p=$('practice'),u=trial,ear=u.stage==='listen',transfer=u.stage==='move';

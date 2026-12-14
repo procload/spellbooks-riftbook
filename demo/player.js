@@ -74,7 +74,8 @@ function showCue(){
   const label=document.createElement('span');label.id='nowLine';c.append(label);
   const reset=document.createElement('button');reset.id='resetPlayer';reset.innerHTML=icon('restart')+' Reset player';reset.onclick=resetPlayer;c.append(reset);
  }
- $('nowLine').textContent=statusText();
+ // Written only when it changes, so a screen reader hears it once.
+ const now=statusText();if($('nowLine').textContent!==now)$('nowLine').textContent=now;
  const plain=mix==='study'&&!loop&&speed===1&&!audio.muted&&audio.volume>0;
  $('resetPlayer').style.visibility=plain?'hidden':'visible';
 }
@@ -358,8 +359,8 @@ function render(){
   lastBar=current;$('barLabel').textContent=(isWind?'Line ':'Bar ')+(current+1)+' of '+bars.length;
   $('barPrev').disabled=pos<=.01;$('barNext').disabled=current>=bars.length-1;
  }
- // Nothing to draw while the tab is out of sight, such as during Watch.
- if(view==='tab'){if(!strip&&$('tabSurface').offsetParent)drawTab();placeCursor();return}
+ // Nothing to draw while the tab is out of sight or has no width, such as during Watch.
+ if(view==='tab'){if(!strip&&$('tabSurface').clientWidth>60)drawTab();placeCursor();return}
  const count=narrow.matches?1:2,first=Math.floor(current/count)*count;
  if(first!==page){page=first;lastNote=-2;drawNeck(first,count)}
  const id=groupStarts.findLastIndex(v=>v<=pos+.00001),b=bars[current];

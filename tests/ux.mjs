@@ -153,6 +153,17 @@ await check('tab: opens plain, says what is playing, and the slow loop is a choi
   assert.equal(await v.loc('#loop').getAttribute('aria-pressed'), 'false');
   assert.equal(await v.page.evaluate(() => speed), 1);
   assert.equal(await v.loc('#resetPlayer').evaluate(e => getComputedStyle(e).visibility), 'hidden');
+  // The line is a live region. It is rewritten only when it changes, so it is not read out at every phrase.
+  const writes = await v.page.evaluate(async () => {
+    let n = 0;
+    const watch = new MutationObserver(list => { n += list.length; });
+    watch.observe(document.querySelector('#nowLine'), { childList: true, characterData: true, subtree: true });
+    for (let i = 0; i < 6; i++) updateSection(i);
+    await new Promise(requestAnimationFrame);
+    watch.disconnect();
+    return n;
+  });
+  assert.equal(writes, 0, 'unchanged status was rewritten ' + writes + ' times');
   await v.click('#watchMode');
   assert.match(await v.loc('#goTab').innerText(), /75%/);
   await v.click('#goTab');

@@ -169,6 +169,10 @@ test('the songbook offers first steps only to someone who has not practised yet'
   assert.equal(Memory.newcomer({ done: [], attempts: { 2: { review: true } } }), false);
   // Part-way through the steps, the card and the invitation stay.
   assert.equal(Memory.newcomer({ done: [], attempts: { 0: { earOnly: true } }, path: { started: true, heard: true } }), true);
+  // Once another phrase has been practised, the learner has moved on.
+  assert.equal(Memory.newcomer({ done: [2], attempts: {}, path: { started: true } }), false);
+  assert.equal(Memory.newcomer({ done: [], attempts: { 3: { earOnly: true } }, path: { started: true } }), false);
+  assert.equal(Memory.newcomer({ done: [0], attempts: { 0: {} }, path: { started: true } }), true);
   assert.equal(Memory.newcomer({ path: { closed: true } }), false);
   assert.equal(Memory.newcomer({ done: [0], path: { started: true, closed: true } }), false);
 });
