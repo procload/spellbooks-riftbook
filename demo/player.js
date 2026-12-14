@@ -98,7 +98,9 @@ function highlightList(){
   b.querySelector('small').textContent=format(Math.round(sections[i].start));
   b.setAttribute('aria-label',(mode==='practice'?'Practice ':'Play ')+sections[i].title+(profile.done.includes(i)?', completed':''));
  });
- $('progress').textContent=profile.done.length?profile.done.length+' / 6 practiced':'';
+ $('progress').textContent=profile.done.length?profile.done.length+' of 6 found':'';
+ $('songDots').innerHTML=Memory.dots(profile,sections.length);
+ $('songDots').setAttribute('aria-label',profile.done.length+' of '+sections.length+' phrases found');
 }
 function cue(s=sel){
  $('lessonHeading').textContent=sections[s].title;
@@ -107,10 +109,39 @@ function cue(s=sel){
 }
 function updateSection(n){
  if(sel===n)return;
- sel=n;cue();highlightList();showCue();markLoop();
+ sel=n;cue();highlightList();showCue();markLoop();syncAddress();
 }
 $('phraseList').innerHTML=sections.map((s,i)=>'<button class="phraseRow" data-index="'+i+'"><span class="rowSign"></span><span>'+s.title+'</span><small></small></button>').join('');
 qa('.phraseRow').forEach((b,i)=>b.onclick=()=>{jumpSection(i);if(innerWidth<820){$(mode==='practice'?'practice':'learn').scrollIntoView({block:'nearest'})}});
+// The address names the view and the phrase, so reload, back and bookmarks land
+// where the learner was. The same place is remembered for the songbook.
+let addressReady=false,lastView='watch',applying=false;
+const currentView=()=>!$('watch').hidden?'watch':mode==='practice'?'practice':'tab';
+function syncAddress(){
+ if(!addressReady||applying)return;
+ const v=currentView(),q=new URLSearchParams();
+ if(request.get('song'))q.set('song',request.get('song'));
+ if(v!=='watch'){q.set('view',v);q.set('phrase',sel+1)}
+ if(request.has('make'))q.set('make','1');
+ const url=location.pathname+(q.size?'?'+q:'');
+ try{
+  if(v!==lastView)history.pushState(null,'',url);
+  else if(url!==location.pathname+location.search)history.replaceState(null,'',url);
+ }catch{}
+ lastView=v;
+ if(!trial?.rehearsal||v!=='practice'){profile.last={view:v,phrase:sel};save()}
+}
+function applyAddress(q=new URLSearchParams(location.search)){
+ const v=q.get('view'),n=clamp((parseInt(q.get('phrase'))||1)-1,0,sections.length-1);
+ applying=true;
+ try{
+  if(v==='practice'){if(!$('watch').hidden)window.videoLesson.leave();enterPractice(n,true)}
+  else if(v==='tab'){if(!$('watch').hidden)window.videoLesson.leave();pause();enterLesson();setView('tab');go(sections[n].start)}
+  else window.videoLesson.show();
+ }finally{applying=false}
+ lastView=currentView();
+}
+window.addEventListener('popstate',()=>{if($('modal').open)$('modal').close();applyAddress()});
 function modePage(newMode){
  if(!$('watch').hidden)window.videoLesson?.leave();
  $('planCard').hidden=true;
@@ -118,7 +149,7 @@ function modePage(newMode){
  selected($('lessonMode'),mode==='lesson');selected($('practiceMode'),mode==='practice');
  $('learn').hidden=mode!=='lesson';$('practice').hidden=mode!=='practice';
  $('studio').classList.toggle('practising',mode==='practice');
- highlightList();
+ highlightList();syncAddress();
 }
 function enterLesson(){stopShort();modePage('lesson');updateSection(locate(pos));cue();invalidate();render();showCue()}
 $('lessonMode').onclick=()=>{if(!$('watch').hidden)window.videoLesson.tab(false);else if(mode!=='lesson')enterLesson()};

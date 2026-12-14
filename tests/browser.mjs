@@ -195,7 +195,7 @@ try {
       await click('.brandLink');
       await page.waitForURL(origin + '/');
       await click('#historyBtn');
-      assert.match(await loc('#dialogBody').innerText(), /Unaided/);
+      assert.match(await loc('#dialogBody').innerText(), /Found by ear/);
       assert.equal(await loc('.historyList').count(), 3);
       if (wind) assert.match(await loc('#countLabel').innerText(), /3 of 18/);
       await click('#dismiss');

@@ -21,7 +21,7 @@
   <a class="brand brandLink" href="./" aria-label="Riftbook songbook"><img src="pick.svg" width="37" height="42" alt="">Riftbook</a>
   <nav aria-label="Study mode">
     <button id="watchMode" class="navBtn active" aria-pressed="true">Watch</button>
-    <button id="lessonMode" class="navBtn" aria-pressed="false">Solo tab</button>
+    <button id="lessonMode" class="navBtn" aria-pressed="false">Tab</button>
     <button id="practiceMode" class="navBtn" aria-pressed="false">Practice</button>
   </nav>
   <div class="topTools">
@@ -35,7 +35,7 @@
   <section class="panel planCard" id="planCard" hidden>
     <i data-icon="ear"></i>
     <div class="planWords"><h2 id="planHeading">From your Deal practice</h2><p id="planMessage"></p></div>
-    <div class="planAction"><button id="viewPlan">See plan</button><button class="cta" id="startPlan">Practice 3 phrases</button></div>
+    <div class="planAction"><button id="viewPlan">See plan</button><button class="cta" id="startPlan">Practice three phrases</button></div>
   </section>
   <section id="watch" aria-label="Deal video lesson">
     <div class="cinema">
@@ -113,7 +113,7 @@
   <section class="record" aria-label="Deal, verse solo player">
     <div class="art">
       <div class="recordTitle"><h1>Deal</h1>
-        <div class="artist">Grateful Dead</div>
+        <div class="artist">Grateful Dead</div><span class="dots" id="songDots" role="img"></span>
         <div class="details">
           <span><i data-icon="notes"></i>A major</span><span><i data-icon="metro"></i>137 BPM</span><span><i data-icon="fork"></i>Standard<span class="longTune">&nbsp;tuning</span></span>
         </div>
@@ -174,7 +174,7 @@
       <div class="teaching">
         <i data-icon="tip"></i>
         <div class="copy"><h2 id="lessonHeading">The opening rake</h2><p id="lessonCue"></p><div id="signed" hidden></div></div>
-        <button class="textBtn" id="try">Try it <i data-icon="right"></i></button>
+        <button class="textBtn" id="try">Ear check <i data-icon="right"></i></button>
       </div>
     </section>
     <section class="panel practice" id="practice" hidden aria-label="Practice exercise"></section>

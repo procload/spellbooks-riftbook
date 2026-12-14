@@ -13,7 +13,7 @@ function enterPractice(i,peek=false,rehearsal=false,plan=null){
  const carry=guided&&!prior;
 
  trial={rehearsal,plan,source,carry,key:rehearsal?1:(Math.random()<.5?0:1),stage:'listen',easy:!rehearsal&&(!!prior?.review||carry),wrong:false,neckMiss:false,played:new Set(),verse:i};
- showTrial();
+ showTrial();syncAddress();
  if(peek||innerWidth<820)$('practice').scrollIntoView({block:'nearest'});
 }
 function miniWaves(){
@@ -79,7 +79,7 @@ function showTrial(){
  if(ear){
   const prompt=u.easy?(u.wrong?'Listen again. ':'')+s.hint:'Play the reference note, then compare the two short takes.';
   const path=Memory.path(currentSong);
-  const from=u.carry?'From '+path.name+' · Start with the slower pair. ':u.source==='independent'&&!u.easy&&!profile.attempts[sel]?'You got “'+path.lines[sel]+'” unaided in '+path.name+'. Try it in '+path.key+' major. ':'';
+  const from=u.carry?'From '+path.name+' · Start with the slower pair. ':u.source==='independent'&&!u.easy&&!profile.attempts[sel]?'You found “'+path.lines[sel]+'” by ear in '+path.name+'. Try it in '+path.key+' major. ':'';
   content+='<h2>'+s.ask+'</h2><p class="prCopy" aria-live="polite">'+from+prompt+'</p><div class="soundGrid">'+sample('target','Reference')+[0,1].map(k=>sample((k===u.key?'good':'other')+(u.easy?'-slow':''),'Take '+letter(k),k)).join('')+'</div>';
   content+='<div class="pickLine"><span id="chooseCue" aria-live="polite"></span><div><button class="answer" data-choice="0" disabled>Pick A</button><button class="answer" data-choice="1" disabled>Pick B</button></div></div>';
   if(u.easy)content+='<div class="simpler">'+icon('tip')+'<span>Slower comparison · Just the two notes that matter.</span></div>';

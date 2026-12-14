@@ -18,7 +18,6 @@ if(isBrown||isWind){
  document.querySelectorAll('.byline,.artist').forEach(el=>el.textContent=artist);
  document.getElementById('watch').setAttribute('aria-label',title+' video lesson');
  document.querySelector('.record').setAttribute('aria-label',title+' practice player');
- document.getElementById('lessonMode').textContent=isWind?'Melody tab':'Study tab';
  document.querySelector('.phraseHead h2').textContent=isWind?'Vocal phrases':'Study phrases';
  document.querySelector('.details>span').lastChild.textContent=isWind?'G major':'E major';
  document.querySelector('.details>span:nth-child(2)').lastChild.textContent=isWind?'≈113 BPM':'100 BPM';

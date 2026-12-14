@@ -372,7 +372,7 @@ const VideoSession=(()=>{
   if(visible())return;
   pause();stopSamples();closeMenus();$('studio').hidden=true;$('watch').hidden=false;
   selected($('watchMode'),true);selected($('lessonMode'),false);selected($('practiceMode'),false);
-  window.transfer?.refresh();controls();$('watchMode').scrollIntoView({block:'nearest'});
+  window.transfer?.refresh();controls();syncAddress();$('watchMode').scrollIntoView({block:'nearest'});
  }
  function credits(){
   openPanel('Chapter sources','Watch the full lessons',`

@@ -8,11 +8,11 @@ The CLI turns a timed score or local recording into a single HTML lesson with pl
 
 ## Try the full songbook
 
-The noncommercial songbook has three guitar lessons. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Solo tab**. Tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch on another string or fret.
+The noncommercial songbook has three guitar lessons. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Tab**. Tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch on another string or fret.
 
 Open **Brown-Eyed Women** to try the same skill in E major. Your answers in Deal shape a three-phrase plan. Practice history, saved cues and chapter edits live in this browser on this origin. They do not follow you to another device, a preview or a new hostname.
 
-Open **Against the Wind** for Paul Hoffman’s rendition of Bob Seger’s song. **Watch** covers the guitar accompaniment. **Melody tab** puts the full vocal on guitar. Six ear and fretboard exercises build on your earlier answers. Choose **Concert audio** to compare your notes against the Ardmore performance and flag spots for review.
+Open **Against the Wind** for Paul Hoffman’s rendition of Bob Seger’s song. **Watch** covers the guitar accompaniment. **Tab** puts the full vocal on guitar. Six ear and fretboard exercises build on your earlier answers. Choose **Concert audio** to compare your notes against the Ardmore performance and flag spots for review.
 
 On the two Grateful Dead songs, **Concert film** opens the original YouTube player with an interactive concert chart. Jump to a solo, loop a bar or use **Timing** to nudge the chart. **Concert audio** streams the audience tape from Internet Archive. **Local file** accepts your own compatible audio or video. The Capitol Theatre study also matches files by sound, offers manual cues and can listen to eight seconds of speaker audio with microphone permission. The Buffalo study uses its film cue and manual timing. Use the same performance. Another performance will not stay in sync.
 

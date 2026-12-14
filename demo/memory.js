@@ -36,14 +36,20 @@ const Memory=(()=>{
   const ordered=[...new Set([root,...available, ...related[root],...seen,0,1,2,3,4,5])];
   const sequence=ordered.filter(i=>here(i)!=='independent').concat(ordered.filter(i=>here(i)==='independent')).slice(0,3);
   const level=state(root),assisted=['review','guided'].includes(level);
-  const premise={review:'You missed the ear check',guided:'You used a hint',ear:'You picked the right take',independent:'You passed both checks without a hint'}[level];
-  const from=premise?premise+' on “'+route.lines[root]+'” in '+route.name+'.':'';
+  const where='“'+route.lines[root]+'” in '+route.name;
+  const from={review:where+' is worth another listen.',guided:'You found '+where+' with a hint.',ear:'You heard the right take on '+where+'.',independent:'You found '+where+' by ear.'}[level]||'';
   const needsHelp=here(root)==='review'||(assisted&&here(root)==='new');
   let message=from+' '+(needsHelp?'Start with two slow notes, then ':'Now ')+route.next[root]+'.';
   if(root!==sequence[0])message='You’ve already applied “'+route.lines[root]+'” here. Next, '+route.next[sequence[0]]+'.';
   if(sequence.every(i=>here(i)==='independent'))message='All six ear and fretboard checks are complete. Take another pass with just the backing track.';
   return {active:!!seen.length,root,level,assisted,sequence,from,message,first:sequence[0]};
  }
- return {read,keys,deal,fresh,skills,next,status,plan,path}
+ // Six quiet dots: filled once a phrase is found, ringed once it has been tried.
+ function dots(p,count=6){
+  let out='';
+  for(let i=0;i<count;i++){const s=status(p,i);out+='<i class="'+(p.done?.includes(i)?'found':s==='new'?'':'tried')+'"></i>'}
+  return out;
+ }
+ return {read,keys,deal,fresh,skills,next,status,plan,path,dots}
 })();
 if(typeof module==='object')module.exports=Memory;

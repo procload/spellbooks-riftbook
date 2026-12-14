@@ -29,3 +29,12 @@
  .cuebar{min-height:3.45em;align-items:flex-start;line-height:1.3}
  .cuebar button{min-height:0;margin-top:1px}
 }
+/* Six quiet dots: hollow, tried, found. */
+.dots{display:inline-flex;gap:6px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;opacity:.55}
+.dots i.tried{opacity:.95;background:radial-gradient(circle,currentColor 0 2px,transparent 2.6px)}
+.dots i.found{opacity:1;background:currentColor}
+#studio .recordTitle .dots{align-self:center;margin-left:4px;color:var(--cream)}
+.album .jacket .dots{display:flex;margin-top:clamp(8px,2.6cqw,13px);color:var(--cream);filter:drop-shadow(0 1px 2px #0009)}
+.album .openBook{max-width:88%}
+.album .openBook span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

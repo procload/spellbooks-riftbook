@@ -41,8 +41,8 @@
 .historyList small{font:400 .84rem var(--mono);color:var(--moss)}
 .historyList a{min-height:42px;text-decoration:none;border-top:1px solid var(--line);gap:12px}
 .historyList a span{font-weight:450}
-.historyList .state-independent{color:#116034}
-.historyList .state-guided,.historyList .state-review{color:var(--hot)}
+.historyList .state-independent,.historyList .state-guided,.historyList .state-ear{color:#1d5a37}
+.historyList .state-review{color:var(--ink)}
 .wind .poster:before{background-image:url('wind.svg');background-position:84% center}
 .wind .poster:after{background:linear-gradient(90deg,#112817f5,#102717c7 29%,#142e1a75 48%,transparent 70%),linear-gradient(0deg,#08191085,transparent 34%)}
 .wind .jacket h2{font-size:9.4cqw;line-height:.92;letter-spacing:-.046em;-webkit-text-stroke:.1cqw;margin-top:3.35cqw}

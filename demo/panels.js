@@ -105,7 +105,7 @@ $('help').onclick=()=>{
  <h3>Read the tab</h3>
  <p>The high E string is on top. Numbers are frets. <b>h</b> is a hammer-on, <b>p</b> a pull-off, <b>s</b> a slide, <b>b</b> a whole-step bend, <b>½b</b> a half-step bend, <b>r</b> a release and <b>~</b> a sustained or vibrating note. Follow the sound for exact timing.</p>
  <h3>Practice one phrase</h3>
- <p>Use the speed control to slow the track. Loop repeats the selected phrase. Open the speaker menu to hear just the guitar or practice without the melody. “Try it” starts an ear check, then asks you to move the idea on the neck.</p>
+ <p>Use the speed control to slow the track. Loop repeats the selected phrase. Open the speaker menu to hear just the guitar or practice without the melody. Ear check compares two takes, then asks you to find the idea somewhere else on the neck.</p>
  <h3>Keyboard</h3>
  <p>Space plays or pauses when no control is focused. Left and right skip five seconds in Watch or one note in the tab. L toggles the loop. Escape closes a menu or dialog.</p>
  <hr><h3>On this device</h3>
