@@ -3,12 +3,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
+const { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
 const hash = data => createHash('sha256').update(data).digest('hex');
-const css = (extra = '') => `:root{--foundation-cream:#ffefcd;--foundation-radius-lg:18px${extra}}`;
+const css = (extra = '') => `:root{--foundation-cream:#ffefcd${extra}}`;
 const path = 'web/tokens.css';
 
 function fixture(t) {
@@ -30,12 +30,21 @@ function fixture(t) {
     writeFileSync(join(release, 'manifest.json'), manifest);
     return hash(manifest);
   }
-  return { release, vendor, stage, update: digest => run('update', release, digest), check: () => run('check') };
+  return { release, vendor, stage, verify: digest => run('verify', release, digest),
+    update: digest => run('update', release, digest), check: () => run('check') };
 }
 
-test('pin an exact v1 directory twice and consume only the two songbook values', async t => {
+test('verify a producer export offline without writing a pin or printing its contents', t => {
+  const { vendor, stage, verify } = fixture(t);
+  assert.equal(verify(stage(':root {\n  --foundation-cream: #FFefcd;\n}\n')), 'Verified v1 cream export\n');
+  assert.throws(() => verify(hash('another manifest')), /Manifest checksum/);
+  assert.throws(() => verify(stage(css(';--foundation-radius-lg:18px'))), /only --foundation-cream/);
+  assert.equal(existsSync(vendor), false);
+});
+
+test('pin an exact v1 directory twice and bundle cream alone', async t => {
   const { vendor, stage, update, check } = fixture(t);
-  const digest = stage(css(';--paper:red'));
+  const digest = stage();
   update(digest);
   update(digest);
   assert.match(check(), /0\.1\.1/);
@@ -44,7 +53,7 @@ test('pin an exact v1 directory twice and consume only the two songbook values',
   assert.equal(hash(readFileSync(join(vendor, 'manifest.json'))), digest);
   const { readTokens } = await import('../tools/tokens.mjs');
   assert.equal(readTokens(vendor).css, css());
-  writeFileSync(join(vendor, path), css(';--paper:tan'));
+  writeFileSync(join(vendor, path), css().replace('#ffefcd', '#ffffff'));
   assert.throws(check, /tokens.css checksum/);
 });
 
@@ -69,13 +78,15 @@ test('reject changed bytes and unsafe or missing values before writing either fi
   assert.throws(() => update(hash('another manifest')), /Manifest checksum/);
   writeFileSync(join(release, path), css() + ' ');
   assert.throws(() => update(first), /byte count/);
-  writeFileSync(join(release, path), css().replace('18px', '15px'));
+  writeFileSync(join(release, path), css().replace('#ffefcd', '#ffffff'));
   assert.throws(() => update(first), /tokens.css checksum/);
   assert.throws(() => update(stage(css().replace('#ffefcd', 'url(other)'))), /cream/);
-  assert.throws(() => update(stage(css().replace('18px', 'red'))), /radius/);
+  assert.throws(() => update(stage(css(';--foundation-radius-lg:16px'))), /only --foundation-cream/);
+  assert.throws(() => update(stage(css(';--paper:red'))), /only --foundation-cream/);
+  assert.throws(() => update(stage('[data-theme="test"]' + css())), /:root/);
   assert.throws(() => update(stage(':root{}')), /cream/);
   assert.throws(() => update(stage(css() + 'body{color:red}')), /:root/);
-  assert.throws(() => update(stage(css(';--foundation-cream:#ffffff'))), /duplicate/);
+  assert.throws(() => update(stage(css(';--foundation-cream:#ffffff'))), /only --foundation-cream/);
   assert.equal(hash(readFileSync(join(vendor, 'manifest.json'))), first);
   check();
 });

@@ -67,9 +67,10 @@ try {
       return ['--foundation-cream', '--foundation-radius-lg', '--cream', '--r']
         .map(name => root.getPropertyValue(name).trim());
     });
-    assert.ok(cream && radius, 'the local token pin is missing from the build');
+    assert.match(cream, /^#[\da-f]{6}$/i, 'the local cream pin is missing from the build');
+    assert.equal(radius, '', 'panel corners belong to the songbook');
     assert.equal(text, cream);
-    assert.equal(corners, width === 390 ? '13px' : radius);
+    assert.equal(corners, width === 390 ? '13px' : '16px');
     // Model the Archive's byte ranges at a mid-concert solo cue
     // so seeking the test track works before the full file is buffered.
     const bytes = readFileSync(concertWav);
