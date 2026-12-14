@@ -40,7 +40,7 @@ async function earCheck(v, answer = true) {
     await v.click('[data-heard="' + i + '"]');
     await v.loc('[data-heard="' + i + '"].heard').waitFor();
   }
-  const right = Number(await v.loc('[data-file$="-good"][data-heard]').getAttribute('data-heard'));
+  const right = await v.page.evaluate(() => trial.key);
   if (answer) await v.click('[data-choice="' + right + '"]');
   return right;
 }
@@ -115,6 +115,34 @@ await check('first visit: one path through the first phrase, then it steps aside
   // Someone arriving by a practice link is not interrupted.
   const linked = await open('/lesson?song=deal&practice=2');
   assert.ok(await linked.loc('#pathCard').isHidden());
+});
+
+await check('first visit: a wrong take does not tick off the ear check', async open => {
+  const v = await open('/lesson?song=deal');
+  await v.click('[data-step="2"]');
+  await v.page.waitForFunction(() => currentView() === 'practice');
+  const right = await earCheck(v, false);
+  await v.click('[data-choice="' + (1 - right) + '"]');
+  assert.equal(await v.loc('#pathSteps [aria-current="step"]').getAttribute('data-step'), '0');
+  assert.ok(!await v.loc('[data-step="2"]').evaluate(e => e.classList.contains('done')), 'the ear check is still open');
+  await earCheck(v);
+  await v.loc('.askNeck').waitFor();
+  assert.ok(await v.loc('[data-step="2"]').evaluate(e => e.classList.contains('done')), 'done once the right take is picked');
+});
+
+await check('makers: a walkthrough never becomes scored practice on reload', async open => {
+  const v = await open('/lesson?song=deal&make=1');
+  await v.click('#lessonMode');
+  await v.click('#instructors');
+  await v.click('#startDemo');
+  await v.page.waitForFunction(() => currentView() === 'practice' && trial.rehearsal);
+  assert.notEqual(address(v.page).get('view'), 'practice');
+  await earCheck(v);
+  await v.click('[data-fret="' + await rightFret(v.page) + '"]');
+  await v.page.reload();
+  await v.page.waitForFunction(() => typeof currentView === 'function' && addressReady);
+  assert.notEqual(await v.page.evaluate(() => currentView()), 'practice');
+  assert.deepEqual(await v.page.evaluate(() => [profile.done.length, Object.keys(profile.attempts).length]), [0, 0]);
 });
 
 await check('tab: opens plain, says what is playing, and the slow loop is a choice', async open => {

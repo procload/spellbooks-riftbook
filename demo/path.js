@@ -15,7 +15,9 @@ window.firstSteps=(()=>{
   {key:'ear',label:'Check it by ear',hint:'Two short takes. One of them lands where the phrase lands.'},
   {key:'neck',label:'Find it on the neck',hint:'Move the idea somewhere new on the fretboard.'}
  ];
- const done=k=>k==='ear'?!!profile.attempts[first]||profile.done.includes(first):k==='neck'?profile.done.includes(first):!!state[k];
+ // A wrong take is an attempt, not a finished ear check.
+ const heardIt=()=>profile.done.includes(first)||!!profile.attempts[first]?.earOnly||!!profile.attempts[first]?.needsFret||(mode==='practice'&&sel===first&&!trial?.rehearsal&&trial?.stage==='move');
+ const done=k=>k==='ear'?heardIt():k==='neck'?profile.done.includes(first):!!state[k];
  const current=()=>steps.findIndex(s=>!done(s.key));
  function toTab(){
   if(!$('watch').hidden)window.videoLesson.leave();

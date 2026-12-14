@@ -116,11 +116,12 @@ $('phraseList').innerHTML=sections.map((s,i)=>'<button class="phraseRow" data-in
 qa('.phraseRow').forEach((b,i)=>b.onclick=()=>{jumpSection(i);if(innerWidth<820){$(mode==='practice'?'practice':'learn').scrollIntoView({block:'nearest'})}});
 // The address names the view and the phrase, so reload, back and bookmarks land
 // where the learner was. The same place is remembered for the songbook.
-let addressReady=false,lastView='watch',applying=false;
+let addressReady=false,lastView='watch',applying=false,rehearsing=false;
 const currentView=()=>!$('watch').hidden?'watch':mode==='practice'?'practice':'tab';
 function syncAddress(){
  if(!addressReady||applying)return;
- const v=currentView(),q=new URLSearchParams();
+ // A maker's walkthrough is never a place to return to: a reload must not turn it into scored practice.
+ const v=rehearsing&&currentView()==='practice'?'tab':currentView(),q=new URLSearchParams();
  if(request.get('song'))q.set('song',request.get('song'));
  if(v!=='watch'){q.set('view',v);q.set('phrase',sel+1)}
  if(request.has('make'))q.set('make','1');
@@ -130,7 +131,7 @@ function syncAddress(){
   else if(url!==location.pathname+location.search)history.replaceState(null,'',url);
  }catch{}
  lastView=v;
- if(!trial?.rehearsal||v!=='practice'){profile.last={view:v,phrase:sel};save()}
+ profile.last={view:v,phrase:sel};save();
 }
 function applyAddress(q=new URLSearchParams(location.search)){
  const v=q.get('view'),n=clamp((parseInt(q.get('phrase'))||1)-1,0,sections.length-1);

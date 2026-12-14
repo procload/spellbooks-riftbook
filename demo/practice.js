@@ -3,6 +3,7 @@ let trial=null,sampleButton=null,sampleFrame=0,practiceIndex=0;
 const letter=i=>i?'B':'A';
 const doneSet=()=>new Set(profile.done);
 function enterPractice(i,peek=false,rehearsal=false,plan=null){
+ rehearsing=rehearsal;
  pause();stopShort();updateSection(i);setLoop(false);
  if(mix!=='study')changeMix('study',false);
  modePage('practice');go(sections[i].start);
