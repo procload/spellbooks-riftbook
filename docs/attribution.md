@@ -8,7 +8,7 @@ These two studies are independent, noncommercial teaching examples by Ryan Merri
 
 ## What you see on the neck
 
-The labels below come from the lesson scores and [map records](../demo/maps.json). The study credits describe the independent Riftbook arrangements by Ryan Merrill at Spellbooks. No individual has signed off on a note-for-note performance transcription. The publication check pins the existing Buffalo adaptation to its credits and notes. New concert notes require a named, dated review against the film. A map uses standard tuning and the harmony of the moment. The same pitch can occur in several places on the guitar.
+The labels below come from the lesson scores and [map records](../demo/maps.json). The study credits describe the independent Riftbook arrangements by Ryan Merrill at Spellbooks. No individual has signed off on a note-for-note performance transcription. The publication check pins the existing Buffalo adaptation to its song, credits, notes and bar timings. New concert notes require a named, dated review against the film. A map uses standard tuning and the harmony of the moment. The same pitch can occur in several places on the guitar.
 
 <!-- credits -->
 ### Deal

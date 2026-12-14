@@ -11,13 +11,16 @@ const links = refs => refs.map(({name,url}) => '[' + name + '](' + url + ')').jo
 
 // The credited Buffalo reconstruction predates the transcription policy.
 // Pin that exact adaptation. New concert notes require a checked transcription.
-const buffaloAdaptation = '41242d419d82abb9832a972767fae1255cd87e393623019638ebce5437423b12';
-function existingAdaptation(study, score) {
-  return study.title === 'Deal' && study.provenance.kind === 'adaptation' &&
-    createHash('sha256').update(JSON.stringify([study.provenance, study.notes, score.notes])).digest('hex') === buffaloAdaptation;
+const buffaloAdaptation = '3834a4b0221a43157689cdaacb2f03b03af8a551ba3acf8bd7c49c38c28b2ba8';
+function existingAdaptation(slug, study, score) {
+  if (slug !== 'deal' || study.title !== 'Deal' || study.provenance.kind !== 'adaptation') return false;
+  const data = [slug, study.provenance, study.bars, study.notes, score.base, score.bars, score.notes];
+  return createHash('sha256').update(JSON.stringify(data)).digest('hex') === buffaloAdaptation;
 }
 
-export function validatePublicLesson(study, map, score) {
+export function validatePublicLesson(slug, study, map, score) {
+  // All study tabs need credit. Only a transcription claims to reproduce a
+  // particular performance. An exercise may never supply concert fingerings.
   const tab = Provenance.validate(study.provenance);
   if (tab.kind === 'map' || Provenance.validate(map).kind !== 'map') throw Error('Wrong kind of credit');
   if ([...study.notes, ...score.notes].some(n => n[3] === 'check')) throw Error('Keep estimated notes private');
@@ -25,7 +28,7 @@ export function validatePublicLesson(study, map, score) {
   if (film.hostname !== 'www.youtube.com' || !/^[\w-]{11}$/.test(film.searchParams.get('v') || '') ||
       Number((film.searchParams.get('t') || '0').replace(/s$/, '')) !== score.base ||
       !score.bars.length || !score.parts.length) throw Error('Expected a timed concert film');
-  if (score.notes.length && ((tab.kind !== 'transcription' && !existingAdaptation(study, score)) ||
+  if (score.notes.length && ((tab.kind !== 'transcription' && !existingAdaptation(slug, study, score)) ||
       !tab.sources.some(ref => ref.url === film.href))) throw Error('Missing concert tab credit for this performance');
 }
 
@@ -33,7 +36,7 @@ export function credits() {
   const entries = [];
   for (const [slug, id] of Object.entries(catalog)) {
     const study = JSON.parse(read('examples/' + slug + '.json'));
-    validatePublicLesson(study, maps[slug], scores[id]);
+    validatePublicLesson(slug, study, maps[slug], scores[id]);
     entries.push('### ' + study.title);
     for (const r of [study.provenance, maps[slug]]) {
       entries.push('**' + Provenance.line(r) + '**\n\n' + r.description + '\n\nSource · ' + links(r.sources) +

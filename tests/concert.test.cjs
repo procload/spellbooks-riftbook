@@ -19,7 +19,13 @@ test('both public scores and maps have matching film, tab and published source c
   assert.match(Provenance.line(deal.provenance), /AmarGuitar/);
   assert.equal(brown.provenance.kind, 'exercise');
   const reject = (lesson, map = maps.deal, score = scores.deal) =>
-    assert.throws(() => validatePublicLesson(lesson, map, score));
+    assert.throws(() => validatePublicLesson('deal', lesson, map, score));
+  assert.doesNotThrow(() => validatePublicLesson('brown-eyed-women', brown, maps['brown-eyed-women'], scores.brown));
+  assert.throws(() => validatePublicLesson('brown-eyed-women', { ...brown, provenance: maps.deal }, maps['brown-eyed-women'], scores.brown));
+  assert.throws(() => validatePublicLesson('other', deal, maps.deal, scores.deal));
+  const retimed = structuredClone(scores.deal);
+  retimed.bars[5][0][0] += .1;
+  reject(deal, maps.deal, retimed);
   reject({ ...deal, provenance: undefined });
   reject(deal, {});
   reject({ ...deal, provenance: { ...deal.provenance, informedBy: [] } });
@@ -30,7 +36,7 @@ test('both public scores and maps have matching film, tab and published source c
   reject(deal, maps.deal, changed);
   reject({ ...deal, provenance: { ...deal.provenance, kind: 'transcription' } }, maps.deal, changed);
   const verified = { ...deal.provenance, kind: 'transcription', checked: { by: 'Test player', date: '2025-05-01' } };
-  validatePublicLesson({ ...deal, provenance: verified }, maps.deal, changed);
+  validatePublicLesson('deal', { ...deal, provenance: verified }, maps.deal, changed);
   reject(deal, { ...maps.deal, sources: maps.deal.sources.slice(1) });
 });
 
@@ -42,7 +48,7 @@ test('only named and dated human checks can claim a transcription', () => {
     assert.doesNotThrow(() => Provenance.validate(record));
   }
   const p = { ...deal.provenance, kind: 'transcription' };
-  for (const checked of [undefined, null, {}, { by: '', date: '2026-05-01' }, { by: 'Tester', date: '2026-02-30' }]) {
+  for (const checked of [undefined, null, {}, { by: '', date: '2026-05-01' }, { by: 'Tester', date: '2026-02-30' }, { by: 'Tester', date: '2099-01-01' }]) {
     assert.throws(() => Provenance.validate({ ...p, checked }), /checker/);
   }
   const checked = { by: 'Test musician', date: '2026-05-01' };

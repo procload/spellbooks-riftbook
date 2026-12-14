@@ -39,7 +39,7 @@ async function playTrack(media,name,start,rate,current){
  if(ranges.length&&ranges.end(ranges.length-1)>start)return;
  // Some static hosts do not serve byte ranges. Do not let an unseekable
  // native stream reset a later phrase to zero while its local copy loads.
- if(media.currentTime>=start-.05)return;
+ if(start<=.05)return;
  media.pause();
  await track.ready;
  if(!current())return;
@@ -86,7 +86,7 @@ function tick(){
  render();frame=requestAnimationFrame(tick);
 }
 audio.addEventListener('pause',()=>{if(audio.paused){setPlayback(false);cancelAnimationFrame(frame)}});
-audio.addEventListener('ended',()=>{if(loop){go(range()[0]);play()}else if(mode==='practice')go(sections[sel].start);else{pos=D;render()}});
+audio.addEventListener('ended',()=>{if(loop){go(range()[0],false);play()}else if(mode==='practice')go(sections[sel].start);else{pos=D;render()}});
 audio.addEventListener('error',()=>{pause();notify('The study audio could not load. Please reload this page.')});
 $('play').onclick=toggle;
 function changeMix(k,resume=true){

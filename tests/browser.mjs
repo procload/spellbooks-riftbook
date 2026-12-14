@@ -311,8 +311,9 @@ try {
     let release;
     const pending = new Promise(resolve => { release = resolve; });
     await page.route('**/audio/study.mp3', async route => {
+      // Return the entire recording even when the browser asks for a range.
       if (route.request().resourceType() === 'fetch') await pending;
-      await route.continue();
+      await route.fulfill({ status:200, contentType:'audio/wav', body:readFileSync(wav) });
     });
     await page.goto(origin + '/lesson?song=deal&view=tab&phrase=1');
     await page.evaluate(() => {
@@ -327,6 +328,7 @@ try {
       assert.match(await page.evaluate(() => window.firstURL), /\/audio\/study\.mp3$/);
     } finally { release(); }
     await page.waitForFunction(() => rolling && sel === 2 && pos > 14.25);
+    assert.ok(await page.evaluate(() => audio.src.startsWith('blob:') || audio.seekable.end(0) > 14.25));
     assert.ok(Math.abs(await page.evaluate(() => audio.currentTime - pos)) < .15);
     await page.close();
   }
