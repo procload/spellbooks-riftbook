@@ -1,6 +1,6 @@
 'use strict';
 window.transfer=(()=>{
- const enabled=isBrown||isWind;
+ const enabled=isBrown;
  const route=()=>Memory.path(currentSong);
  function recommend(){const path=route();return Memory.plan(path.source,profile,path)}
  function refresh(){
@@ -8,7 +8,7 @@ window.transfer=(()=>{
   $('planCard').hidden=!(enabled&&p.active&&!$('watch').hidden);
   if(enabled&&p.active){
    $('planMessage').textContent=p.message;
-   $('planHeading').textContent='From '+route().name+' · '+(isWind?sections[p.root].title:Memory.skills[p.root]);
+   $('planHeading').textContent='From '+route().name+' · '+Memory.skills[p.root];
   }
  }
  function begin(which){
@@ -35,6 +35,7 @@ window.transfer=(()=>{
 if(['1','solo'].includes(request.get('film')))showConcert(false,request.get('film')==='solo'?'solo':'start');
 else if(request.get('film')==='audio')showConcert(false,'solo','tape');
 else if(request.has('practice')&&/^[0-5]$/.test(request.get('practice')))enterPractice(+request.get('practice'),true);
-else if((isBrown||isWind)&&request.has('plan'))window.transfer.begin();
+else if(isBrown&&request.has('plan'))window.transfer.begin();
 else if(['tab','practice'].includes(request.get('view')))applyAddress(request);
 addressReady=true;lastView=currentView();
+$('lessonMode').disabled=$('practiceMode').disabled=false;

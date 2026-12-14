@@ -60,8 +60,14 @@ for (const song of ['deal', 'brown']) {
   test(song + ' concert chart, lead positions and reversible playback', () => {
     const score = scores[song];
     const c = chart({ ...score, hold: !!score.audience });
-    assert.ok(c.solo > 0 && score.notes.length > 100);
-    assert.ok(c.list[c.solo].lead);
+    assert.ok(c.solo > 0);
+    if (song === 'brown') {
+      assert.equal(c.list.length, 139);
+      assert.deepEqual(score.notes, []);
+      assert.ok(c.list.every(m => !m.lead));
+    } else {
+      assert.ok(score.notes.length > 100 && c.list[c.solo].lead);
+    }
     assert.ok(c.list.every(m => m.to > m.from && m.groups.length));
     const map = warp(score.audience || []);
     if (song === 'brown') assert.ok(map.pairs.length >= 2);
@@ -111,7 +117,7 @@ test('exercise text spells positions out and never leaves string and fret shorth
   assert.equal(Words.positions('Let G0 ring'), 'Let open G ring');
   for (const text of ['C♯7 to F♯m', 'A major', 'E7♯9', 'the B7 chord', 'an E7 chord']) assert.equal(Words.positions(text), text);
   assert.equal(Words.positions('Bend B7 until it matches'), 'Bend B string 7 until it matches');
-  const lessons = { deal: 'lesson.js', brown: 'brown.js', wind: 'wind.js' };
+  const lessons = { deal: 'lesson.js', brown: 'brown.js' };
   for (const file of Object.values(lessons)) {
     const fields = [...read(file).matchAll(/(?:line|test|explain|win|detail):'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]);
     assert.ok(fields.length >= 6, file + ' has exercise text');
@@ -144,7 +150,7 @@ test('progress dots show found, tried and untouched phrases', () => {
 });
 
 test('every phrase names the string its fretboard question is asked on', () => {
-  for (const file of ['lesson.js', 'brown.js', 'wind.js']) {
+  for (const file of ['lesson.js', 'brown.js']) {
     const strings = [...read(file).matchAll(/answer:[^}]*?,\s*string:\s*(\d)/g)].map(m => +m[1]);
     assert.equal(strings.length, 6, file);
     for (const s of strings) assert.ok(s >= 1 && s <= 6);

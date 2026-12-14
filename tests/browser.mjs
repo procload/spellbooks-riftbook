@@ -27,7 +27,7 @@ try {
 
   const concertWav = join(tmp, 'concert.wav');
   ffmpeg(['-f','lavfi','-i','sine=frequency=220:sample_rate=8000:duration=328',concertWav]);
-  const songs = ['deal','brown-eyed-women','against-the-wind'];
+  const songs = ['deal','brown-eyed-women'];
   for (const width of [1366, 390]) {
     const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 960 } });
     page.setDefaultTimeout(8000);
@@ -61,8 +61,8 @@ try {
     await page.goto(origin + '/');
     assert.match(await page.title(), /Songbook/);
     assert.equal(await loc('.poster').count(), songs.length);
-    assert.match(await loc('#countLabel').innerText(), /3 songs/);
-    // The concert begins 52 seconds in. Model the Archive's byte ranges
+    assert.match(await loc('#countLabel').innerText(), /2 songs/);
+    // Model the Archive's byte ranges at a mid-concert solo cue
     // so seeking the test track works before the full file is buffered.
     const bytes = readFileSync(concertWav);
     await page.route('https://archive.org/download/**', r => {
@@ -88,20 +88,20 @@ try {
     await click('.brandLink');
     await page.waitForURL(origin + '/');
     for (const song of songs) {
-      const brown = song === 'brown-eyed-women', wind = song === 'against-the-wind';
-      const preview = '[data-song="' + (wind ? 'wind' : brown ? 'brown' : 'deal') + '"]';
+      const brown = song === 'brown-eyed-women';
+      const preview = '[data-song="' + (brown ? 'brown' : 'deal') + '"]';
       await click(preview);
       await page.waitForFunction(() => document.querySelector('#previewAudio').currentTime > .05);
       await click(preview);
       await click('a.poster[href*="' + song + '"]');
       await page.waitForURL('**/*?song=' + song);
-      assert.match(await page.title(), wind ? /Against the Wind/ : brown ? /Brown-Eyed/ : /Deal/);
+      assert.match(await page.title(), brown ? /Brown-Eyed/ : /Deal/);
       assert.ok(await loc('#queue .cut').count() > 2);
       const link = await loc('#sourceLink').getAttribute('href');
       assert.match(link, /^https:\/\/www\.youtube\.com\/watch\?v=.+&t=\d+s$/);
       await shot(song + '-watch');
-      if (brown || wind) {
-        assert.match(await loc('#planMessage').innerText(), wind ? /Brown-Eyed Women/ : /Deal/);
+      if (brown) {
+        assert.match(await loc('#planMessage').innerText(), /Deal/);
         await click('#viewPlan');
         assert.equal(await loc('.planList li').count(), 3);
         await click('#later');
@@ -136,36 +136,33 @@ try {
       }
       const correct = await loc('[data-file$="-good"][data-heard]').getAttribute('data-heard');
       await click('[data-choice="' + correct + '"]');
-      await loc('[data-fret]').filter({ hasText: wind ? 'Fret 4' : brown ? 'Fret 17' : 'Fret 12' }).click();
+      await loc('[data-fret]').filter({ hasText: brown ? 'Fret 17' : 'Fret 12' }).click();
       await loc('#band').waitFor();
       await click('#band');
-      if (wind) {
-        await page.waitForFunction(() => document.querySelector('#trackAudio').src.startsWith('blob:'));
-        await click('#film');
-        await page.waitForFunction(() => document.querySelector('#cMedia')?.readyState >= 1);
-        await page.waitForFunction(() => document.querySelector('#cMedia').currentTime > 51);
-        await click('#cPlay');
-        await loc('#cGuide').selectOption('both');
-        await loc('#cTab .cGroup span').first().click();
-        // Review tools wait behind More so the film has the screen.
-        if (await loc('#cMore').getAttribute('aria-expanded') !== 'true') assert.ok(await loc('#flag').isHidden());
-        await click('#cMore');
-        await click('#flag');
-        assert.match(await loc('.spot').innerText(), /0:52/);
-        await click('.remove');
-        await click('#all summary');
-        await loc('#score .cGroup').first().waitFor();
-        assert.equal(await loc('#score .cGroup').count(), 374);
-        await click('#all summary');
-        await shot(song + '-audio');
-      } else {
-        await page.waitForFunction(() => document.querySelector('#trackAudio').src.endsWith('/band.mp3'));
-        await click('#film');
-        await loc('#cTryAudio').waitFor();
-        assert.equal(await loc('#watchOriginal').getAttribute('href'), await loc('#filmSource').getAttribute('href'));
-        await shot(song + '-film-fallback');
-        assert.match(await loc('#filmSource').getAttribute('href'), /youtube\.com/);
+      assert.match(await loc('#studyCredit summary').textContent(), brown ? /Original exercise/ : /AmarGuitar/);
+      await page.waitForFunction(() => document.querySelector('#trackAudio').dataset.track === 'band' && !document.querySelector('#trackAudio').paused);
+      await click('#film');
+      await loc('#cTryAudio').waitFor();
+      assert.equal(await loc('#watchOriginal').getAttribute('href'), await loc('#filmSource').getAttribute('href'));
+      await shot(song + '-film-fallback');
+      assert.match(await loc('#filmSource').getAttribute('href'), /youtube\.com/);
+      if (!brown) {
+        assert.ok(await loc('#cTab .cGroup').count() > 1);
+        assert.match(await loc('#concertCredit').innerText(), /AmarGuitar/);
+        await click('#cView');
       }
+      assert.equal(await loc('#cTab .cGroup').count(), 0);
+      assert.match(await loc('#concertCredit').innerText(), /Position map/);
+      assert.equal(await loc('#prevPitch,#nextPitch,#leadGuide').count(), 0);
+      await loc('#cPosition').selectOption('12');
+      await loc('#cDegree').selectOption('0');
+      assert.match(await loc('#cBoard').getAttribute('aria-label'), /12 to 16/);
+      await click('#hearPitch');
+      await loc('#cSection').selectOption({index: brown ? 5 : 3});
+      await click('#cTryAudio');
+      await page.waitForFunction(() => document.querySelector('#cMedia')?.currentTime > 50);
+      await click('#cSwitch');
+      await loc('#cRetry').waitFor();
       if (brown) {
         // A matching synthetic reference exercises the real Worker and decoder.
         // The shipped Capitol reference is checked separately by its digest.
@@ -173,14 +170,14 @@ try {
         ref.set(clock.fingerprint(signal));
         await page.route('**/capitol.bin', r => r.fulfill({ body: ref, contentType: 'application/octet-stream' }));
       }
-      await loc('#cFile').setInputFiles(wind ? concertWav : brown ? wav : video);
+      await loc('#cFile').setInputFiles(brown ? wav : video);
       await page.waitForFunction(() => document.querySelector('#cMedia')?.readyState >= 1);
       if (brown) {
         await loc('#matchTools.aligned').waitFor();
         await click('.cRates [data-tempo="0.75"]');
         assert.equal(await loc('#cMedia').evaluate(el => el.playbackRate), .75);
       } else {
-        if (!wind) assert.equal(await loc('#cMedia').evaluate(el => el.videoWidth), 160);
+        assert.equal(await loc('#cMedia').evaluate(el => el.videoWidth), 160);
         await click('#cTiming');
       }
       await click('#cLate');
@@ -201,23 +198,32 @@ try {
       await shot(song + '-concert');
       // Observe the actual media clock wrapping back into the same measure.
       await page.waitForFunction(t => document.querySelector('#cMedia').currentTime < t + .19, loopStart);
+      await click('#cPlay');
+      await click('#cLoop');
+      await click('#cAB');
+      await click('#cNextBar');
+      await click('#cAB');
+      assert.equal(await loc('#cAB').getAttribute('aria-pressed'), 'true');
+      await click('#cClear');
+      assert.equal(await loc('#cAB').getAttribute('aria-pressed'), 'false');
       await click('#dismiss');
       await click('.brandLink');
       await page.waitForURL(origin + '/');
       await click('#historyBtn');
       assert.match(await loc('#dialogBody').innerText(), /Found by ear/);
-      assert.equal(await loc('.historyList').count(), 3);
-      if (wind) assert.match(await loc('#countLabel').innerText(), /3 of 18/);
+      assert.equal(await loc('.historyList').count(), 2);
+      if (brown) assert.match(await loc('#countLabel').innerText(), /2 of 12/);
       await click('#dismiss');
       console.log(width, song, 'practice, progression, playback, timing and fretboard passed');
     }
     for (const song of songs) {
       await page.goto(origin + '/engine/' + song + '/');
-      if (song !== 'against-the-wind') await loc('#lanes button').first().waitFor();
+      assert.match(await loc('#credit').innerText(), /Riftbook/);
+      await loc('#lanes button').first().waitFor();
       await click('#next');
       assert.match(await loc('#bar').innerText(), /^2 \/ /);
       await click('#loop');
-      await loc('#file').setInputFiles(song === 'against-the-wind' ? concertWav : song === 'deal' ? wav : video);
+      await loc('#file').setInputFiles(song === 'deal' ? wav : video);
       await page.waitForFunction(() => document.querySelector('#media').readyState >= 1);
       await loc('#speed').selectOption('.75');
       await click('#play');
@@ -228,11 +234,60 @@ try {
       await click('#reset');
       assert.ok(await loc('#media').isHidden());
     }
-    console.log(width, 'all three offline examples passed');
-    await page.goto(origin + '/against-the-wind#retired');
-    await page.waitForURL('**/lesson?song=against-the-wind&film=audio');
-    assert.equal(new URL(page.url()).hash, '');
-    await loc('#cTab').waitFor();
+    console.log(width, 'both offline examples passed');
+    // Verify the YouTube clock adapter separately from native audio and video.
+    // The test double advances only on explicit clock samples.
+    for (const song of songs) {
+      await page.goto(origin + '/');
+      await click('.watchFilm[href*="' + song + '"]');
+      await loc('#cRetry').waitFor();
+      await page.evaluate(() => {
+        window.YT.Player = class {
+          constructor(el, {events}) {
+            this.events = events;
+            this.t = +new URL(el.src).searchParams.get('start');
+            this.id = new URL(el.src).pathname.split('/').pop();
+            this.state = 5;
+            window.testFilm = this;
+            queueMicrotask(() => events.onReady({target:this}));
+          }
+          getPlayerState() { return this.state; }
+          getCurrentTime() { return this.t; }
+          getAvailablePlaybackRates() { return [.5, .75, 1]; }
+          setPlaybackRate(rate) { this.events.onPlaybackRateChange({data:rate}); }
+          playVideo() { this.events.onStateChange({data:this.state = 1}); }
+          pauseVideo() { this.events.onStateChange({data:this.state = 2}); }
+          cueVideoById({startSeconds}) { this.t = startSeconds; }
+          seekTo(t) { this.t = t; }
+          destroy() {}
+        };
+      });
+      await click('#cRetry');
+      await page.waitForFunction(() => !document.querySelector('#cPlay').disabled);
+      const brown = song === 'brown-eyed-women', base = brown ? 0 : 3461;
+      assert.deepEqual(await page.evaluate(() => [testFilm.id,testFilm.t]),
+        [brown ? 'tiGrgj7vw60' : 'A8rVM8GlD4c', base]);
+      await click('.cRates [data-tempo="0.5"]');
+      assert.equal(await loc('.cRates [data-tempo="0.5"]').getAttribute('aria-pressed'), 'true');
+      await click('#cCompare summary');
+      for (const [button, start, change, end] of brown ?
+        [['#cFirst',118.64,119.778,122.093], ['#cSecond',140.571,141.728,144.043]] :
+        [['#cFirst',77.175,78.947,80.683], ['#cSecond',108.658,110.396,112.163]]) {
+        await click(button);
+        assert.equal(await loc('#cChord').innerText(), 'A');
+        assert.ok(Math.abs(await page.evaluate(() => testFilm.t) - base - start) < .01);
+        await page.evaluate(t => {testFilm.t = t}, base + change + .03);
+        await page.waitForFunction(ch => document.getElementById('cChord').textContent === ch, brown ? 'E' : 'C♯7');
+        assert.equal(await loc('#cPitch').textContent(), brown ? 'Try G♯' : 'Try E♯');
+        await page.evaluate(t => {testFilm.t = t}, base + end + .1);
+        await page.waitForFunction(t => Math.abs(testFilm.t - t) < .01, base + start);
+      }
+      await click('#dismiss');
+      await click('#sources');
+      assert.equal(await loc('#dialogBody details.provenance').count(), 2);
+      await click('#dismiss');
+    }
+    console.log(width, 'both simulated film clocks, speed and comparison loops passed');
     await page.close();
   }
   assert.deepEqual([...new Set(issues)], []);

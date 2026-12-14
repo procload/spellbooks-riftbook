@@ -63,7 +63,7 @@ async function check(name, run) {
 }
 
 await check('names: the three views are Watch, Tab and Practice in every song', async open => {
-  for (const song of ['deal', 'brown-eyed-women', 'against-the-wind']) {
+  for (const song of ['deal', 'brown-eyed-women']) {
     const v = await open('/lesson?song=' + song);
     assert.deepEqual(await v.loc('.top nav .navBtn').allInnerTexts(), ['Watch', 'Tab', 'Practice']);
     await v.click('#lessonMode');
@@ -320,7 +320,7 @@ await check('practice: the fretboard question is answered on a neck, with a nudg
 });
 
 await check('wording: no string-and-fret shorthand anywhere in practice', async open => {
-  for (const song of ['deal', 'brown-eyed-women', 'against-the-wind']) {
+  for (const song of ['deal', 'brown-eyed-women']) {
     const v = await open('/lesson?song=' + song + '&view=practice&phrase=1');
     await explore(v);
     for (let i = 0; i < 6; i++) {
@@ -427,8 +427,9 @@ await check('makers: teaching tools stay out of the learner’s way until asked 
   await home.click('.makeLink');
   await home.page.waitForURL('**/make*');
   assert.match(await home.loc('h1').innerText(), /Make a lesson/);
-  assert.equal(await home.loc('a[href*="make=1"]').count(), 3);
+  assert.equal(await home.loc('a[href*="make=1"]').count(), 2);
   await home.loc('a[href*="song=deal"][href*="make=1"]').click();
+  await home.page.waitForLoadState('load');
   await home.loc('#editQueue').waitFor();
   assert.ok(await home.loc('#editQueue').isVisible());
   await home.click('#lessonMode');
@@ -440,7 +441,7 @@ await check('unknown song: says so and offers the songbook', async open => {
   const v = await open('/lesson?song=stairway');
   assert.match(await v.loc('#noSong').innerText(), /don’t have that song yet/);
   assert.equal(await v.loc('#noSong a').getAttribute('href'), './');
-  for (const song of ['deal', 'brown-eyed-women', 'against-the-wind'])
+  for (const song of ['deal', 'brown-eyed-women'])
     assert.ok(await (await open('/lesson?song=' + song)).loc('#noSong').isHidden());
   assert.ok(await (await open('/lesson')).loc('#noSong').isHidden());
 });
@@ -475,7 +476,7 @@ const contrast = () => {
 
 for (const scheme of ['light', 'dark']) {
   await check(scheme + ' theme: follows the system setting and keeps text readable', async open => {
-    for (const path of ['/', '/make', '/lesson?song=deal', '/lesson?song=deal&view=tab&phrase=1', '/lesson?song=against-the-wind&view=tab&phrase=1', '/lesson?song=deal&make=1']) {
+    for (const path of ['/', '/make', '/lesson?song=deal', '/lesson?song=deal&view=tab&phrase=1', '/lesson?song=brown-eyed-women&view=tab&phrase=1', '/lesson?song=deal&make=1']) {
       const v = await open(path, { ...desktop, colorScheme: scheme });
       const seen = await v.page.evaluate(contrast);
       assert.ok(scheme === 'dark' ? seen.page < .03 && seen.text > .6 : seen.page > .7 && seen.text < .05, path + ' page colours');

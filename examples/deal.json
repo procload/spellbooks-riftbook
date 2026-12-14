@@ -5,6 +5,28 @@
  "key": "A major",
  "bpm": 137,
  "description": "Buffalo 1989 solo study. Follow the chord changes and sing each landing note before playing it.",
+ "provenance": {
+  "kind": "adaptation",
+  "writtenBy": "Riftbook",
+  "description": "Educational reconstruction of the Buffalo lead passages. The two solo passes draw on AmarGuitar’s study. Other fingerings are possible.",
+  "sources": [
+   {
+    "name": "Buffalo · July 4, 1989",
+    "url": "https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3461s"
+   },
+   {
+    "name": "Ted Mattes audience recording",
+    "url": "https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644"
+   }
+  ],
+  "informedBy": [
+   {
+    "name": "AmarGuitar’s Buffalo study",
+    "url": "https://amarguitar.com/song-studies/grateful-dead-guitar-lesson-deal-solo/"
+   }
+  ],
+  "checked": null
+ },
  "duration": 62.889,
  "bars": [
   [0,"A",""],

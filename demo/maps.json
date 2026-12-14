@@ -1,0 +1,40 @@
+{
+  "deal": {
+    "kind": "map",
+    "writtenBy": "Riftbook",
+    "description": "Try A major over the Buffalo changes. Follow the glowing chord tones through C♯7 and F♯7, even where they leave the scale.",
+    "sources": [
+      {
+        "name": "Buffalo · July 4, 1989",
+        "url": "https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3461s"
+      },
+      {
+        "name": "Ted Mattes audience recording",
+        "url": "https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644"
+      }
+    ],
+    "informedBy": [],
+    "checked": null
+  },
+  "brown-eyed-women": {
+    "kind": "map",
+    "writtenBy": "Riftbook",
+    "description": "Try E major over the Capitol changes. The neck shows choices for improvising. AmarGuitar’s Gorge lesson covers a different performance.",
+    "sources": [
+      {
+        "name": "Capitol Theatre · April 25, 1977",
+        "url": "https://www.youtube.com/watch?v=tiGrgj7vw60"
+      },
+      {
+        "name": "Miller soundboard",
+        "url": "https://archive.org/details/gd1977-04-25.141715.s1.sbd.miller.flac2496"
+      },
+      {
+        "name": "Goodbear audience recording",
+        "url": "https://archive.org/details/gd77-04-25.aud.goodbear.259.sbeok.shnf"
+      }
+    ],
+    "informedBy": [],
+    "checked": null
+  }
+}

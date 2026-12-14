@@ -2,19 +2,47 @@
 
 The [MIT license](../LICENSE) covers Riftbook software and its documentation. You can use the engine with your own compositions and recordings. Publishing a lesson requires a separate review of its music, arrangement, audio, video, images, teaching material and any personal data. No music or instructional rights are granted by the code license.
 
-These three studies are independent, noncommercial teaching examples by Ryan Merrill at Spellbooks. No artist, instructor or archive endorsement is implied. Jerry Garcia wrote the music and Robert Hunter wrote the lyrics for both Grateful Dead songs. No lyrics, concert audio, video files, instructor transcripts or commercial tab sheets are included.
+These two studies are independent, noncommercial teaching examples by Ryan Merrill at Spellbooks. No artist, instructor or archive endorsement is implied. Jerry Garcia wrote the music and Robert Hunter wrote the lyrics for both Grateful Dead songs. No lyrics, concert audio, video files, instructor transcripts or commercial tab sheets are included.
 
-- **Deal** uses an educational reconstruction of the Buffalo verse solo from July 4, 1989. The 36-bar study follows two passes through the changes. It includes suggested fingerings, listening exercises and a synthesized performance. The concert view adds a timed chord guide and lead passages. Sources include the [official film](https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3538s), [Ted Mattes audience tape](https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644) and [AmarGuitar study](https://amarguitar.com/song-studies/grateful-dead-guitar-lesson-deal-solo/).
-- **Brown-Eyed Women** uses six original exercises on simplified changes. Its concert chart estimates the opening and solos from the Capitol Theatre on April 25, 1977. Sources include [Wolfgang’s Grateful Dead](https://www.youtube.com/watch?v=tiGrgj7vw60), the [Miller soundboard](https://archive.org/details/gd1977-04-25.141715.s1.sbd.miller.flac2496), [Goodbear audience recording](https://archive.org/details/gd77-04-25.aud.goodbear.259.sbeok.shnf) and a [second transfer](https://archive.org/details/gd1977-04-25.sbd.130529.MrBill.flac16). The [Gorge study](https://amarguitar.com/song-studies/grateful-dead-brown-eyed-women-guitar-tab/) covers a different performance.
 - Chapter titles, cues and links credit [AmarGuitar](https://www.youtube.com/watch?v=E9KvrpEmU2c), [Weeping Willow Guitar Lessons](https://www.youtube.com/watch?v=EMOfLGeErv8) and [Marty Music](https://www.youtube.com/watch?v=m_IiyJu60-c). Open **All sources** in Watch for the exact videos and timestamps. YouTube controls embedding. The concert audio option plays Internet Archive audience streams directly. Do not mirror them.
 
-## Against the Wind
+## What you see on the neck
 
-Bob Seger wrote “Against the Wind.” The melody study follows Paul Hoffman’s [April 8, 2026 performance at Ardmore Music Hall](https://archive.org/details/phoffman2026-04-08.litz.neumannU89i.flac16/phoffman2026-04-08t21.mp3), track 21. Andy Dunnigan plays dobro. Keith Litzenberger recorded and transferred the show. The browser plays the original Archive stream. [Hoffman’s Live Music Archive policy](https://archive.org/details/phoffman/about) concerns circulation of his live recordings. Rights to the song and its arrangement remain separate. The landscape in `wind.svg` was drawn for this study.
+The labels below come from the lesson scores and [map records](../demo/maps.json). The study credits describe the independent Riftbook arrangements by Ryan Merrill at Spellbooks. No individual has signed off on a note-for-note performance transcription. A map uses standard tuning and the harmony of the moment. The same pitch can occur in several places on the guitar.
 
-The **Watch** chapters link to [Lauren Bateman](https://www.youtube.com/watch?v=rZKLeSc8QV0), [Anything Acoustic Wade Richard](https://www.youtube.com/watch?v=WctkwVc8tpo), [Guitar Control](https://www.youtube.com/watch?v=LWbAyCLwcVg), [The Stellar Guitarist](https://www.youtube.com/watch?v=LMEaLjIZnpk) and [Musician Core Online Guitar School](https://www.youtube.com/watch?v=6lVkNXiv6xo). The creators teach the accompaniment. The vocal tab comes from a separate analysis of the Ardmore performance.
+<!-- credits -->
+### Deal
 
-The [chart](../examples/against-the-wind.json) is a teaching estimate. It is available with the demo for noncommercial education. The MIT license for the software does not grant music rights. Local Demucs separation, neural pitch tracking, autocorrelation and harmonic analysis informed the notes. The closing harmony follows an estimated lower line. The slow guide synthesizes a single pitch at a time. No vocals, stems, lyrics, weights or learner feedback are included. See [the review workflow](vocal-review.md).
+**Adapted study by Riftbook · AmarGuitar’s Buffalo study · No performance check recorded**
+
+Educational reconstruction of the Buffalo lead passages. The two solo passes draw on AmarGuitar’s study. Other fingerings are possible.
+
+Source · [Buffalo · July 4, 1989](https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3461s) · [Ted Mattes audience recording](https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644)
+
+Informed by · [AmarGuitar’s Buffalo study](https://amarguitar.com/song-studies/grateful-dead-guitar-lesson-deal-solo/)
+
+**Position map by Riftbook · Buffalo · July 4, 1989 · Suggested fingering**
+
+Try A major over the Buffalo changes. Follow the glowing chord tones through C♯7 and F♯7, even where they leave the scale.
+
+Source · [Buffalo · July 4, 1989](https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3461s) · [Ted Mattes audience recording](https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644)
+
+### Brown-Eyed Women
+
+**Original exercise by Riftbook · Brown-Eyed Women practice score · No performance check recorded**
+
+Six four-bar exercises on simplified changes. The tab follows the synthesized practice track. The concert has its own timing and position map.
+
+Source · [Brown-Eyed Women practice score](https://github.com/procload/spellbooks-riftbook/blob/main/examples/brown-eyed-women.json)
+
+**Position map by Riftbook · Capitol Theatre · April 25, 1977 · Suggested fingering**
+
+Try E major over the Capitol changes. The neck shows choices for improvising. AmarGuitar’s Gorge lesson covers a different performance.
+
+Source · [Capitol Theatre · April 25, 1977](https://www.youtube.com/watch?v=tiGrgj7vw60) · [Miller soundboard](https://archive.org/details/gd1977-04-25.141715.s1.sbd.miller.flac2496) · [Goodbear audience recording](https://archive.org/details/gd77-04-25.aud.goodbear.259.sbeok.shnf)
+<!-- /credits -->
+
+The [Gorge lesson](https://amarguitar.com/song-studies/grateful-dead-brown-eyed-women-guitar-tab/) studies John Mayer in 2016. Use it to explore phrasing. It cannot establish Garcia’s fingering at the Capitol in 1977. The Miller soundboard and Goodbear recording inform the timing there.
 
 ## Assets in this checkout
 

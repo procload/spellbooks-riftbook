@@ -1,17 +1,37 @@
 'use strict';
 const audio=$('trackAudio'),clip=$('smallAudio'),narrow=matchMedia('(max-width: 620px)');
-const mixes=isWind?{study:'Guitar + rhythm',guitar:'Guitar only',band:'Rhythm only'}:{study:'Full mix',guitar:'Solo guitar',band:'Backing only'};
+const mixes={study:'Full mix',guitar:'Solo guitar',band:'Backing only'};
 const rates=[.5,.65,.75,.85,1];
 let speed=1,mix='study',loop=false,mode='lesson',view='tab',pos=0,sel=0,frame=0,drag=false,rolling=false;
 let page=-1,lastNote=-2,lastChord='',cached=[],lastWave=-1,infoTimer=0,loopBounds=null;
 const groupStarts=[...new Set(notes.map(n=>n[0]))];
 const seek=$('seek');
-audio.src=recording("study");
+// Static hosts can return a complete 200 response to a range request. In
+// Chromium that can pin currentTime to zero. Share one seekable object URL
+// per small, first-party practice mix for the lifetime of this document.
+const practiceTracks=new Map();
+function loadPracticeTrack(media,name){
+ const path=recording(name);
+ if(!practiceTracks.has(name)){
+  const track=portable?Promise.resolve(path):fetch(path).then(response=>{
+   if(!response.ok)throw Error('Study track unavailable');
+   return response.blob();
+  }).then(blob=>URL.createObjectURL(blob)).catch(()=>{
+   practiceTracks.delete(name);return path;
+  });
+  practiceTracks.set(name,track);
+ }
+ media.dataset.track=name;
+ return practiceTracks.get(name).then(src=>{
+  if(media.dataset.track===name&&media.src!==src)media.src=src;
+ });
+}
+let trackReady=loadPracticeTrack(audio,mix);
 let latestPlay=0;
 function setPlayback(on){
  if(rolling===on)return;
  rolling=on;$('play').innerHTML=icon(on?'pause':'play');
- $('play').setAttribute('aria-label',(on?'Pause ':'Play ')+(isWind?'melody':'solo'));
+ $('play').setAttribute('aria-label',(on?'Pause ':'Play ')+'solo');
 }
 function stopShort(){clip.pause();if(clip.readyState)clip.currentTime=0;qa('.sample.live').forEach(b=>{b.classList.remove('live');b.querySelector('.sampleIcon').innerHTML=icon('play')})}
 function pause(){latestPlay++;audio.pause();setPlayback(false);cancelAnimationFrame(frame)}
@@ -24,6 +44,8 @@ function go(t){
 async function play(){
  stopShort();if(mode==='practice'&&(pos<sections[sel].start||pos>=sections[sel].end-.015))go(sections[sel].start);if(pos>=D-.025)go(loop?range()[0]:0);
  const ver=++latestPlay;
+ await trackReady;
+ if(ver!==latestPlay)return;
  audio.playbackRate=speed;
  if(Math.abs(pos-audio.currentTime)>.02)audio.currentTime=pos;
  try{await audio.play()}catch(e){if(ver===latestPlay&&e.name!=='AbortError'){setPlayback(false);notify('Playback paused. Press play to try again.')}}
@@ -47,7 +69,7 @@ audio.addEventListener('error',()=>{pause();notify('The study audio could not lo
 $('play').onclick=toggle;
 function changeMix(k,resume=true){
  const running=!audio.paused&&resume;pause();stopShort();mix=k;
- audio.src=recording(k);audio.load();audio.playbackRate=speed;audio.currentTime=pos;
+ trackReady=loadPracticeTrack(audio,k);
  refreshMenus();if(running)play();
 }
 function changeSpeed(s){speed=s;audio.defaultPlaybackRate=s;audio.playbackRate=s;refreshMenus()}
@@ -61,8 +83,8 @@ function setLoop(yes,bounds=null,source=''){
 // and where a slow loop came from. It never appears or disappears.
 let loopSource='';
 function statusText(){
- const whole=isWind?'The whole melody':isBrown?'The whole study':'The whole solo';
- const s=[loop?(loopBounds?(isWind?'Lines ':'Bars ')+(atBar(loopBounds[0])+1)+'–'+(atBar(loopBounds[1]-.01)+1):'“'+sections[sel].title+'”')+' on a loop':whole];
+ const whole=isBrown?'The whole study':'The whole solo';
+ const s=[loop?(loopBounds?'Bars '+(atBar(loopBounds[0])+1)+'–'+(atBar(loopBounds[1]-.01)+1):'“'+sections[sel].title+'”')+' on a loop':whole];
  s.push(speed===1?'full speed':Math.round(speed*100)+'% speed');
  if(mix!=='study')s.push(mixes[mix].toLowerCase());
  if(audio.muted||!audio.volume)s.push('muted');
@@ -237,7 +259,7 @@ function drawTab(){
  const groups=bars.map((_,i)=>notes.filter(n=>n[0]>=bt(i)&&n[0]<bt(i+1)));
  const beats=groups.map(g=>[...new Set(g.map(n=>n[0]))]);
  // About four bars across a desktop and two on a phone, never tighter than the digits allow.
- const step=view<430?23:26,want=isWind?(view<430?1.4:2.6):(view<430?2:view<640?3:4);
+ const step=view<430?23:26,want=(view<430?2:view<640?3:4);
  const natural=beats.map(b=>Math.max(92,28+b.length*step));
  const scale=Math.max(1,view/want/(natural.reduce((a,b)=>a+b,0)/natural.length));
  const left=[];let total=0;
@@ -248,7 +270,7 @@ function drawTab(){
   const el=document.createElement('div');el.className='measure';el.dataset.bar=i;el.style.left=total+'px';el.style.width=px+'px';roll.append(el);
   for(let j=0;j<2;j++){
     const k=bar[j+1];if(!k)continue;
-    const name=document.createElement('button');name.className='chord';name.style.left=j?'52%':'4%';name.textContent=isWind?'Line '+(i+1):chord(k);
+    const name=document.createElement('button');name.className='chord';name.style.left=j?'52%':'4%';name.textContent=chord(k);
     name.title='Go to '+name.textContent;name.onclick=()=>seekTo(a+(b-a)*j*.5);el.append(name);
   }
   const margin=Math.max(.045,13/px), gap=Math.min((1-margin*2)/Math.max(1,times.length-1),Math.max(.068,Math.min((step+3)/px,.16)));
@@ -263,7 +285,6 @@ function drawTab(){
   for(const n of groups[i]){
     const x=columns[times.indexOf(n[0])];const btn=document.createElement('button');
     btn.className='tabNote';btn.style.left=100*x+'%';btn.style.top=(n[1]-1)*20+'%';btn.textContent=n[2];
-    if(n[3]==='check')btn.classList.add('uncertain');
     if(tech[n[3]]){const sup=document.createElement('sup');sup.textContent=tech[n[3]];btn.append(sup)}
     btn.setAttribute('aria-label',noteLabel(n));btn.title=noteLabel(n);btn.onclick=()=>touchNote(n);
     el.append(btn);cached.push({t:n[0],end:n[5],x:total+px*x,y:(n[1]-1)/5,btn,n});
@@ -337,7 +358,7 @@ function drawNeck(first,count){
   const curr=notes.filter(n=>n[0]===groupStarts[id]&&n[0]>=bt(first)&&pos<(n[5]??n[0]+.85));
   const nxt=notes.filter(n=>n[0]===groupStarts[id+1]&&n[0]<bt(first+count));
   const target=curr[0]||nxt[0];
-  head.textContent=(isWind?'Vocal melody':chord(cc))+(target?'   ·   '+(curr.length?'':'Next  ')+noteName(target,cc)+'   ·   '+stringNames[target[1]]+' string, fret '+target[2]:'');
+  head.textContent=chord(cc)+(target?'   ·   '+(curr.length?'':'Next  ')+noteName(target,cc)+'   ·   '+stringNames[target[1]]+' string, fret '+target[2]:'');
   dots.replaceChildren();
   for(const n of [...nxt,...curr]){
     if(nxt.includes(n)&&curr.some(b=>b[1]===n[1]&&b[2]===n[2]))continue;
@@ -356,7 +377,7 @@ function render(){
  if(mode==='practice')return;
  const current=atBar(pos);
  if(current!==lastBar){
-  lastBar=current;$('barLabel').textContent=(isWind?'Line ':'Bar ')+(current+1)+' of '+bars.length;
+  lastBar=current;$('barLabel').textContent='Bar '+(current+1)+' of '+bars.length;
   $('barPrev').disabled=pos<=.01;$('barNext').disabled=current>=bars.length-1;
  }
  // Nothing to draw while the tab is out of sight or has no width, such as during Watch.
@@ -364,9 +385,8 @@ function render(){
  const count=narrow.matches?1:2,first=Math.floor(current/count)*count;
  if(first!==page){page=first;lastNote=-2;drawNeck(first,count)}
  const id=groupStarts.findLastIndex(v=>v<=pos+.00001),b=bars[current];
- const state=isWind&&notes[id]&&pos>=notes[id][5]?'rest'+id:id;
  const cc=b[2]&&pos>=(b[0]+bt(current+1))/2?b[2]:b[1];
- if(state!==lastNote||cc!==lastChord){lastNote=state;lastChord=cc;$('neckSurface').show(id,cc)}
+ if(id!==lastNote||cc!==lastChord){lastNote=id;lastChord=cc;$('neckSurface').show(id,cc)}
 }
 function reflow(){lastWave=-1;invalidate();render();if(mode==='practice')miniWaves()}
 window.addEventListener('resize',reflow);document.fonts.ready.then(reflow);

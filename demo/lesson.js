@@ -34,7 +34,7 @@ const clamp=(x,a=0,b=D)=>Math.min(b,Math.max(x,a));
 const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const chord=s=>s.replaceAll('#','♯').replace('dim','°7');
 const bt=i=>bars[i]?.[0]??D;
-const sections=isWind?WindLesson.sections:isBrown?BrownLesson.sections:[
+const sections=isBrown?BrownLesson.sections:[
  {bar:0,title:'The opening rake',cue:'Brush the D, G and B strings in one downstroke. Let the A on the B string sing out.',
   ask:'Which rake lands on A?',target:'A',hint:'Listen for the top note. One ending stops a fret short of A.',detail:'On the B string, fret 9 is G♯. Fret 10 gives the top note of this A shape.',
   line:'D11 · G9 · B10',test:'Shift the rake up two frets for B major. Where does the last note land on the B string?',opts:['Fret 10','Fret 11','Fret 12'],answer:2,string:2,explain:'Keep the shape intact. Move B10 up two frets to B12.',win:'Play D13, G11 and B12. Bring the same shape back to D11, G9 and B10 over A.',focus:0},
@@ -62,7 +62,7 @@ const noteName=(n,c='')=>{
  return x===5&&c==='C#7'?'E♯':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][x];
 };
 const portable=window.RIFT_COPY;
-const recording=name=>isWind?scoreData.recording(name):portable?portable.sounds[name]:songAudio+name+'.mp3';
+const recording=name=>portable?portable.sounds[name]:songAudio+name+'.mp3';
 const storageKey=portable?'riftbook.deal.copy.'+portable.id:Memory.keys[currentSong];
 const profile=(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')||portable?.settings||{}}catch{return portable?.settings||{}}})();
 profile.done=Array.isArray(profile.done)?profile.done:[];profile.cues=profile.cues||{};profile.attempts=profile.attempts||{};

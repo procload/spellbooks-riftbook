@@ -1,4 +1,5 @@
 'use strict';
+const Provenance=require('./provenance.cjs');
 const {robust}=require('./clock.cjs');
 const isText=v=>typeof v==='string'&&v.trim().length>0;
 function check(ok,msg){if(!ok)throw Error(msg)}
@@ -17,6 +18,7 @@ function validate(d){
  check(Array.isArray(d.sections)&&d.sections[0]?.bar===0,'First section must start at bar index 0');
  d.sections.forEach(({bar,title,cue},i)=>check(isText(title)&&Number.isInteger(bar)&&bar<d.bars.length&&(!i||bar>d.sections[i-1].bar)&&(cue==null||isText(cue)),'Invalid section '+(i+1)));
  for(const s of d.sources||[])check(isText(s.title)&&/^[a-zA-Z0-9_-]{11}$/.test(s.youtube)&&Number.isFinite(s.start)&&s.start>=0,'Expected a source title, YouTube ID and start in seconds');
+ if(d.provenance!==undefined)Provenance.validate(d.provenance);
  if(d.anchors)check(Array.isArray(d.anchors)&&JSON.stringify(robust(d.anchors))===JSON.stringify(d.anchors),'Inconsistent or unsorted timing anchors');
  return d;
 }
