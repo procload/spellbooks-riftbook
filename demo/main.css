@@ -2,7 +2,8 @@
 @font-face{font-family:Rubik;src:url('fonts/Rubik-VariableFont_wght.ttf') format('truetype');font-weight:300 900;font-display:swap}
 @font-face{font-family:DM;src:url('fonts/DMMono_400Regular.ttf') format('truetype');font-display:swap}
 :root{
- --paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--night:#162d1b;--cream:#fdf3d8;--peach:#f9dcba;--r:16px;
+ --paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--night:#162d1b;--peach:#f9dcba;
+ --cream:var(--foundation-cream,#fdf3d8);--r:var(--foundation-radius-lg,16px);
  --body:Rubik,'Trebuchet MS',sans-serif;--display:Averia,Georgia,serif;--mono:DM,monospace;
 }
 *{box-sizing:border-box}
