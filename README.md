@@ -22,7 +22,7 @@ Open [the Capitol solo at bar 50](https://riftbook.spellbooks.ai/lesson?song=bro
 
 The small dots trace the major scale. Named notes belong to the chord. Orange marks a suggested target. Pick the root, third or fifth in **Play with Jerry** or switch positions to try the same sound elsewhere. Tap the credit below a chart to see who wrote it and which sources informed it.
 
-Choose **Compare the solos** to loop the same change on each pass. Listen for A moving to C♯7 in Buffalo, or the two-beat A bar resolving to E at the Capitol. To link a specific passage, add `&bar=50` to a concert film URL using the number you see in the player.
+Choose **Compare the solos** to loop the same change on each pass. Listen for A moving to C♯7 in Buffalo, or the two-beat A bar resolving to E at the Capitol. To link a specific passage, add `&bar=50` to a concert film or [audience recording](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women&film=audio&bar=50) URL using the number you see in the player.
 
 **Concert film** opens the original YouTube player with an interactive concert chart. Jump to a solo, loop a bar, set A and B around a phrase, slow down to 50% or 75% where supported, or use **Timing** to nudge the chart. **Concert audio** streams the audience tape from Internet Archive. **Local file** accepts your own compatible audio or video. The Capitol Theatre study also matches files by sound, offers manual cues and can listen to eight seconds of speaker audio with microphone permission. The Buffalo study uses its film cue and manual timing. Use the same performance. Another performance will not stay in sync.
 

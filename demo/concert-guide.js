@@ -55,7 +55,6 @@ const ConcertGuide=(()=>{
   $('cShow').setAttribute('aria-expanded',String(!like&&open));
   $('cExample').hidden=like||!open;
   if(!like&&open)exerciseTab(phrase.steps);
-  $('cHint').textContent='';
  }
  function highlight(i){
   for(const b of qa('#cExercise button'))b.setAttribute('aria-current',String(+b.dataset.step===i));

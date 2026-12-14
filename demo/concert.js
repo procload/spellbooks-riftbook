@@ -4,7 +4,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  const key=isBrown?'E':'A';
  let mode=resume?.mode??(!isBrown&&where==='study'?'like':'with');
  let showTab=false,exampleOpen=resume?.exampleOpen??false,target=null;
- let phrase=null,preview=null,previewIndex=0,rate=1;
+ let phrase=null,preview=null,previewIndex=0,rate=1,pausingFilm=false;
  const filmId=new URL(scoreData.map.sources[0].url).searchParams.get('v');
  const film=isBrown?{...BrownLesson.film,id:filmId}:{id:filmId,venue:'Rich Stadium',place:'Orchard Park, NY',date:'July 4, 1989',channel:'Grateful Dead'};
  const tape=source==='tape',local=source==='local';
@@ -187,6 +187,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  }
  function setLoop(bar,a=null,b=null){
   stopPreview();
+  $('cHint').textContent='';
   loopBar=bar;pointA=a;pointB=b;
   $('cLoop').setAttribute('aria-pressed',String(bar!==null));
   $('cAB').setAttribute('aria-pressed',String(b!==null));
@@ -283,7 +284,9 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   const p=chart.read(time),m=p.m;
   const lead=mode==='like'&&m.lead;
   if(showTab!==lead){showTab=lead;refresh=true}
-  if(refresh||!phrase||m.i<phrase.start||m.i>=phrase.end){
+  const newPhrase=!phrase||m.i<phrase.start||m.i>=phrase.end;
+  if(newPhrase)$('cHint').textContent='';
+  if(refresh||newPhrase){
    phrase=Coach.phrase(score,chart,key,m.i,+$('cPosition').value,+$('cDegree').value,mode==='understand');
    ConcertGuide.render(phrase,mode,lead,exampleOpen);loopState();
   }
@@ -361,7 +364,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   }
   if(loopBar!==null||pointB!==null){
    const from=pointA??chart.start(loopBar),to=pointB??chart.start(loopBar+1);
-   if(state===1&&t>=to-.015&&t<to+.65){jump(from,true);return}
+   // A native ended event can beat the last animation frame at the final bar.
+   if((state===1||state===0)&&t>=to-.015&&t<to+.65){
+    const restart=state===0;
+    jump(from,true);
+    if(restart)player.playVideo();
+    return;
+   }
    if((state===1||state===2)&&(t<from-.15||t>=to+.65))setLoop(null);
   }
   if(t>=score.end-.015){
@@ -388,8 +397,14 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  }
  function onState(e){
   if(closed||failed)return;
+  // A buffered film can emit a queued playing event before acknowledging
+  // our pause request. Reassert that pause once, then respect native Play.
+  if(preview&&pausingFilm&&e.data===1){
+   pausingFilm=false;player.pauseVideo();return;
+  }
   state=e.data;
-  if(state===1)stopPreview();
+  if(state===2)pausingFilm=false;
+  if(state===1){stopPreview();$('cHint').textContent=''}
   setPlay(state===1||state===3);
   if(ended&&state!==1)return;
   if(state===1||state===2){waitForStart=false;clearTimeout(timer);$('cRecovery').hidden=true}
@@ -527,14 +542,17 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  };
  function stopPreview(){
   if(!preview)return;
-  preview();preview=null;
+  preview();preview=null;pausingFilm=false;
   if(closed)return;
   ConcertGuide.playing(false);
   lastBar=-1;draw(time);
  }
  function playExample(){
   if(preview){stopPreview();return}
-  if(ready&&(state===1||state===3))player.pauseVideo();
+  if(ready&&(state===1||state===3)){
+   pausingFilm=!media;
+   player.pauseVideo();
+  }
   const example=phrase;
   let last=-1,beat=-1;
   function previewFrame(t){
@@ -558,7 +576,6 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
    stopPreview();
    $('cHint').textContent='Example audio unavailable. Try the frets in Show tab.';
   }
-  $('cHint').textContent='';
   try{
    preview=ConcertGuide.audition(example,rate,previewFrame,stopPreview,failedPreview);
    ConcertGuide.playing(true);
@@ -575,7 +592,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  }
  for(const button of qa('.cModes button'))button.onclick=()=>{
   choose(button.dataset.mode);
-  if(showTab)reveal();
+  if(showTab||!$('cExample').hidden)reveal();
  };
  $('cShow').onclick=()=>{
   if(mode==='like')choose('with',true);
@@ -638,7 +655,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   displayShift();limitClip();
   if(!ready||pending||state===-1||state===5){
    if(ready)jump(time);else pending={t:time,sent:0};
-  }else draw(alignment.score(alignment.video(time)+before-shift),true);
+  }else{
+   const adjusted=alignment.score(alignment.video(time)+before-shift);
+   // Loop points live in score time. Keep a nudge at the first beat from
+   // displaying the preceding phrase while the same two bars still repeat.
+   if(pointB!==null&&(adjusted<pointA||adjusted>=pointB))jump(pointA,true);
+   else draw(adjusted,true);
+  }
   updateFilmLinks();
   if(source!=='film')return;
   profile.filmOffset=shift;
@@ -711,6 +734,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
    if(isBrown&&local){expose(true);matcher.run()}
    pending=null;emit(media.paused?2:1);poll();
   };
+  media.onplay=()=>{if(!closed)stopPreview()};
   media.onplaying=()=>emit(1);
   media.onpause=()=>emit(2);
   media.onwaiting=()=>emit(3);

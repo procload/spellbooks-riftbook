@@ -28,22 +28,25 @@ const Coach=(()=>{
   'A C#7':['One fret of tension','E belongs to A. Raise it to E♯ for C♯7 and listen for the pull toward F♯m. Does Jerry lean into that change early or wait for the band?', [2,1]],
   'C#m E B':['Follow the bass','C♯m and E share E and G♯. Keep E ringing through both, then move to D♯ over B. Listen for the moment the bass pulls away from your note.', [1,0,1]],
   'C#m E':['Minor to major','Hold E. It starts as the third of C♯ minor and becomes the root of E. Listen to the bass change the color of that same note.', [1,0]],
-  'A E':['Count the short bar','Count just two beats on A. Sing G♯ as E lands. Does the guitar lead you into that downbeat or leave room for the band?', [1,1]],
+  'A:2 E:4':['Count the short bar','Count just two beats on A. Sing G♯ as E lands. Does the guitar lead you into that downbeat or leave room for the band?', [1,1]],
   'E A':['A note in common','Keep E ringing as the bass moves to A. The root of E becomes the fifth of A. Listen for a guitar phrase that crosses the bar line.', [0,2]],
   'F#m E D D#dim':['Follow the moving bass','Track F♯, E and D, then step up to D♯. Can you hear how that last half step sets up the return to A?', [0,0,0,0]],
   'A F#7':['The chord changes underneath','Let C♯ ring. The third of A becomes the fifth of F♯7. Can you hear the band change the mood without moving your finger?', [1,2]],
   'B7 D':['Find the half step','Move D♯ down to D. Listen for where the guitar phrase settles relative to the change underneath it.', [1,0]],
-  'A G D':['Make room for the answer','Count four beats of A, then two each of G and D. Try A, B, A. Which beat does Jerry use to start his next phrase?', [0,1,2]],
+  'A:4 G:2 D:2':['Make room for the answer','Count four beats of A, then two each of G and D. Try A, B, A. Which beat does Jerry use to start his next phrase?', [0,1,2]],
   'Bm A E':['Hear the bridge turn','B minor brings D natural into E major. Sing D, C♯, B as the chords change. Where does the melody turn back toward E?', [1,1,2]],
-  'A E B':['Hold on, then release','Hold E from A into E, then drop to D♯ over B. Listen for a phrase that keeps going when the band changes twice in a bar.', [2,0,1]],
+  'A:4 E:2 B:2':['Hold on, then release','Hold E from A into E, then drop to D♯ over B. Listen for a phrase that keeps going when the band changes twice in a bar.', [2,0,1]],
   'A E C#m':['Three chords, one pitch','Hold E across all three chords. It goes from fifth to root to minor third. Listen for which bass note makes it feel most settled.', [2,0,1]],
-  'C#m B A G#m':['Walk down the bridge','Trace C♯, B, A and G♯ on beats one and three. Where does the guitar break away from that descending line?', [0,0,0,0]],
+  'C#m:2 B:2 A:2 G#m:2':['Walk down the bridge','Trace C♯, B, A and G♯ on beats one and three. Where does the guitar break away from that descending line?', [0,0,0,0]],
   'F#m A E':['Let the ending breathe','Follow the three final roots. Listen to the space between the last two attacks before you try to land on E with the band.', [0,0,0]],
   'A A7':['A new color','A7 adds G natural to the A chord. Sing that G as the chord changes. Does it point you toward the next bar?', [0,3]]
  };
- function idea(path,section){
-  if(listen[path])return listen[path];
-  const chords=path.split(' '),first=pretty(chords[0]),last=pretty(chords.at(-1));
+ function idea(events,section){
+  const rhythm=events.map(e=>e.ch+':'+e.beats).join(' ');
+  const chords=events.map(e=>e.ch);
+  const lesson=listen[rhythm]??listen[chords.join(' ')];
+  if(lesson)return lesson;
+  const first=pretty(chords[0]),last=pretty(chords.at(-1));
   if(chords.length===1)return ['Listen for the pickup','Tap the pulse on '+first+'. Does Jerry start the next idea before the bar ends? Sing just the first two notes back.'];
   if(first===last)return section==='Intro'?['Find the pulse','Tap along to '+first+'. Sing the first guitar attack, then answer it on the next downbeat. How much space is there between the two?']:
    ['Change the rhythm','The band stays on '+first+'. Play on beat one, then wait a beat longer on the repeat. Which entrance sounds closer to the guitar?'];
@@ -70,7 +73,7 @@ const Coach=(()=>{
    bar:m.i,t,ch,beat:1+i*m.beats.length/m.changes.length,beats:m.beats.length/m.changes.length,
    to:m.changes[i+1]?.t??m.to
   })));
-  const [title,prompt,choices]=idea(events.map(e=>e.ch).join(' '),section);
+  const [title,prompt,choices]=idea(events,section);
   const steps=[];
   const midi=d=>opens[d.string]+d.fret;
   for(const [i,event] of events.entries()){

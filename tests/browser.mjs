@@ -173,8 +173,14 @@ try {
       assert.equal(Number(await loc('#cSeek').inputValue()), brown ? 102.5 : 77.18);
       await click('#cTryAudio');
       await page.waitForFunction(() => document.querySelector('#cMedia')?.currentTime > 50);
+      await click('#cHear');
+      await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example');
+      await loc('#cMedia').evaluate(el => el.play());
+      await page.waitForFunction(() => document.querySelector('#cHear').getAttribute('aria-pressed') === 'false');
+      await click('#cHear');
       await click('#cSwitch');
       await loc('#cRetry').waitFor();
+      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
       if (brown) {
         // A matching synthetic reference exercises the real Worker and decoder.
         // The shipped Capitol reference is checked separately by its digest.
@@ -190,6 +196,14 @@ try {
         assert.equal(await loc('#cMedia').evaluate(el => el.playbackRate), .75);
       } else {
         assert.equal(await loc('#cMedia').evaluate(el => el.videoWidth), 160);
+        await loc('#cMedia').evaluate(el => {el.currentTime = 11});
+        await page.waitForFunction(() => Number(document.querySelector('#cSeek').value) >= 10);
+        await click('#cLoopIt');
+        assert.match(await loc('#cHint').innerText(), /whole phrase/);
+        await click('#cShow');
+        assert.match(await loc('#cHint').innerText(), /whole phrase/);
+        await loc('#cSection').selectOption('0');
+        await page.waitForFunction(() => document.querySelector('#cMedia').currentTime < 1);
         await click('#cTiming');
       }
       await click('#cLate');
@@ -303,6 +317,24 @@ try {
       assert.equal(await page.evaluate(() => testFilm.t), base + from);
       await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Now');
       assert.equal(await loc('#cLoopIt').getAttribute('aria-pressed'), 'true');
+      if (await loc('#cTiming').isHidden()) await click('#cMore');
+      await click('#cTiming');
+      await click('#cLate');
+      assert.equal(await loc('#cLoopIt').getAttribute('aria-pressed'), 'true');
+      assert.ok(Math.abs(await page.evaluate(() => testFilm.t) - (base + from + .1)) < .01);
+      await click('#cReset');
+      await click('#cTiming');
+      // Simulate a late PLAYING just before YouTube confirms our pause.
+      await page.evaluate(() => {
+        testFilm.events.onStateChange({ data: testFilm.state = 3 });
+        testFilm.pauseVideo = function() { delete this.pauseVideo; };
+        document.querySelector('#cHear').click();
+        testFilm.playVideo();
+      });
+      await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example');
+      assert.equal(await page.evaluate(() => testFilm.state), 2);
+      await page.evaluate(() => testFilm.playVideo());
+      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
       await click('#cLoopIt');
       await click('#cUnderstand');
       assert.deepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','9'] : ['12','13']);
@@ -316,9 +348,23 @@ try {
         assert.ok(await loc('#cTab .cGroup').count() > 0);
         await click('#cView');
       }
+      if (brown) {
+        await loc('#cSection').selectOption({ index: 14 });
+        await click('#cLoopIt');
+        await page.evaluate(() => {
+          testFilm.t = 313.15;
+          testFilm.events.onStateChange({ data: testFilm.state = 0 });
+        });
+        await page.waitForFunction(() => testFilm.state === 1 && Math.abs(testFilm.t - 301.215) < .01);
+        await click('#cLoopIt');
+        await loc('#cSection').selectOption({ index: 5 });
+        for (let i = 0; i < 3; i++) await click('#cNextBar');
+      }
       await loc('#cDegree').selectOption('0');
       assert.notDeepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','12'] : ['9','13']);
+      await click('#cHear');
       await click('.cRates [data-tempo="0.5"]');
+      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
       assert.equal(await loc('.cRates [data-tempo="0.5"]').getAttribute('aria-pressed'), 'true');
       await loc('#cPosition').selectOption('12');
       await loc('#cDegree').selectOption('0');

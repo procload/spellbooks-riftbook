@@ -32,12 +32,12 @@ window.transfer=(()=>{
  window.addEventListener('storage',e=>{if(Object.values(Memory.keys).includes(e.key))refresh()});
  return {begin,refresh,suggested:()=>enabled&&recommend().active};
 })();
-if(['1','solo'].includes(request.get('film'))){
+if(['1','solo','audio'].includes(request.get('film'))){
  const bar=Number(request.get('bar')),score=ConcertScores[currentSong];
  const start=Number.isInteger(bar)&&bar>=1&&bar<=score.bars.length?score.bars[bar-1][0][0]:null;
- showConcert(false,start??(request.get('film')==='solo'?'solo':'start'));
+ const film=request.get('film');
+ showConcert(false,start??(film==='1'?'start':'solo'),film==='audio'?'tape':'film');
 }
-else if(request.get('film')==='audio')showConcert(false,'solo','tape');
 else if(request.has('practice')&&/^[0-5]$/.test(request.get('practice')))enterPractice(+request.get('practice'),true);
 else if(isBrown&&request.has('plan'))window.transfer.begin();
 else if(['tab','practice'].includes(request.get('view')))applyAddress(request);

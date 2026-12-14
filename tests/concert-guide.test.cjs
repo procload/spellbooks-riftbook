@@ -56,7 +56,9 @@ test('every bar, target and position has a stable playable phrase, including end
       let end = 0;
       for (const m of c.list) {
         const p = phrase(score, c, key, m.i, first, degree, idea);
-        assert.ok(p.start <= m.i && p.end > m.i);
+        assert.ok(p.start <= m.i && p.end > m.i && p.end-p.start <= 3);
+        assert.ok(p.steps.length <= 4);
+        if (p.title === 'Count the short bar') assert.equal(p.steps[0].beats,2);
         if (p.start === m.i) {
           assert.equal(end, m.i);
           end = p.end;
