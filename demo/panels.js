@@ -13,7 +13,9 @@ function forgetFilm(){
  const q=new URLSearchParams(location.search);
  if(!q.has('film'))return;
  q.delete('film');q.delete('bar');
- try{history.replaceState(null,'',location.pathname+(q.size?'?'+q:''))}catch{}
+ // Older browsers have no URLSearchParams.size, so the text itself says whether anything is left.
+ const rest=q.toString();
+ try{history.replaceState(null,'',location.pathname+(rest?'?'+rest:''))}catch{}
 }
 modal.onclose=()=>{if(modal.open)return;closeFilm?.();forgetFilm();$('dialogBody').replaceChildren();if(mode==='lesson')reflow()};
 $('dismiss').onclick=()=>modal.close();

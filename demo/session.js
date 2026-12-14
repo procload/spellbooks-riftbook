@@ -8,7 +8,8 @@ const VideoSession=(()=>{
  // A chapter named in the address wins over the one remembered in this browser.
  const asked=/^\d{1,2}$/.test(request.get('chapter')||'')?+request.get('chapter')-1:-1;
  // In a learner's own chapter order the number would point somewhere else, so it is left alone.
- const linked=initial===C.defaults&&asked>=0&&asked<clips.length;
+ let own=initial!==C.defaults;
+ const linked=!own&&asked>=0&&asked<clips.length;
  let idx=linked?asked:Math.max(0,clips.findIndex(v=>C.key(v)===last.key));
  let offset=!linked&&last.key===C.key(clips[idx])?clamp(Number(last.second)||0,0,clips[idx].length-.3):0;
  let auto=profile.advance!==false,repeat=false,ended=false;
@@ -373,7 +374,7 @@ const VideoSession=(()=>{
  }
  // Back and forward return to the chapter the address names, in the default order only.
  function follow(q){
-  if(profile.playlist?.length)return;
+  if(own)return;
   const n=/^\d{1,2}$/.test(q.get('chapter')||'')?+q.get('chapter')-1:0;
   if(n!==idx&&n>=0&&n<clips.length)choose(n);
  }
@@ -395,7 +396,7 @@ const VideoSession=(()=>{
  }
  function replace(list){
    const key=C.key(curr()),previous=offset;
-   interrupt();profile.playlist=list;route=C.timeline(list);clips=route.cuts;
+   interrupt();profile.playlist=list;own=true;route=C.timeline(list);clips=route.cuts;
    const restore=clips.findIndex(c=>C.key(c)===key);
    queue();choose(Math.max(0,restore),restore>=0?previous:0);return save();
  }
@@ -404,6 +405,6 @@ const VideoSession=(()=>{
  };
  $('goTab').onclick=()=>tab(true); $('watchMode').onclick=show;$('references').onclick=credits;
  queue();paint();
- return {api,leave,show,follow,interrupt,practice,tab,focus,credits,replace,get chapter(){return profile.playlist?.length?0:idx},get list(){return profile.playlist||C.defaults}};
+ return {api,leave,show,follow,interrupt,practice,tab,focus,credits,replace,get chapter(){return own?0:idx},get list(){return profile.playlist||C.defaults}};
 })();
 window.videoLesson=VideoSession;

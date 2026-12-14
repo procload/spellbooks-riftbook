@@ -687,6 +687,8 @@ await check('concert: follows the dark setting, says what each tab is, and leave
     const seen = await v.page.evaluate(contrast, '.sr,.cCinema,.record,.projection,.poster,main,header,footer');
     assert.deepEqual(seen.low, [], 'concert text is readable in the dark');
     assert.deepEqual(await v.loc('.cModes small').allInnerTexts(), ['A short exercise', 'The solo itself', 'A listening question']);
+    // An older browser has no URLSearchParams.size. The song must still stay in the address.
+    await v.page.evaluate(() => { delete URLSearchParams.prototype.size; });
     await v.page.keyboard.press('Escape');
     // Closing takes the film out of the address.
     await v.page.waitForFunction(() => !document.querySelector('#modal').open && !/film=|bar=/.test(location.search));
@@ -726,6 +728,11 @@ await check('wording: credits, labels and note names speak to the learner', asyn
   assert.match(await credit.locator('summary').innerText(), /Not yet checked$/, 'an unchecked tab says so before it is opened');
   assert.match(await credit.locator('details').evaluate(e => e.textContent), /No one has yet checked this against the performance/);
   assert.match(await v.loc('#songDots').getAttribute('title'), /0 of 6 phrases found/);
+  const brown = await open('/lesson?song=brown-eyed-women&view=tab&phrase=1');
+  await explore(brown);
+  assert.match(await brown.loc('#studyCredit summary').innerText(), /^Original exercise/);
+  assert.doesNotMatch(await brown.loc('#studyCredit summary').innerText(), /checked/i);
+  assert.match(await brown.loc('#studyCredit details').evaluate(e => e.textContent), /not a transcription of the performance/);
   // The same fret has one name under the same harmony.
   const names = await v.page.evaluate(() => notes.filter(n => /^[CF]#/.test(bars[atBar(n[0])][1])).map(n => noteName(n, bars[atBar(n[0])][1])));
   assert.ok(names.includes('E♯') && !names.includes('F'));

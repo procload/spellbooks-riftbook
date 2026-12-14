@@ -33,16 +33,20 @@ const Provenance=(()=>{
  function headline(r){
   const head=[kinds[r.kind]+' by '+r.writtenBy,r.informedBy[0]?.name??r.sources[0].name];
   if(r.checked)head.push('Checked by '+r.checked.by+' · '+r.checked.date);
-  else head.push(r.kind==='map'?'Suggested fingering':'Not yet checked');
+  else if(r.kind==='map')head.push('Suggested fingering');
+  else if(unchecked(r))head.push('Not yet checked');
   return head.join(' · ');
  }
- const unchecked=r=>!r.checked&&r.kind!=='map';
+ // An original exercise follows no performance, so there is nothing to check it against.
+ // A study of a performance says plainly when no one has checked it.
+ const unchecked=r=>!r.checked&&(r.kind==='adaptation'||r.kind==='transcription');
+ const own=r=>!r.checked&&r.kind==='exercise';
  function render(parent,r,open=false){
   const details=document.createElement('details'),summary=document.createElement('summary');
   details.className='provenance';details.open=open;
   summary.textContent=headline(r);
   details.append(summary,document.createTextNode(r.description));
-  if(unchecked(r)){const note=document.createElement('div');note.className='unchecked';note.textContent='No one has yet checked this against the performance by ear and hand.';details.append(note)}
+  if(unchecked(r)||own(r)){const note=document.createElement('div');note.className='unchecked';note.textContent=own(r)?'Written for practice. It is not a transcription of the performance.':'No one has yet checked this against the performance by ear and hand.';details.append(note)}
   for(const [title,refs] of [['Source',r.sources],['Informed by',r.informedBy]]){
    if(!refs.length)continue;
    const row=document.createElement('div');

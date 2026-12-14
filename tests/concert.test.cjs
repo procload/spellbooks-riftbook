@@ -23,6 +23,11 @@ test('both public scores and maps have matching film, tab and published source c
   assert.equal(Provenance.unchecked(deal.provenance), true);
   assert.match(Provenance.headline(maps.deal), /Suggested fingering/);
   assert.equal(Provenance.unchecked(maps.deal), false);
+  // An original exercise has no performance to be checked against, and is not called unchecked.
+  const exercise = { ...deal.provenance, kind: 'exercise', informedBy: [] };
+  assert.equal(Provenance.unchecked(exercise), false);
+  assert.match(Provenance.headline(exercise), /^Original exercise by /);
+  assert.doesNotMatch(Provenance.headline(exercise), /checked/i);
   assert.equal(brown.provenance.kind, 'exercise');
   const reject = (lesson, map = maps.deal, score = scores.deal) =>
     assert.throws(() => validatePublicLesson('deal', lesson, map, score));
