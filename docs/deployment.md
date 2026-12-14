@@ -25,6 +25,18 @@ Cloudflare installs the locked dependencies. Build runs the Node suite before as
 
 For a pull request, push a review branch in this repository. Cloudflare runs the same build and posts a check with the isolated Preview URL. The preview command cannot promote the new version to production. Treat the URL as public. Fork contributions have a separate [read-only check](../.github/workflows/fork-check.yml) that builds the site and dry-runs its packaging without any deployment credentials. Only promote reviewed changes to a repository branch for a hosted preview. Never use a privileged `pull_request_target` job to run a contributor's code.
 
+## Protected releases
+
+Open a pull request against `main` and keep it up to date. Resolve review threads and wait for the Cloudflare Workers build and CodeQL checks. With a single maintainer, the ruleset requires a PR and passing checks without a second person's approval. Direct pushes, force pushes and deletion of `main` are blocked.
+
+Outside contributors need approval for fork workflow runs. Review the changes, including workflows and build scripts, before approving a run. Forks get no Cloudflare preview. For a release, bring reviewed changes onto a repository branch and open a PR from that branch so Cloudflare can verify the build.
+
+## Optional Claude reviews
+
+On an open PR from this repository into `main`, the owner can start a new conversation comment with `@claude review`. The [workflow](../.github/workflows/claude.yml) checks eligibility before the read-only review job runs. A separate job posts the result for the reviewed commit. Reviews are public and optional.
+
+Keep `CLAUDE_CODE_OAUTH_TOKEN` in the `claude-review` environment, restricted to the `main` branch. Remove any repository copy after confirming the environment secret. Only the review job uses this environment. When updating Actions, verify and allow the full commit SHAs in the repository's Actions settings, including any nested actions, then remove obsolete entries after the update lands.
+
 ## First deployment or recovery
 
 Only use this procedure when provisioning the domain or restoring a disconnected project. Normal releases come from `main`.
