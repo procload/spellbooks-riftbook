@@ -46,15 +46,21 @@ async function playTrack(media,name,start,rate,current){
  if(!track.url)throw Error('This track is not seekable');
  await startAt(track.url,start);
 }
-warmTrack(mix);
-let latestPlay=0;
+let latestPlay=0,starting=0;
+function followPlayback(){
+ if(audio.paused||audio.dataset.track!==mix)return;
+ setPlayback(true);cancelAnimationFrame(frame);tick();
+}
+// Native resume, e.g. a headset button. Initial play waits for the requested
+// position to be seekable before following the media clock.
+audio.addEventListener('playing',()=>{if(!starting)followPlayback()});
 function setPlayback(on){
  if(rolling===on)return;
  rolling=on;$('play').innerHTML=icon(on?'pause':'play');
  $('play').setAttribute('aria-label',(on?'Pause ':'Play ')+'solo');
 }
 function stopShort(){clip.pause();if(clip.readyState)clip.currentTime=0;qa('.sample.live').forEach(b=>{b.classList.remove('live');b.querySelector('.sampleIcon').innerHTML=icon('play')})}
-function pause(){latestPlay++;audio.pause();setPlayback(false);cancelAnimationFrame(frame)}
+function pause(){latestPlay++;starting=0;audio.pause();setPlayback(false);cancelAnimationFrame(frame)}
 function go(t,allowRestart=true){
  pos=clamp(t);
  if(audio.src&&audio.dataset.track===mix){
@@ -66,13 +72,13 @@ function go(t,allowRestart=true){
 }
 async function play(){
  stopShort();if(mode==='practice'&&(pos<sections[sel].start||pos>=sections[sel].end-.015))go(sections[sel].start,false);if(pos>=D-.025)go(loop?range()[0]:0,false);
- const ver=++latestPlay;cancelAnimationFrame(frame);
+ const ver=++latestPlay;starting=ver;cancelAnimationFrame(frame);
  audio.dataset.track=mix;
  try{
   await playTrack(audio,mix,pos,speed,()=>ver===latestPlay);
-  if(ver!==latestPlay||audio.paused)return;
-  setPlayback(true);cancelAnimationFrame(frame);tick();
+  if(ver===latestPlay)followPlayback();
  }catch(e){if(ver===latestPlay&&e.name!=='AbortError'){setPlayback(false);notify('Playback paused. Press play to try again.')}}
+ finally{if(starting===ver)starting=0}
 }
 function toggle(){if(rolling||!audio.paused)pause();else play()}
 function range(){return loopBounds||[sections[sel].start,sections[sel].end]}
@@ -195,7 +201,7 @@ function modePage(newMode){
  $('studio').classList.toggle('practising',mode==='practice');
  highlightList();syncAddress();
 }
-function enterLesson(){stopShort();modePage('lesson');updateSection(locate(pos));cue();invalidate();render();showCue()}
+function enterLesson(){warmTrack(mix);stopShort();modePage('lesson');updateSection(locate(pos));cue();invalidate();render();showCue()}
 $('lessonMode').onclick=()=>{if(!$('watch').hidden)window.videoLesson.tab(false);else if(mode!=='lesson')enterLesson()};
 $('practiceMode').onclick=()=>{if(!$('watch').hidden)window.videoLesson.practice();else if(mode!=='practice')enterPractice(sel)};
 $('try').onclick=()=>enterPractice(sel,true);

@@ -18,18 +18,34 @@ function existingAdaptation(slug, study, score) {
   return createHash('sha256').update(JSON.stringify(data)).digest('hex') === buffaloAdaptation;
 }
 
-export function validatePublicLesson(slug, study, map, score) {
+// Extra query parameters and their order do not change a performance cue.
+function filmCue(ref) {
+  const url = new URL(ref.url);
+  const id = url.searchParams.get('v'), start = url.searchParams.get('t') ?? '0';
+  if (url.hostname !== 'www.youtube.com' || !/^\/watch\/?$/.test(url.pathname) ||
+      !/^[\w-]{11}$/.test(id || '') || !/^\d+s?$/.test(start)) return null;
+  return { id, seconds: Number.parseInt(start, 10) };
+}
+
+export function validatePublicLesson(slug, study, map, score, now = Date.now()) {
   // All study tabs need credit. Only a transcription claims to reproduce a
   // particular performance. An exercise may never supply concert fingerings.
   const tab = Provenance.validate(study.provenance);
   if (tab.kind === 'map' || Provenance.validate(map).kind !== 'map') throw Error('Wrong kind of credit');
   if ([...study.notes, ...score.notes].some(n => n[3] === 'check')) throw Error('Keep estimated notes private');
-  const film = new URL(map.sources[0].url);
-  if (film.hostname !== 'www.youtube.com' || !/^[\w-]{11}$/.test(film.searchParams.get('v') || '') ||
-      Number((film.searchParams.get('t') || '0').replace(/s$/, '')) !== score.base ||
-      !score.bars.length || !score.parts.length) throw Error('Expected a timed concert film');
+  // A date-only credit can be local to any checker, including UTC+14.
+  // Keep the standalone CLI deterministic and check recency at publication.
+  const latest = new Date(now + 14 * 3600_000).toISOString().slice(0, 10);
+  if ([tab, map].some(record => record.checked?.date > latest)) throw Error('Check date is in the future');
+  const film = filmCue(map.sources[0]);
+  if (!film || film.seconds !== score.base || !score.bars.length || !score.parts.length)
+    throw Error('Expected a timed concert film');
+  const creditsFilm = tab.sources.some(ref => {
+    const cue = filmCue(ref);
+    return cue?.id === film.id && cue.seconds === film.seconds;
+  });
   if (score.notes.length && ((tab.kind !== 'transcription' && !existingAdaptation(slug, study, score)) ||
-      !tab.sources.some(ref => ref.url === film.href))) throw Error('Missing concert tab credit for this performance');
+      !creditsFilm)) throw Error('Missing concert tab credit for this performance');
 }
 
 export function credits() {

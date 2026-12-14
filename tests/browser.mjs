@@ -330,6 +330,34 @@ try {
     await page.waitForFunction(() => rolling && sel === 2 && pos > 14.25);
     assert.ok(await page.evaluate(() => audio.src.startsWith('blob:') || audio.seekable.end(0) > 14.25));
     assert.ok(Math.abs(await page.evaluate(() => audio.currentTime - pos)) < .15);
+    // Paused mix changes must not resume the previous mix. Fail the first
+    // warm-up, then verify a user tap can still start the selected track.
+    await click('#play');
+    await page.evaluate(() => {
+      const fetchTrack = window.fetch;
+      window.guitarRequests = 0;
+      window.fetch = (url, options) => {
+        if (String(url).endsWith('guitar.mp3') && ++window.guitarRequests === 1)
+          return Promise.reject(new Error('Simulated connection loss'));
+        return fetchTrack(url, options);
+      };
+    });
+    await click('#mix');
+    await click('[data-mix="guitar"]');
+    assert.ok(await page.evaluate(() => audio.paused && !rolling && mix === 'guitar'));
+    await click('#play');
+    await page.waitForFunction(() => guitarRequests === 2 && rolling && audio.dataset.track === 'guitar' && sel === 2);
+    await page.evaluate(() => audio.pause());
+    await page.waitForFunction(() => !rolling);
+    await page.evaluate(() => audio.play());
+    await page.waitForFunction(() => rolling);
+    await page.evaluate(() => {
+      setLoop(true);
+      audio.pause();
+      audio.dispatchEvent(new Event('ended'));
+    });
+    await page.waitForFunction(() => rolling && sel === 2 && pos >= range()[0] && pos < range()[0] + 1);
+    console.log(width, 'cold seek, mix retry, native resume and song-end loop passed');
     await page.close();
   }
   assert.deepEqual([...new Set(issues)], []);

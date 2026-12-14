@@ -37,7 +37,22 @@ test('both public scores and maps have matching film, tab and published source c
   reject({ ...deal, provenance: { ...deal.provenance, kind: 'transcription' } }, maps.deal, changed);
   const verified = { ...deal.provenance, kind: 'transcription', checked: { by: 'Test player', date: '2025-05-01' } };
   validatePublicLesson('deal', { ...deal, provenance: verified }, maps.deal, changed);
+  const source = verified.sources[0];
+  const withFilm = url => ({ ...deal, provenance: { ...verified, sources: [{ ...source, url }] } });
+  validatePublicLesson('deal', withFilm('https://www.youtube.com/watch/?t=3461&v=A8rVM8GlD4c'), maps.deal, changed);
+  reject(withFilm('https://www.youtube.com/watch?v=A8rVM8GlD4c&t=99'), maps.deal, changed);
+  reject(withFilm('https://www.youtube.com/watch?v=tiGrgj7vw60&t=3461'), maps.deal, changed);
   reject(deal, { ...maps.deal, sources: maps.deal.sources.slice(1) });
+});
+
+test('publication accepts today in UTC+14 but no later date', async () => {
+  const { validatePublicLesson } = await import('../tools/public-lessons.mjs');
+  const now = Date.parse('2026-05-01T10:15:00Z');
+  const check = date => validatePublicLesson('brown-eyed-women',
+    { ...brown, provenance: { ...brown.provenance, checked: { by: 'Tester', date } } },
+    maps['brown-eyed-women'], scores.brown, now);
+  assert.doesNotThrow(() => check('2026-05-02'));
+  assert.throws(() => check('2026-05-03'), /in the future/);
 });
 
 test('only named and dated human checks can claim a transcription', () => {
@@ -48,7 +63,7 @@ test('only named and dated human checks can claim a transcription', () => {
     assert.doesNotThrow(() => Provenance.validate(record));
   }
   const p = { ...deal.provenance, kind: 'transcription' };
-  for (const checked of [undefined, null, {}, { by: '', date: '2026-05-01' }, { by: 'Tester', date: '2026-02-30' }, { by: 'Tester', date: '2099-01-01' }]) {
+  for (const checked of [undefined, null, {}, { by: '', date: '2026-05-01' }, { by: 'Tester', date: '2026-02-30' }]) {
     assert.throws(() => Provenance.validate({ ...p, checked }), /checker/);
   }
   const checked = { by: 'Test musician', date: '2026-05-01' };
