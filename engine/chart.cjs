@@ -49,9 +49,10 @@ function concertChart(score){
   // A new bar can begin while the previous note is still ringing. Do not
   // retrigger that note or replace it prematurely with the next fingering.
   const previous=group===-1&&m.lead&&score.hold?list[m.i-1]?.groups.at(-1):null;
-  const carry=previous?.notes[0][5]>m.from?previous:null;
+  // An unknown chord has an empty shape. It cannot sustain a note.
+  const carry=previous?.notes[0]?.[5]>m.from?previous:null;
   const g=m.groups[group]??carry,upcoming=m.groups[group+1]??list[m.i+1]?.groups[0];
-  const release=g?.notes[0][5];
+  const release=g?.notes[0]?.[5];
   const rest=score.hold&&release&&t>release+.04&&(!upcoming||upcoming.t-release>.125);
   return {m,beat,group:rest?-1:carry?-3:group,chord,next,active:rest?null:g,upcoming};
  }

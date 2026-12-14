@@ -6,6 +6,7 @@ process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const origin = 'https://riftbook.spellbooks.ai/';
 const routes = new Map([
   ['index.html', ''],
+  ['against-the-wind.html', 'against-the-wind'],
   ['lesson.html', 'lesson?song=deal'],
   ['engine/deal/index.html', 'engine/deal/'],
   ['engine/brown-eyed-women/index.html', 'engine/brown-eyed-women/']

@@ -4,6 +4,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { randomBytes } from 'node:crypto';
+import { seal } from '../tools/seal-study.mjs';
 import clock from '../engine/clock.cjs';
 
 // Run against npm run dev or a public deployment. Use generated tones and a
@@ -180,8 +182,44 @@ try {
       await click('#reset');
       assert.ok(await loc('#media').isHidden());
     }
-    await page.close();
     console.log(width, 'both offline examples passed');
+
+    // Exercise the complete review flow with a disposable key, three
+    // original notes and the same generated WAV. No real link or recording.
+    const key = randomBytes(32);
+    const payload = seal({
+      version: 1, title: 'Example', bpm: 100, duration: 32,
+      sections: [{ bar: 0, title: 'Intro' }, { bar: 1, title: 'Verse', cue: 'Sing it.' }],
+      bars: [[0, '?'], [2, '?'], [4, '?']],
+      notes: [[2.1, 2, 1, null, null, 2.4], [2.6, 1, 0, 'check', null, 3.1], [4.5, 1, 3, null, null, 5]]
+    }, key);
+    await page.route('**/hoffman.review.json', r => r.fulfill({ json: payload }));
+    await page.route('https://archive.org/download/**', r => r.fulfill({ path: wav, contentType: 'audio/wav' }));
+    const study = origin + '/against-the-wind';
+    await page.goto(study);
+    assert.ok(await loc('#lesson').isHidden());
+    await page.goto(study + '#' + key.toString('base64url'));
+    await loc('#deck').waitFor();
+    await shot('vocal-study');
+    await loc('#tab .attack').first().click();
+    assert.match(await loc('#pitch').innerText(), /C4/);
+    assert.equal(await loc('#neck .finger').innerText(), 'C4');
+    await click('#flag');
+    assert.match(await loc('.spot').innerText(), /0:02.10/);
+    await click('.remove');
+    await loc('#source').selectOption('guide');
+    await click('#repeat');
+    await click('#toggle');
+    await page.waitForFunction(() => Number(document.getElementById('position').value) > 3.6);
+    await page.waitForFunction(() => Number(document.getElementById('position').value) < 2.4);
+    await click('#toggle');
+    await click('#all summary');
+    await loc('#score .attack').first().waitFor();
+    assert.equal(await loc('#score .attack').count(), 3);
+    await click('#next');
+    assert.match(await loc('#line').innerText(), /2 \/ 2/);
+    console.log(width, 'vocal review, looping and note flags passed');
+    await page.close();
   }
   assert.deepEqual([...new Set(issues)], []);
 } finally {

@@ -71,3 +71,13 @@ test('transcribe, validate, sync and build an original tune via FFmpeg',t=>{
  });
  assert.ok(fs.existsSync(p('site/index.html')));
 });
+
+test('unknown chord before a delayed vocal entrance is a rest', () => {
+ const c=chart({end:6,hold:true,parts:[[0,'Intro'],[1,'Voice']],
+  bars:[[[0,.5,1,1.5],'?'],[[2,2.5,3,3.5],'?'],[[4,4.5,5,5.5],'?']],
+  notes:[[2.5,3,0,null,null,3]]});
+ assert.deepEqual(c.read(0).active.notes,[]);
+ assert.equal(c.read(2).active,null);
+ assert.equal(c.read(2.5).active.notes[0][1],3);
+ assert.deepEqual(c.read(4).active.notes,[]);
+});

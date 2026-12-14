@@ -12,6 +12,7 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 // Only these sources and reviewed media can enter the Worker. Never recursively
 // copy a checkout, a user's work directory, or even the whole demo directory.
 const files = [
+  'against-the-wind.html', 'vocal-study.css', 'vocal-study.js', 'vocal-chart.mjs', 'hoffman.review.json', 'wind.svg',
   'index.html', 'lesson.html', 'main.css', 'book.css', 'concert.css', 'session.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'player.js', 'practice.js', 'sample-worklet.js',
@@ -51,7 +52,7 @@ for (const [song, script, name] of [
 }
 
 // Check the actual entry points, including scripts loaded only by a lesson.
-for (const page of ['index.html', 'lesson.html']) {
+for (const page of ['index.html', 'lesson.html', 'against-the-wind.html']) {
   for (const [, file] of read('dist/' + page).matchAll(/(?:src|href)="([^"?#]+)[^"]*"/g)) {
     if (file.startsWith('https://') || file === './') continue;
     readFileSync('dist/' + file + (file.endsWith('/') ? 'index.html' : ''));

@@ -106,6 +106,8 @@ node bin/riftbook.cjs build work/band.json -o work/band
 
 This keeps recording-relative timestamps. Start at the measured phrase. The Python model focuses on lead notes in MIDI 51–80. Both guitars can be in the stem. Neither the model nor the lightweight detector can verify the performer's fingering. Review by ear. Recordings are limited to 20 minutes for the CLI. Use short excerpts for model work.
 
+For a vocal line, see [reviewing a melody on guitar](docs/vocal-review.md). The review player can compare a recording with a synthesized guide and collect timestamped corrections in the browser.
+
 ## How it fits together
 
 | Path | Responsibility |
