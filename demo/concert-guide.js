@@ -3,9 +3,9 @@
 // recording or writes synthetic notes into the concert chart.
 const ConcertGuide=(()=>{
  const modes=`<div class="cModes" role="group" aria-label="How to learn this passage">
-  <button id="cView" data-mode="with">Play with Jerry</button>
-  <button id="cLike" data-mode="like">Play like Jerry</button>
-  <button id="cUnderstand" data-mode="understand">Understand Jerry</button>
+  <button id="cView" data-mode="with">Play with Jerry<small>A short exercise</small></button>
+  <button id="cLike" data-mode="like">Play like Jerry<small>The solo itself</small></button>
+  <button id="cUnderstand" data-mode="understand">Understand Jerry<small>A listening question</small></button>
  </div>`;
  const panel=`<section id="cGuide" aria-labelledby="cTitle">
   <div class="cTask">

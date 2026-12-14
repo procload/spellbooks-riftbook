@@ -67,6 +67,7 @@ h1{font:700 clamp(5.2rem,7.8vw,6.9rem)/.95 var(--display);-webkit-text-stroke:2p
 .deckTools{gap:18px}.deckBtn{width:auto;font-size:1.025rem;padding:0 6px;white-space:nowrap}
 .deckBtn .ic{width:24px;height:24px}
 #rate{gap:7px;font-weight:450;font-variant-numeric:tabular-nums}
+@media(min-width:821px){#rate{min-width:84px;justify-content:center}}
 #rate .ic{width:18px;height:18px}
 #loop{gap:9px}
 #loop.active{background:var(--peach);color:var(--ink)}
@@ -149,7 +150,7 @@ footer button .ic{width:16px;height:16px}
 .neckString{position:absolute;left:0;right:0;background:#cec8af}
 .neckString span{position:absolute;left:-28px;color:var(--ink);font:400 .87rem/1 var(--mono);transform:translateY(-50%)}
 .frets{position:absolute;top:0;bottom:0;width:2px;background:#999f87}
-.inlay{position:absolute;width:11px;height:11px;border-radius:50%;background:#9eab94;transform:translate(-50%,-50%)}
+.inlay{position:absolute;width:8px;height:8px;border-radius:50%;background:#5f7462;transform:translate(-50%,-50%)}
 .fretNum{position:absolute;top:calc(100% + 12px);transform:translateX(-50%);font:400 .84rem/1.2 var(--mono)}
 .marker{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff7df;color:var(--ink);border:2px solid #d37146;font:400 .88rem/1 var(--mono)}
 .marker.now{color:white;background:var(--clay);border-color:var(--cream)}
@@ -158,9 +159,13 @@ footer button .ic{width:16px;height:16px}
 .askNeck .neck{top:9%;bottom:24%;left:34px;right:8px}
 .askNeck .neckString.asked{background:#f3e7c2;box-shadow:0 0 0 1px #f3e7c255}
 .askNeck .neckString.lit{background:var(--peach);box-shadow:0 0 0 3px #f9dcba66,0 0 14px 2px #f9dcba99}
-.marker.ghost{display:grid;place-items:center;opacity:.5;border-color:#cfc9ae;background:#3a4d3b;color:#f1ead0;width:22px;height:22px;font-size:.78rem}
+.marker.ghost{display:grid;place-items:center;opacity:.85;border-color:#cfc9ae;background:#3a4d3b;color:#f1ead0;width:22px;height:22px;font-size:.78rem}
 .marker.ask{width:38px;height:38px;font-size:1rem;font-weight:500;z-index:2;box-shadow:0 2px 8px #0005}
 .marker.ask:before{content:'';position:absolute;inset:-5px}
+.marker.ask.picked{background:var(--clay);color:#fff;border-color:#fff7df}
+.askNeck.start{height:126px;margin:2px 0 0}.askNeck.start .neck{top:7%;bottom:27%}.askNeck.start .neckString span{font-size:.7rem}
+.startLabel{font:500 .8rem/1.2 var(--mono);color:var(--moss);margin-top:10px}.startLabel+.askNeck{margin-top:6px}
+.fretLine{align-items:center;flex-wrap:nowrap}.fretLine .prCopy{margin:0}
 .marker.ask.missed{opacity:.45;background:#57665a;border-color:#8a9483;color:#dfe2d2;box-shadow:none}
 .shapeNote{font:400 .86rem/1.4 var(--mono);color:var(--moss);margin-top:2px}
 .shapeNote+.prCopy{min-height:2.9em}
@@ -202,6 +207,13 @@ body:has(dialog[open]){overflow:hidden}
 #dialogBody h3{font-size:1.08rem;letter-spacing:-.02em;margin-top:19px;font-weight:580}
 #dialogBody p{margin:8px 0 0;line-height:1.56}
 #dialogBody .fine,.signature{font-size:.88rem;color:var(--moss);margin-top:15px}
+.guideMore{margin-top:18px;border-top:1px solid var(--line)}
+.guideMore details{border-bottom:1px solid var(--line)}
+.guideMore summary{cursor:pointer;padding:12px 2px;font-weight:560;font-size:1rem;min-height:44px}
+.guideMore details p:last-child{margin-bottom:14px}
+/* Keyboard shortcuts are for devices with a keyboard. */
+@media (hover:none) and (pointer:coarse){.guideMore .guide-keys{display:none}}
+.provenance .unchecked{margin-top:4px}
 #dialogBody hr{border:0;border-top:1px solid var(--line);margin:22px 0 15px}
 .walk{border-radius:10px;background:#e8ebdc;padding:15px 18px 17px;margin:20px 0}
 #dialogBody .walk h3{margin:0}.walk .cta{margin-top:14px}

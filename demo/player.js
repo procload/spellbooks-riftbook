@@ -152,7 +152,7 @@ function highlightList(){
  });
  $('progress').textContent=profile.done.length?profile.done.length+' of 6 found':'';
  $('songDots').innerHTML=Memory.dots(profile,sections.length);
- $('songDots').setAttribute('aria-label',profile.done.length+' of '+sections.length+' phrases found');
+ $('songDots').setAttribute('aria-label',profile.done.length+' of '+sections.length+' phrases found');$('songDots').title=profile.done.length+' of '+sections.length+' phrases found';
 }
 function cue(s=sel){
  $('lessonHeading').textContent=sections[s].title;
@@ -173,7 +173,9 @@ function syncAddress(){
  if(!addressReady||applying)return;
  // A maker's walkthrough is never a place to return to: a reload must not turn it into scored practice.
  const v=rehearsing&&currentView()==='practice'?'tab':currentView();
- const url=location.pathname+Memory.address({song:request.get('song'),view:v,phrase:sel,make:request.has('make')});
+ // A three-phrase practice stays in the address, so a reload keeps its place in the three.
+ const planned=v==='practice'&&!!trial?.plan?.includes(sel);
+ const url=location.pathname+Memory.address({song:request.get('song'),view:v,phrase:sel,make:request.has('make'),plan:planned,chapter:window.videoLesson?.chapter});
  try{
   if(v!==lastView)history.pushState(null,'',url);
   else if(url!==location.pathname+location.search)history.replaceState(null,'',url);
@@ -181,17 +183,21 @@ function syncAddress(){
  lastView=v;
  profile.last={view:v,phrase:sel};save();
 }
-function applyAddress(q=new URLSearchParams(location.search)){
+function applyAddress(q=new URLSearchParams(location.search),history=false){
  const {view:v,phrase:n}=Memory.place(q,sections.length);
  applying=true;
  try{
-  if(v==='practice'){if(!$('watch').hidden)window.videoLesson.leave();enterPractice(n,true)}
+  if(v==='practice'){
+   if(!$('watch').hidden)window.videoLesson.leave();
+   const kept=q.has('plan')&&window.transfer?.kept(n);
+   enterPractice(n,true,false,kept||null);
+  }
   else if(v==='tab'){if(!$('watch').hidden)window.videoLesson.leave();pause();enterLesson();setView('tab');go(sections[n].start)}
-  else window.videoLesson.show();
+  else{if(history)window.videoLesson.follow(q);window.videoLesson.show()}
  }finally{applying=false}
  lastView=currentView();
 }
-window.addEventListener('popstate',()=>{if($('modal').open)$('modal').close();applyAddress()});
+window.addEventListener('popstate',()=>{if($('modal').open)$('modal').close();applyAddress(undefined,true)});
 function modePage(newMode){
  if(!$('watch').hidden)window.videoLesson?.leave();
  $('planCard').hidden=true;

@@ -5,8 +5,15 @@ const VideoSession=(()=>{
  const initial=Array.isArray(profile.playlist)&&profile.playlist.length&&profile.playlist.every(C.valid)?profile.playlist:C.defaults;
  let route=C.timeline(initial),clips=route.cuts;
  const last=profile.watch||{};
- let idx=Math.max(0,clips.findIndex(v=>C.key(v)===last.key));
- let offset=last.key===C.key(clips[idx])?clamp(Number(last.second)||0,0,clips[idx].length-.3):0;
+ // A chapter named in the address wins over the one remembered in this browser.
+ const asked=/^\d{1,2}$/.test(request.get('chapter')||'')?+request.get('chapter')-1:-1;
+ // In a learner's own chapter order the number would point somewhere else, so it is left alone.
+ // A learner's own chapter order, as opposed to the default one (even when saved again unchanged).
+ const custom=list=>list.length!==C.defaults.length||list.some((v,i)=>C.key(v)!==C.key(C.defaults[i]));
+ let own=custom(initial);
+ const linked=!own&&asked>=0&&asked<clips.length;
+ let idx=linked?asked:Math.max(0,clips.findIndex(v=>C.key(v)===last.key));
+ let offset=!linked&&last.key===C.key(clips[idx])?clamp(Number(last.second)||0,0,clips[idx].length-.3):0;
  let auto=profile.advance!==false,repeat=false,ended=false;
  let player=null,ready=false,playing=false,wants=false,hasPlayed=false,timer=0,checker=0,loading=false,token=0,unavailable=false;
  let moving=false,moveWasPlaying=false,jumpTo=null,oldKey='',stamp=-1;
@@ -233,7 +240,7 @@ const VideoSession=(()=>{
    if(!ready||!start)release();
    idx=clamp(i,0,clips.length-1);offset=clamp(second,0,curr().length-.15);
    hasPlayed=playing=wants=false;
-   paint();persist();
+   paint();persist();if(typeof syncAddress==='function')syncAddress();
    if(start){ensureVisible();if(ready)loadClip();else playCurrent()}
  }
  function jumpToTime(t,resume){
@@ -337,7 +344,7 @@ const VideoSession=(()=>{
   for(let j=0;j<(theory?5:4);j++){
     const n=start+j,b=bars[n],btn=document.createElement('button');
     const txt=theory?['A','B','C♯','E','F♯'][j]:[b[1],b[2]].filter(Boolean).map(chord).join('  ');
-    const label=theory?['G2','G4','B2','B5','E2'][j].replace(/^(.)(\d+)$/,'$1 string<br>fret $2'):'Bar '+(n+1);
+    const label=theory?['G2','G4','B2','B5','E2'][j].replace(/^(.)(\d+)$/,(m,s,f)=>(s==='E'?'High E':s)+' string<br>fret '+f):'Bar '+(n+1);
     btn.innerHTML='<small>'+label+'</small><b>'+txt+'</b>';
     btn.setAttribute('aria-label',theory?'Play '+txt+' on the '+label.replace('<br>',', '):'Hear bar '+(n+1)+', '+txt);
     btn.onclick=()=>{
@@ -367,6 +374,12 @@ const VideoSession=(()=>{
   if(window.transfer?.suggested())return window.transfer.begin();
   leave();resetPlayer();enterPractice(which,true);
  }
+ // Back and forward return to the chapter the address names, in the default order only.
+ function follow(q){
+  if(own)return;
+  const n=/^\d{1,2}$/.test(q.get('chapter')||'')?+q.get('chapter')-1:0;
+  if(n!==idx&&n>=0&&n<clips.length)choose(n);
+ }
  function show(){
   if(visible())return;
   pause();stopSamples();closeMenus();$('studio').hidden=true;$('watch').hidden=false;
@@ -385,7 +398,7 @@ const VideoSession=(()=>{
  }
  function replace(list){
    const key=C.key(curr()),previous=offset;
-   interrupt();profile.playlist=list;route=C.timeline(list);clips=route.cuts;
+   interrupt();profile.playlist=list;own=custom(list);route=C.timeline(list);clips=route.cuts;
    const restore=clips.findIndex(c=>C.key(c)===key);
    queue();choose(Math.max(0,restore),restore>=0?previous:0);return save();
  }
@@ -394,6 +407,6 @@ const VideoSession=(()=>{
  };
  $('goTab').onclick=()=>tab(true); $('watchMode').onclick=show;$('references').onclick=credits;
  queue();paint();
- return {api,leave,show,interrupt,practice,tab,focus,credits,replace,get list(){return profile.playlist||C.defaults}};
+ return {api,leave,show,follow,interrupt,practice,tab,focus,credits,replace,get chapter(){return own?0:idx},get list(){return profile.playlist||C.defaults}};
 })();
 window.videoLesson=VideoSession;

@@ -8,7 +8,16 @@ function openPanel(label,title,html,dark=false){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
-modal.onclose=()=>{if(modal.open)return;closeFilm?.();$('dialogBody').replaceChildren();if(mode==='lesson')reflow()};
+// Closing the concert view takes it out of the address, so a reload stays in the lesson.
+function forgetFilm(){
+ const q=new URLSearchParams(location.search);
+ if(!q.has('film'))return;
+ q.delete('film');q.delete('bar');
+ // Older browsers have no URLSearchParams.size, so the text itself says whether anything is left.
+ const rest=q.toString();
+ try{history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}catch{}
+}
+modal.onclose=()=>{if(modal.open)return;closeFilm?.();forgetFilm();$('dialogBody').replaceChildren();if(mode==='lesson')reflow()};
 $('dismiss').onclick=()=>modal.close();
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 function instructorPanel(){
@@ -80,32 +89,34 @@ function showCredits(){
  $('watchRefs').onclick=()=>window.videoLesson.credits()
 }
 $('sources').onclick=showCredits;
-$('help').onclick=()=>{
- openPanel('Lesson guide','Play through the changes',`
- <p>${isBrown?'Amarguitar breaks down the Gorge solo and Marty Music demonstrates E major pentatonic. Choose Concert film to watch the Grateful Dead at the Capitol Theatre here, then return to your place in the lesson.':'This lesson pairs three guitar teachers with the Buffalo performance.'} Chapters start at specific points in the original YouTube videos. Use the timeline to move between them or turn off auto-advance to stop after each one.</p>
- <h3>Follow the concert</h3>
- <p>Choose Concert film and press play. Tap a chord or pick a section to seek. Loop one bar or set A and B to repeat a passage.</p>
+// The guide opens on the view the learner is in. The rest is one tap away, not one long page.
+function guideParts(){
+ return [
+  {view:'watch',title:'Watch the lesson',html:`<p>${isBrown?'Amarguitar breaks down the Gorge solo and Marty Music demonstrates E major pentatonic.':'This lesson pairs three guitar teachers with the Buffalo performance.'} Chapters start at specific points in the original YouTube videos. Use the timeline to move between them or turn off auto-advance to stop after each one.</p>
+ <p>Under each chapter, the chord strip plays a separate, slowed-down study of the bars under discussion. Tap a chord to hear its bar. Open the tab to see those notes or choose Practice to test your ear. Return to Watch to pick up where you left off.</p>`},
+  {view:'tab',title:'Follow the tab',html:`<p>Press play or choose a phrase. Scrub the waveform, step through the music or tap a fret number to jump there. A tap while paused plays the note. The fretboard shows the current fret in clay and the next one in an outline.</p>
+ <p>The high E string is on top. Numbers are frets. <b>h</b> is a hammer-on, <b>p</b> a pull-off, <b>s</b> a slide, <b>b</b> a whole-step bend, <b>½b</b> a half-step bend, <b>r</b> a release and <b>~</b> a sustained or vibrating note. Follow the sound for exact timing.</p>
+ <p>Use the speed control to slow the track. Loop repeats the selected phrase. Open the speaker menu to hear just the guitar or practice without the melody.</p>`},
+  {view:'practice',title:'Practice one phrase',html:`<p>The ear check plays a reference note and two short takes. Pick the take that lands on it. Then find the idea somewhere else on the neck: tap a fret to hear it, and choose it when it sounds right.</p>
+ <p>${isBrown?'The tab and fretboard follow an original 24-bar study. Your Deal answers can change which three phrases come first and how slowly the practice takes begin.':'Follow two passes through the 18-bar form of “Deal.” Your ear and fretboard answers guide the exercises in Brown-Eyed Women.'}</p>`},
+  {view:'concert',title:'Follow the concert',html:`<p>Choose Concert film and press play. Tap a chord or pick a section to seek. Loop one bar or set A and B to repeat a passage.</p>
  <p>Play with Jerry gives you a short exercise. Hear it plays a synthesized example. Show tab gives you its frets. Loop it repeats the recording so you can play along. Try a new fret range or choose the root, third or fifth of each chord.</p>
  <p>Understand Jerry gives you a listening question and a musical example. Play like Jerry takes you to the available concert study or helps you pick out a phrase by ear.</p>
- ${isBrown?'<p>Try Match film at 1× with the speakers on. Match a second time later in the song to measure drift. Or pick Local file to compare the soundtrack on your device.</p>':'<p>Choose Play like Jerry at the Buffalo solo to follow the reconstructed study. The fret choices are suggestions.</p>'}
- <h3>Try it on guitar</h3>
- <p>The chord strip plays a separate, slowed-down study of the bars under discussion. Tap a chord to hear its bar. Open the tab to see those notes or choose Practice to test your ear. Return to Watch to pick up where you left off.</p>
- <p>Teachers can rearrange chapters, add a timed YouTube link or preview their own coaching cue. Those tools open from Make a lesson at the foot of the page.</p>
- <p>${isBrown?'The tab and fretboard follow an original 24-bar study. Your Deal answers can change which three phrases come first and how slowly the practice takes begin.':'Follow two passes through the 18-bar form of “Deal.” Your ear and fretboard answers guide the exercises in Brown-Eyed Women.'}</p>
- <h3>Follow the melody</h3>
- <p>Press play or choose a phrase. Scrub the waveform, step through the music or tap a fret number to jump there. A tap while paused plays the note. The fretboard shows the current fret in clay and the next one in an outline.</p>
- <h3>Read the tab</h3>
- <p>The high E string is on top. Numbers are frets. <b>h</b> is a hammer-on, <b>p</b> a pull-off, <b>s</b> a slide, <b>b</b> a whole-step bend, <b>½b</b> a half-step bend, <b>r</b> a release and <b>~</b> a sustained or vibrating note. Follow the sound for exact timing.</p>
- <h3>Practice one phrase</h3>
- <p>Use the speed control to slow the track. Loop repeats the selected phrase. Open the speaker menu to hear just the guitar or practice without the melody. Ear check compares two takes, then asks you to find the idea somewhere else on the neck.</p>
- <h3>Keyboard</h3>
- <p>Space plays or pauses when no control is focused. Left and right skip five seconds in Watch or one note in the tab. L toggles the loop. Escape closes a menu or dialog.</p>
+ ${isBrown?'<p>Try Match film at 1× with the speakers on. Match a second time later in the song to measure drift. Or pick Local file to compare the soundtrack on your device.</p>':'<p>Choose Play like Jerry at the Buffalo solo to follow the reconstructed study. The fret choices are suggestions.</p>'}`},
+  {view:'keys',title:'Keyboard',html:`<p>Space plays or pauses when no control is focused. Left and right skip five seconds in Watch or one note in the tab. L toggles the loop. Escape closes a menu or dialog.</p>`},
+  {view:'makers',title:'For teachers',html:`<p>Teachers can rearrange chapters, add a timed YouTube link or preview their own coaching cue. Those tools open from Make a lesson at the foot of the page.</p>`}
+ ];
+}
+$('help').onclick=()=>{
+ const parts=guideParts(),here=parts.find(p=>p.view===currentView())||parts[0];
+ openPanel('Lesson guide',here.title,here.html+`
+ <div class="guideMore">${parts.filter(p=>p!==here).map(p=>'<details class="guide-'+p.view+'"><summary>'+p.title+'</summary>'+p.html+'</details>').join('')}</div>
  <hr><h3>On this device</h3>
  <p>Practice progress and instructor edits stay in this browser. The checks use your answers and don’t require a microphone.</p>
  <div class="actions"><button class="subBtn" id="clearProgress">Reset practice</button><button class="textBtn" id="credits">Credits</button></div>`);
  $('credits').onclick=showCredits;
  $('clearProgress').onclick=()=>{
    if($('clearProgress').textContent!=='Confirm reset'){$('clearProgress').textContent='Confirm reset';return}
-   profile.done=[];profile.attempts={};save();highlightList();if(mode==='practice')enterPractice(sel);window.transfer?.refresh();modal.close();notify('Practice progress cleared.')
+   profile.done=[];profile.attempts={};delete profile.plan;save();highlightList();if(mode==='practice')enterPractice(sel);window.transfer?.refresh();modal.close();notify('Practice progress cleared.')
  };
 };

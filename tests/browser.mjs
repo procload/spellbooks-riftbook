@@ -151,6 +151,7 @@ try {
       const correct = await loc('[data-file$="-good"][data-heard]').getAttribute('data-heard');
       await click('[data-choice="' + correct + '"]');
       await loc('[data-fret]').filter({ hasText: brown ? 'Fret 17' : 'Fret 12' }).click();
+      await click('#fretChoose');
       await loc('#band').waitFor();
       await click('#band');
       assert.match(await loc('#studyCredit summary').textContent(), brown ? /Original exercise/ : /AmarGuitar/);

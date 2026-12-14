@@ -17,6 +17,17 @@ test('both public scores and maps have matching film, tab and published source c
     Object.keys(catalog).map(name => name + '.json').sort());
   checkPublication();
   assert.match(Provenance.line(deal.provenance), /AmarGuitar/);
+  // The learner's one-line credit leaves the review record for the details.
+  assert.doesNotMatch(Provenance.headline(deal.provenance), /performance check/);
+  assert.match(Provenance.headline(deal.provenance), /AmarGuitar.* · Not yet checked$/);
+  assert.equal(Provenance.unchecked(deal.provenance), true);
+  assert.match(Provenance.headline(maps.deal), /Suggested fingering/);
+  assert.equal(Provenance.unchecked(maps.deal), false);
+  // An original exercise has no performance to be checked against, and is not called unchecked.
+  const exercise = { ...deal.provenance, kind: 'exercise', informedBy: [] };
+  assert.equal(Provenance.unchecked(exercise), false);
+  assert.match(Provenance.headline(exercise), /^Original exercise by /);
+  assert.doesNotMatch(Provenance.headline(exercise), /checked/i);
   assert.equal(brown.provenance.kind, 'exercise');
   const reject = (lesson, map = maps.deal, score = scores.deal) =>
     assert.throws(() => validatePublicLesson('deal', lesson, map, score));
@@ -68,6 +79,7 @@ test('only named and dated human checks can claim a transcription', () => {
   }
   const checked = { by: 'Test musician', date: '2026-05-01' };
   assert.match(Provenance.line(Provenance.validate({ ...p, checked })), /Test musician · 2026-05-01/);
+  assert.match(Provenance.headline({ ...p, checked }), /Checked by Test musician · 2026-05-01/);
   assert.throws(() => Provenance.validate({ ...p, checked, kind: 'estimated' }));
   assert.throws(() => Provenance.validate({ ...p, checked, sources: [{ name: 'Bad', url: 'javascript:alert(1)' }] }));
 });
