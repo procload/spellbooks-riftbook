@@ -159,6 +159,7 @@ try {
       assert.match(await loc('#cBoard').getAttribute('aria-label'), /12 to 16/);
       await click('#hearPitch');
       await loc('#cSection').selectOption({index: brown ? 5 : 3});
+      assert.equal(Number(await loc('#cSeek').inputValue()), brown ? 102.5 : 77.18);
       await click('#cTryAudio');
       await page.waitForFunction(() => document.querySelector('#cMedia')?.currentTime > 50);
       await click('#cSwitch');
@@ -201,6 +202,9 @@ try {
       await click('#cPlay');
       await click('#cLoop');
       await click('#cAB');
+      await click('#cAB');
+      assert.equal(await loc('#cAB').textContent(), 'Set B');
+      assert.match(await loc('#cState').textContent(), /half a second/);
       await click('#cNextBar');
       await click('#cAB');
       assert.equal(await loc('#cAB').getAttribute('aria-pressed'), 'true');
@@ -269,6 +273,12 @@ try {
         [brown ? 'tiGrgj7vw60' : 'A8rVM8GlD4c', base]);
       await click('.cRates [data-tempo="0.5"]');
       assert.equal(await loc('.cRates [data-tempo="0.5"]').getAttribute('aria-pressed'), 'true');
+      await loc('#cPosition').selectOption('12');
+      await loc('#cDegree').selectOption('0');
+      const firstFret = await loc('#cFret').textContent();
+      await loc('#cDegree').selectOption('1');
+      assert.notEqual(await loc('#cFret').textContent(), firstFret);
+      await loc('#cPosition').selectOption('9');
       await click('#cCompare summary');
       for (const [button, start, change, end] of brown ?
         [['#cFirst',118.64,119.778,122.093], ['#cSecond',140.571,141.728,144.043]] :
@@ -282,12 +292,42 @@ try {
         await page.evaluate(t => {testFilm.t = t}, base + end + .1);
         await page.waitForFunction(t => Math.abs(testFilm.t - t) < .01, base + start);
       }
+      // Change the recording mid-phrase and keep the score-time loop.
+      if (await loc('#cSwitch').isHidden()) await click('#cMore');
+      await click('#cSwitch');
+      await page.waitForFunction(() => document.querySelector('#cMedia')?.currentTime > 90);
+      assert.equal(await loc('#cAB').getAttribute('aria-pressed'), 'true');
+      assert.match(await loc('#cClear').innerText(), brown ? /2:20–2:24/ : /1:48–1:52/);
+      await loc('#cSection').selectOption('0');
+      assert.equal(await loc('#cAB').getAttribute('aria-pressed'), 'false');
       await click('#dismiss');
       await click('#sources');
       assert.equal(await loc('#dialogBody details.provenance').count(), 2);
       await click('#dismiss');
     }
     console.log(width, 'both simulated film clocks, speed and comparison loops passed');
+    // A slow first-party fetch must not consume the initial play gesture
+    // or let a server with no byte ranges move the study back to phrase one.
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route('**/audio/study.mp3', async route => {
+      if (route.request().resourceType() === 'fetch') await pending;
+      await route.continue();
+    });
+    await page.goto(origin + '/lesson?song=deal&view=tab&phrase=1');
+    await page.evaluate(() => {
+      const original = audio.play.bind(audio);
+      audio.play = () => {
+        window.firstURL ??= audio.src;
+        return original();
+      };
+    });
+    try {
+      await loc('.phraseRow').nth(2).click();
+      assert.match(await page.evaluate(() => window.firstURL), /\/audio\/study\.mp3$/);
+    } finally { release(); }
+    await page.waitForFunction(() => rolling && sel === 2 && pos > 14.25);
+    assert.ok(Math.abs(await page.evaluate(() => audio.currentTime - pos)) < .15);
     await page.close();
   }
   assert.deepEqual([...new Set(issues)], []);

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Provenance from '../engine/provenance.cjs';
@@ -8,6 +9,14 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 export const catalog = { deal: 'deal', 'brown-eyed-women': 'brown' };
 const links = refs => refs.map(({name,url}) => '[' + name + '](' + url + ')').join(' · ');
 
+// The credited Buffalo reconstruction predates the transcription policy.
+// Pin that exact adaptation. New concert notes require a checked transcription.
+const buffaloAdaptation = '41242d419d82abb9832a972767fae1255cd87e393623019638ebce5437423b12';
+function existingAdaptation(study, score) {
+  return study.title === 'Deal' && study.provenance.kind === 'adaptation' &&
+    createHash('sha256').update(JSON.stringify([study.provenance, study.notes, score.notes])).digest('hex') === buffaloAdaptation;
+}
+
 export function validatePublicLesson(study, map, score) {
   const tab = Provenance.validate(study.provenance);
   if (tab.kind === 'map' || Provenance.validate(map).kind !== 'map') throw Error('Wrong kind of credit');
@@ -16,7 +25,7 @@ export function validatePublicLesson(study, map, score) {
   if (film.hostname !== 'www.youtube.com' || !/^[\w-]{11}$/.test(film.searchParams.get('v') || '') ||
       Number((film.searchParams.get('t') || '0').replace(/s$/, '')) !== score.base ||
       !score.bars.length || !score.parts.length) throw Error('Expected a timed concert film');
-  if (score.notes.length && (!['adaptation', 'transcription'].includes(tab.kind) ||
+  if (score.notes.length && ((tab.kind !== 'transcription' && !existingAdaptation(study, score)) ||
       !tab.sources.some(ref => ref.url === film.href))) throw Error('Missing concert tab credit for this performance');
 }
 

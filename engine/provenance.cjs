@@ -17,9 +17,9 @@ const Provenance=(()=>{
    if(!text(ref?.name)||!text(ref.url)||!URL.canParse(ref.url)||new URL(ref.url).protocol!=='https:')
     throw Error('Expected a named HTTPS source');
   }
-  if(kind==='transcription'||checked!==null){
+  if(kind==='transcription'||checked!=null){
    const date=checked?.date;
-   if(!text(checked?.by)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||
+   if(!text(checked?.by)||!text(date)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||
      new Date(date).toISOString().slice(0,10)!==date)throw Error('Expected a named checker and date');
   }
   return record;

@@ -10,23 +10,43 @@ const seek=$('seek');
 // Chromium that can pin currentTime to zero. Share one seekable object URL
 // per small, first-party practice mix for the lifetime of this document.
 const practiceTracks=new Map();
-function loadPracticeTrack(media,name){
- const path=recording(name);
+function warmTrack(name){
+ if(portable)return;
  if(!practiceTracks.has(name)){
-  const track=portable?Promise.resolve(path):fetch(path).then(response=>{
+  const track={};
+  track.ready=fetch(recording(name)).then(response=>{
    if(!response.ok)throw Error('Study track unavailable');
    return response.blob();
-  }).then(blob=>URL.createObjectURL(blob)).catch(()=>{
-   practiceTracks.delete(name);return path;
-  });
+  }).then(blob=>{track.url=URL.createObjectURL(blob)})
+    .catch(()=>practiceTracks.delete(name));
   practiceTracks.set(name,track);
  }
- media.dataset.track=name;
- return practiceTracks.get(name).then(src=>{
-  if(media.dataset.track===name&&media.src!==src)media.src=src;
- });
+ return practiceTracks.get(name);
 }
-let trackReady=loadPracticeTrack(audio,mix);
+async function playTrack(media,name,start,rate,current){
+ const track=warmTrack(name);
+ function startAt(src,t){
+  if(media.src!==src)media.src=src;
+  media.defaultPlaybackRate=media.playbackRate=rate;
+  if(Math.abs(t-media.currentTime)>.02)media.currentTime=t;
+  return media.play();
+ }
+ // Start synchronously in the tap handler, even if the fetch is still pending.
+ const src=track?.url||new URL(recording(name),location.href).href;
+ await startAt(src,start);
+ if(!track||src===track.url||!current()||media.paused)return;
+ const ranges=media.seekable;
+ if(ranges.length&&ranges.end(ranges.length-1)>start)return;
+ // Some static hosts do not serve byte ranges. Do not let an unseekable
+ // native stream reset a later phrase to zero while its local copy loads.
+ if(media.currentTime>=start-.05)return;
+ media.pause();
+ await track.ready;
+ if(!current())return;
+ if(!track.url)throw Error('This track is not seekable');
+ await startAt(track.url,start);
+}
+warmTrack(mix);
 let latestPlay=0;
 function setPlayback(on){
  if(rolling===on)return;
@@ -35,20 +55,24 @@ function setPlayback(on){
 }
 function stopShort(){clip.pause();if(clip.readyState)clip.currentTime=0;qa('.sample.live').forEach(b=>{b.classList.remove('live');b.querySelector('.sampleIcon').innerHTML=icon('play')})}
 function pause(){latestPlay++;audio.pause();setPlayback(false);cancelAnimationFrame(frame)}
-function go(t){
+function go(t,allowRestart=true){
  pos=clamp(t);
- if(audio.readyState||audio.src){try{audio.currentTime=pos}catch{}}
+ if(audio.src&&audio.dataset.track===mix){
+  try{audio.currentTime=pos}catch{}
+  if(allowRestart&&!audio.paused&&Math.abs(audio.currentTime-pos)>.05)play();
+ }
  if(mode==='lesson')updateSection(locate(pos));
  render();
 }
 async function play(){
- stopShort();if(mode==='practice'&&(pos<sections[sel].start||pos>=sections[sel].end-.015))go(sections[sel].start);if(pos>=D-.025)go(loop?range()[0]:0);
- const ver=++latestPlay;
- await trackReady;
- if(ver!==latestPlay)return;
- audio.playbackRate=speed;
- if(Math.abs(pos-audio.currentTime)>.02)audio.currentTime=pos;
- try{await audio.play()}catch(e){if(ver===latestPlay&&e.name!=='AbortError'){setPlayback(false);notify('Playback paused. Press play to try again.')}}
+ stopShort();if(mode==='practice'&&(pos<sections[sel].start||pos>=sections[sel].end-.015))go(sections[sel].start,false);if(pos>=D-.025)go(loop?range()[0]:0,false);
+ const ver=++latestPlay;cancelAnimationFrame(frame);
+ audio.dataset.track=mix;
+ try{
+  await playTrack(audio,mix,pos,speed,()=>ver===latestPlay);
+  if(ver!==latestPlay||audio.paused)return;
+  setPlayback(true);cancelAnimationFrame(frame);tick();
+ }catch(e){if(ver===latestPlay&&e.name!=='AbortError'){setPlayback(false);notify('Playback paused. Press play to try again.')}}
 }
 function toggle(){if(rolling||!audio.paused)pause();else play()}
 function range(){return loopBounds||[sections[sel].start,sections[sel].end]}
@@ -61,15 +85,13 @@ function tick(){
  if(!loop&&mode==='lesson')updateSection(locate(pos));
  render();frame=requestAnimationFrame(tick);
 }
-audio.addEventListener('playing',()=>{setPlayback(true);cancelAnimationFrame(frame);tick()});
-audio.addEventListener('pause',()=>{setPlayback(false);cancelAnimationFrame(frame)});
-audio.addEventListener('loadedmetadata',()=>{if(Math.abs(audio.currentTime-pos)>.05)audio.currentTime=pos;audio.playbackRate=speed});
+audio.addEventListener('pause',()=>{if(audio.paused){setPlayback(false);cancelAnimationFrame(frame)}});
 audio.addEventListener('ended',()=>{if(loop){go(range()[0]);play()}else if(mode==='practice')go(sections[sel].start);else{pos=D;render()}});
 audio.addEventListener('error',()=>{pause();notify('The study audio could not load. Please reload this page.')});
 $('play').onclick=toggle;
 function changeMix(k,resume=true){
  const running=!audio.paused&&resume;pause();stopShort();mix=k;
- trackReady=loadPracticeTrack(audio,k);
+ warmTrack(k);
  refreshMenus();if(running)play();
 }
 function changeSpeed(s){speed=s;audio.defaultPlaybackRate=s;audio.playbackRate=s;refreshMenus()}

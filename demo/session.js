@@ -285,7 +285,7 @@ const VideoSession=(()=>{
  });
  window.addEventListener('pagehide',()=>{interrupt();persist()});
  // A separate synthesized practice take. The teacher pauses before a student plays.
- const take=new Audio(),takeReady=loadPracticeTrack(take,'study');take.preload='metadata';take.setAttribute('playsinline','');
+ const take=new Audio();take.preload='metadata';take.setAttribute('playsinline','');
  let studyFrame=0,studyStart=0,studyEnd=0,studyMode='',studySeq=0,pluckTimer=0;
  const isTheory=()=>currentSong==='deal'&&curr().id==='m_IiyJu60-c'&&curr().start===215&&focus()===0;
  const pentatonic=[[0,3,2],[0,3,4],[0,2,2],[0,2,5],[0,1,2]];
@@ -303,12 +303,10 @@ const VideoSession=(()=>{
   btn.innerHTML=studyMode?icon('pause')+'Stop':isTheory()?icon('play')+'Compare endings':icon('loop')+'Loop at 75%';
   btn.setAttribute('aria-pressed',String(!!studyMode));
  }
- async function startTake(first,count,repeating){
+ function startTake(first,count,repeating){
    halt();stopStudy();studyMode=repeating?'loop':'single';
    const serial=++studySeq;
-   await takeReady;
-   if(serial!==studySeq)return;
-   studyStart=bt(first);studyEnd=bt(first+count);take.currentTime=studyStart;take.playbackRate=.75;studyButton();
+   studyStart=bt(first);studyEnd=bt(first+count);studyButton();
    function tick(){
     if(serial!==studySeq)return;
     if(take.currentTime>=studyEnd-.025||take.ended){
@@ -317,7 +315,7 @@ const VideoSession=(()=>{
     }
     highlightChord(atBar(take.currentTime)-bar());studyFrame=requestAnimationFrame(tick);
    }
-   take.play().then(tick).catch(()=>{if(serial===studySeq){stopStudy();notice('Practice audio unavailable. Try opening the tab.')}});
+   playTrack(take,'study',studyStart,.75,()=>serial===studySeq).then(tick).catch(()=>{if(serial===studySeq){stopStudy();notice('Practice audio unavailable. Try opening the tab.')}});
  }
  function compare(){
    halt();stopStudy();studyMode='compare';studyButton();

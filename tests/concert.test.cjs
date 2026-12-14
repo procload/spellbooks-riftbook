@@ -26,12 +26,23 @@ test('both public scores and maps have matching film, tab and published source c
   reject({ ...deal, notes: [[0, 3, 4, 'check']] });
   reject(brown, maps['brown-eyed-women'], { ...scores.brown, notes: [[1, 1, 12]] });
   reject(deal, maps.deal, { ...scores.deal, base: 0 });
+  const changed = { ...scores.deal, notes: [...scores.deal.notes, [455, 2, 9]] };
+  reject(deal, maps.deal, changed);
+  reject({ ...deal, provenance: { ...deal.provenance, kind: 'transcription' } }, maps.deal, changed);
+  const verified = { ...deal.provenance, kind: 'transcription', checked: { by: 'Test player', date: '2025-05-01' } };
+  validatePublicLesson({ ...deal, provenance: verified }, maps.deal, changed);
   reject(deal, { ...maps.deal, sources: maps.deal.sources.slice(1) });
 });
 
 test('only named and dated human checks can claim a transcription', () => {
+  for (const record of [brown.provenance, maps.deal]) {
+    const { checked, ...withoutCheck } = record;
+    assert.equal(checked, null);
+    assert.doesNotThrow(() => Provenance.validate(withoutCheck));
+    assert.doesNotThrow(() => Provenance.validate(record));
+  }
   const p = { ...deal.provenance, kind: 'transcription' };
-  for (const checked of [null, {}, { by: '', date: '2026-05-01' }, { by: 'Tester', date: '2026-02-30' }]) {
+  for (const checked of [undefined, null, {}, { by: '', date: '2026-05-01' }, { by: 'Tester', date: '2026-02-30' }]) {
     assert.throws(() => Provenance.validate({ ...p, checked }), /checker/);
   }
   const checked = { by: 'Test musician', date: '2026-05-01' };
