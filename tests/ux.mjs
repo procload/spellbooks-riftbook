@@ -672,6 +672,9 @@ await check('practice: a starting shape far from the choices is still drawn', as
   assert.ok(await v.loc('.askNeck.start .marker.ghost').count() >= 2, 'the shape has a neck of its own');
   assert.equal(await v.loc('.askNeck.start button').count(), 0, 'which cannot be mistaken for the question');
   assert.match(await v.loc('.askNeck.start').getAttribute('aria-label'), /^Starting shape: /);
+  // The neck says aloud which frets it draws, and they are the ones numbered on it.
+  const drawn = await v.loc('.askNeck:not(.start) .fretNum').allInnerTexts();
+  assert.equal(await v.loc('.askNeck:not(.start)').getAttribute('aria-label'), 'Fretboard, frets ' + drawn[0] + ' to ' + drawn.at(-1) + '. Choose on the ' + await v.page.evaluate(() => stringNames[sections[sel].string]) + ' string.');
   assert.ok(await fits(v.page));
   // Inlays are smaller than any note marker.
   const inlay = await v.loc('.askNeck:not(.start) .inlay').first().boundingBox(), mark = await v.loc('.marker.ask').first().boundingBox();
@@ -687,6 +690,14 @@ await check('concert: follows the dark setting, says what each tab is, and leave
     await v.loc('#cExercise').waitFor();
     const seen = await v.page.evaluate(contrast, '.sr,.cCinema,.record,.projection,.poster,main,header,footer');
     assert.deepEqual(seen.low, [], 'concert text is readable in the dark');
+    // The solo itself, with a note lit as it is while playing.
+    if (path.includes('film=solo')) {
+      await v.loc('.cModes button').nth(1).click();
+      await v.loc('.cGroup').first().waitFor({ state: 'attached' });
+      await v.page.evaluate(() => document.querySelector('.cGroup').classList.add('hit'));
+      const lit = await v.page.evaluate(contrast, '.sr,.cCinema,.record,.projection,.poster,main,header,footer');
+      assert.deepEqual(lit.low, [], 'a lit note is readable in the dark');
+    }
     assert.deepEqual(await v.loc('.cModes small').allInnerTexts(), ['A short exercise', 'The solo itself', 'A listening question']);
     // An older browser has no URLSearchParams.size. The song must still stay in the address.
     await v.page.evaluate(() => { delete URLSearchParams.prototype.size; history.replaceState(null, '', location.search + '#here'); });
@@ -739,7 +750,7 @@ await check('wording: credits, labels and note names speak to the learner', asyn
   const names = await v.page.evaluate(() => notes.filter(n => /^[CF]#(?!m(?!aj)|dim)/.test(bars[atBar(n[0])][1])).map(n => noteName(n, bars[atBar(n[0])][1])));
   assert.ok(names.includes('E♯') && !names.includes('F'));
   // Minor and diminished harmony keeps the plain name.
-  assert.deepEqual(await v.page.evaluate(() => { const n = notes.find(n => (tuning[n[1]] + (n[4] ?? n[2])) % 12 === 5); return ['C#7', 'F#', 'F#maj7', 'C#m', 'F#m7', 'C#dim', 'A7'].map(c => noteName(n, c)); }), ['E♯', 'E♯', 'E♯', 'F', 'F', 'F', 'F']);
+  assert.deepEqual(await v.page.evaluate(() => { const n = notes.find(n => (tuning[n[1]] + (n[4] ?? n[2])) % 12 === 5); return ['C#7', 'F#', 'F#maj7', 'F#7', 'F#sus4', 'C#m', 'F#m7', 'C#dim', 'A7'].map(c => noteName(n, c)); }), ['E♯', 'E♯', 'E♯', 'E♯', 'E♯', 'F', 'F', 'F', 'F']);
   // The speed button keeps its width, so the waveform beside it does not move.
   const before = (await v.loc('#seek').boundingBox()).width;
   await v.page.evaluate(() => changeSpeed(.75));

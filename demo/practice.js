@@ -47,7 +47,7 @@ function choices(s){return s.opts.map(v=>(v.match(/\d+/g)||[]).map(Number))}
 // One neck drawing: frets from lo to hi, the starting shape as faint markers, and any choices as buttons.
 function neckFigure(s,lo,hi,shape,picks,label,small=false){
  const num=Math.max(hi-lo+3,6),begin=Math.max(1,Math.min(lo-1,23-num)),x=f=>f===0?0:100*(f-begin+.5)/num;
- let html='<div class="askNeck'+(small?' start':'')+'" role="'+(picks.length?'group':'img')+'" aria-label="'+label+'"><div class="neck">';
+ let html='<div class="askNeck'+(small?' start':'')+'" role="'+(picks.length?'group':'img')+'" aria-label="'+label.replace('{frets}','frets '+begin+' to '+(begin+num-1))+'"><div class="neck">';
  for(let i=0;i<=num;i++){
   const f=i+begin;html+='<div class="frets" style="left:'+i/num*100+'%"></div>';
   if(i<num){
@@ -70,7 +70,7 @@ function askNeck(s){
  let lo=Math.min(...all),hi=Math.max(...all);
  const wide=[...all,...shape.map(n=>n[1])],fits=Math.max(...wide)-Math.min(...wide)<=8;
  if(fits){lo=Math.min(...wide);hi=Math.max(...wide)}
- const ask=neckFigure(s,lo,hi,fits?shape:[],picks,'Fretboard, choose on the '+stringNames[s.string]+' string.');
+ const ask=neckFigure(s,lo,hi,fits?shape:[],picks,'Fretboard, {frets}. Choose on the '+stringNames[s.string]+' string.');
  if(fits||!shape.length)return ask;
  // A starting shape too far from the choices gets a small neck of its own, so it is always seen.
  const frets=shape.map(n=>n[1]);
