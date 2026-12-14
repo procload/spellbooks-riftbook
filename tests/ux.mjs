@@ -62,6 +62,32 @@ async function check(name, run) {
   }
 }
 
+await check('concert: an exact bar link teaches an exercise even when the film is blocked', async open => {
+  const { page,loc,click } = await open('/lesson?song=brown-eyed-women&film=1&bar=50', phone);
+  await loc('#cTryAudio').waitFor();
+  assert.match(await loc('#cCue').innerText(), /C♯.*high E.*fret 9.*C♯m.*fret 12/);
+  assert.equal(await loc('#cRange').innerText(), 'Bars 50–51');
+  assert.deepEqual(await loc('#cTab .cMeasure small').allInnerTexts(), ['50','51']);
+  assert.equal(await loc('#cLoopIt').innerText(), 'Loop audio');
+  assert.ok(await page.evaluate(() => {
+    const modal = document.querySelector('#modal');
+    return modal.scrollWidth <= modal.clientWidth &&
+      document.querySelector('#cShow').getBoundingClientRect().bottom <= innerHeight;
+  }));
+  await click('#cShow');
+  await click('#cExercise button:last-child');
+  await click('#cUnderstand');
+  assert.match(await loc('#cCue').innerText(), /third of A.*root of C♯/);
+  assert.match(await loc('#cExercise button:last-child').innerText(), /Hold/);
+  await click('#cLike');
+  assert.equal(await loc('#cBoard [fill="#ffab69"]').count(), 0);
+  assert.match(await loc('#cCue').innerText(), /no verified tab/);
+  await click('#cToStudy');
+  await loc('#tabSurface').waitFor();
+  assert.match(await loc('#studyCredit summary').innerText(), /Original exercise/);
+  assert.equal(await loc('#modal').isVisible(),false);
+});
+
 await check('names: the three views are Watch, Tab and Practice in every song', async open => {
   for (const song of ['deal', 'brown-eyed-women']) {
     const v = await open('/lesson?song=' + song);

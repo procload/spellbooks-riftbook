@@ -14,11 +14,15 @@ Open **Brown-Eyed Women** to try the same skill in E major. Your answers in Deal
 
 ### Play with the band
 
-Try [the Buffalo solo](https://riftbook.spellbooks.ai/lesson?song=deal&film=solo) or [the Capitol solo](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women&film=solo). Pick a target such as the third. Listen through the change, sing the target, then play it. The small dots trace the major scale. Named notes belong to the chord. Orange marks one place to try your target. Choose a different position to find the sound elsewhere.
+Open [the Capitol solo at bar 50](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women&film=1&bar=50) or [the Buffalo solo](https://riftbook.spellbooks.ai/lesson?song=deal&film=solo). Three views follow the same recording.
 
-Choose **Compare the solos** to loop the same change on each pass. Listen for A moving to C♯7 in Buffalo, or the two-beat A bar resolving to E at the Capitol. These are listening prompts and a suggested place to try a note.
+- **Play with Jerry** gives you a short guitar exercise. In bar 50 of Brown-Eyed Women, play C♯ on the high E at fret 9. Move to fret 12 for E as C♯ minor arrives. **Hear it** pauses the recording and plays the synthesized example at the selected speed. **Show tab** displays the exercise. Tap a fret to hear one note. **Loop it** repeats those bars of the recording so you can play along.
+- **Understand Jerry** gives you a listening question. At the same change, try holding C♯ at fret 9. Listen to it change from the third of A to the root of C♯ minor. Compare that sound with the moving line.
+- **Play like Jerry** follows the credited Buffalo reconstruction where available. For passages without concert tab, use the prompts to pick out the guitar by ear. **Study tab** in Brown-Eyed Women opens six separate exercises on simplified changes. The Capitol fingerings remain unverified.
 
-In **Deal**, switch to **Lead tab** for the credited Buffalo reconstruction. In **Brown-Eyed Women**, play over the 139-bar concert map. Its practice tab is six original exercises on simplified changes. Tap the line below any chart for the writer, sources and review status.
+The small dots trace the major scale. Named notes belong to the chord. Orange marks a suggested target. Pick the root, third or fifth in **Play with Jerry** or switch positions to try the same sound elsewhere. Tap the credit below a chart to see who wrote it and which sources informed it.
+
+Choose **Compare the solos** to loop the same change on each pass. Listen for A moving to C♯7 in Buffalo, or the two-beat A bar resolving to E at the Capitol. To link a specific passage, add `&bar=50` to a concert film URL using the number you see in the player.
 
 **Concert film** opens the original YouTube player with an interactive concert chart. Jump to a solo, loop a bar, set A and B around a phrase, slow down to 50% or 75% where supported, or use **Timing** to nudge the chart. **Concert audio** streams the audience tape from Internet Archive. **Local file** accepts your own compatible audio or video. The Capitol Theatre study also matches files by sound, offers manual cues and can listen to eight seconds of speaker audio with microphone permission. The Buffalo study uses its film cue and manual timing. Use the same performance. Another performance will not stay in sync.
 

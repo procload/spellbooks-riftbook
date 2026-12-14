@@ -154,6 +154,17 @@ try {
       assert.equal(await loc('#cTab .cGroup').count(), 0);
       assert.match(await loc('#concertCredit').innerText(), /Position map/);
       assert.equal(await loc('#prevPitch,#nextPitch,#leadGuide').count(), 0);
+      assert.equal(await loc('#cView').getAttribute('aria-pressed'), 'true');
+      // The example works even when the film has refused to embed.
+      await click('#cHear');
+      await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example');
+      await click('#cShow');
+      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'true');
+      assert.match(await loc('#cExerciseCredit summary').textContent(), /Original exercise by Riftbook/);
+      await click('#cUnderstand');
+      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
+      await click('#cView');
+      await click('#cShow');
       await loc('#cPosition').selectOption('12');
       await loc('#cDegree').selectOption('0');
       assert.match(await loc('#cBoard').getAttribute('aria-label'), /12 to 16/);
@@ -271,6 +282,42 @@ try {
       const brown = song === 'brown-eyed-women', base = brown ? 0 : 3461;
       assert.deepEqual(await page.evaluate(() => [testFilm.id,testFilm.t]),
         [brown ? 'tiGrgj7vw60' : 'A8rVM8GlD4c', base]);
+      // Use the same passage for the example, its tab and the recorded loop.
+      const from = brown ? 109.431 : 77.175, to = brown ? 114.041 : 80.683;
+      await loc('#cSection').selectOption({ index: brown ? 5 : 3 });
+      if (brown) for (let i = 0; i < 3; i++) await click('#cNextBar');
+      await click('#cShow');
+      assert.equal(await loc('#cRange').textContent(), brown ? 'Bars 50–51' : 'Bars 45–46');
+      assert.deepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','12'] : ['9','13']);
+      await click('#cLoopIt');
+      assert.equal(await page.evaluate(() => testFilm.t), base + from);
+      assert.equal(await page.evaluate(() => testFilm.state), 1);
+      await page.evaluate(t => {testFilm.t = t}, base + to - .5);
+      await page.waitForFunction(() => document.querySelector('.cStep[aria-current=true]')?.dataset.step === '1');
+      await page.evaluate(t => {testFilm.t = t}, base + to + .06);
+      await page.waitForFunction(t => Math.abs(testFilm.t - t) < .01, base + from);
+      await click('#cHear');
+      assert.equal(await page.evaluate(() => testFilm.state), 2);
+      await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example' &&
+        document.querySelector('.cStep[aria-current=true]')?.dataset.step === '1');
+      assert.equal(await page.evaluate(() => testFilm.t), base + from);
+      await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Now');
+      assert.equal(await loc('#cLoopIt').getAttribute('aria-pressed'), 'true');
+      await click('#cLoopIt');
+      await click('#cUnderstand');
+      assert.deepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','9'] : ['12','13']);
+      await click('#cLike');
+      assert.equal(await loc('#cExample').isVisible(), false);
+      if (brown) {
+        assert.match(await loc('#cCue').innerText(), /no verified tab/);
+        assert.equal(await loc('#cTab .cGroup').count(), 0);
+        await click('#cShow');
+      } else {
+        assert.ok(await loc('#cTab .cGroup').count() > 0);
+        await click('#cView');
+      }
+      await loc('#cDegree').selectOption('0');
+      assert.notDeepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','12'] : ['9','13']);
       await click('.cRates [data-tempo="0.5"]');
       assert.equal(await loc('.cRates [data-tempo="0.5"]').getAttribute('aria-pressed'), 'true');
       await loc('#cPosition').selectOption('12');
@@ -302,7 +349,7 @@ try {
       assert.equal(await loc('#cAB').getAttribute('aria-pressed'), 'false');
       await click('#dismiss');
       await click('#sources');
-      assert.equal(await loc('#dialogBody details.provenance').count(), 2);
+      assert.equal(await loc('#dialogBody details.provenance').count(), 3);
       await click('#dismiss');
     }
     console.log(width, 'both simulated film clocks, speed and comparison loops passed');

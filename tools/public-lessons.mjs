@@ -48,13 +48,21 @@ export function validatePublicLesson(slug, study, map, score, now = Date.now()) 
       !creditsFilm)) throw Error('Missing concert tab credit for this performance');
 }
 
+export function guideCredit(map) {
+  return Provenance.validate({
+    kind: 'exercise', writtenBy: 'Riftbook',
+    description: 'Concert exercises follow the timed chord changes. Riftbook suggests the notes and fingerings. Hear it plays a synthesized example.',
+    sources: map.sources, informedBy: [], checked: null
+  });
+}
+
 export function credits() {
   const entries = [];
   for (const [slug, id] of Object.entries(catalog)) {
     const study = JSON.parse(read('examples/' + slug + '.json'));
     validatePublicLesson(slug, study, maps[slug], scores[id]);
     entries.push('### ' + study.title);
-    for (const r of [study.provenance, maps[slug]]) {
+    for (const r of [study.provenance, maps[slug], guideCredit(maps[slug])]) {
       entries.push('**' + Provenance.line(r) + '**\n\n' + r.description + '\n\nSource · ' + links(r.sources) +
         (r.informedBy.length ? '\n\nInformed by · ' + links(r.informedBy) : ''));
     }
