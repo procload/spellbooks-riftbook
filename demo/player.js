@@ -33,7 +33,8 @@ function range(){return loopBounds||[sections[sel].start,sections[sel].end]}
 function tick(){
  if(audio.paused||drag)return;
  pos=clamp(audio.currentTime);
- if(loop&&pos>=range()[1]-.014){pos=range()[0];audio.currentTime=pos}
+ if(loop&&pos>=range()[1]-.014){pos=range()[0];audio.currentTime=pos;window.firstSteps?.wrapped()}
+ window.firstSteps?.tick();
  if(!loop&&mode==='practice'&&pos>=sections[sel].end-.013){pause();go(sections[sel].start);return}
  if(!loop&&mode==='lesson')updateSection(locate(pos));
  render();frame=requestAnimationFrame(tick);

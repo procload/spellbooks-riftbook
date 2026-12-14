@@ -15,7 +15,7 @@ const files = [
   'against-the-wind.html', 'wind-alias.js', 'wind.js', 'wind-guide.js', 'wind-review.js', 'wind.svg',
   'index.html', 'lesson.html', 'make.html', 'main.css', 'book.css', 'concert.css', 'session.css', 'calm.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
-  'match-panel.js', 'memory.js', 'panels.js', 'player.js', 'practice.js', 'sample-worklet.js',
+  'match-panel.js', 'memory.js', 'panels.js', 'path.js', 'player.js', 'practice.js', 'sample-worklet.js',
   'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js', 'words.js'
 ];
 rmSync('dist', { recursive: true, force: true });

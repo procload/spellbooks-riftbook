@@ -138,5 +138,5 @@ function showTrial(){
     $('learn').scrollIntoView({block:'nearest'});
   }
  }
- miniWaves();
+ miniWaves();window.firstSteps?.refresh();
 }

@@ -56,3 +56,30 @@ footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
  .cBottom,.wind .cBottom{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
  .cBottom #cState{width:100%;flex:none}
 }
+/* First steps: one path through one phrase, then it steps aside. */
+.pathCard{display:flex;align-items:center;gap:8px 22px;padding:12px 18px;margin-top:18px;background:#eef0e4}
+.pathWords{flex:1;min-width:0}
+.pathWords h2{font:700 1.16rem/1.2 var(--display);letter-spacing:-.02em}
+.pathWords p{font-size:.93rem;color:#40513e;margin-top:2px}
+#pathSteps{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+#pathSteps button{gap:8px;min-height:42px;padding:0 13px 0 7px;border-radius:22px;border:1px solid #b9bfae;background:var(--panel);font-size:.92rem;font-weight:450;white-space:nowrap}
+#pathSteps b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#dfe2d5;font:500 .82rem var(--mono)}
+#pathSteps b .ic{width:15px;height:15px}
+#pathSteps .current{border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay);font-weight:560}
+#pathSteps .current b{background:var(--clay);color:#fff}
+#pathSteps .done{color:#2c5138}
+#pathSteps .done b{background:#cfe0c9}
+#pathSkip{font-size:.88rem;white-space:nowrap;min-height:40px}
+.pathCard+.planCard{margin-top:12px}
+@media(max-width:1050px){
+ .pathCard{flex-wrap:wrap}.pathWords{flex-basis:100%}#pathSteps{flex:1;overflow-x:auto;scrollbar-width:none}
+}
+@media(max-width:620px){
+ .pathCard{padding:10px 12px;margin-top:12px;gap:6px 10px}
+ .pathCard.begun .pathWords h2{display:none}
+ .pathWords h2{font-size:1.05rem}.pathWords p{font-size:.88rem}
+ #pathSteps button{padding:0 10px 0 5px;min-height:38px;font-size:.85rem;gap:6px}
+ #pathSteps button:not(.current) span:not(.sr){display:none}
+ #pathSteps button:not(.current){padding:0 5px}
+ #pathSkip{font-size:.82rem;min-height:38px}
+}
