@@ -121,11 +121,8 @@ const currentView=()=>!$('watch').hidden?'watch':mode==='practice'?'practice':'t
 function syncAddress(){
  if(!addressReady||applying)return;
  // A maker's walkthrough is never a place to return to: a reload must not turn it into scored practice.
- const v=rehearsing&&currentView()==='practice'?'tab':currentView(),q=new URLSearchParams();
- if(request.get('song'))q.set('song',request.get('song'));
- if(v!=='watch'){q.set('view',v);q.set('phrase',sel+1)}
- if(request.has('make'))q.set('make','1');
- const url=location.pathname+(q.size?'?'+q:'');
+ const v=rehearsing&&currentView()==='practice'?'tab':currentView();
+ const url=location.pathname+Memory.address({song:request.get('song'),view:v,phrase:sel,make:request.has('make')});
  try{
   if(v!==lastView)history.pushState(null,'',url);
   else if(url!==location.pathname+location.search)history.replaceState(null,'',url);
@@ -134,7 +131,7 @@ function syncAddress(){
  profile.last={view:v,phrase:sel};save();
 }
 function applyAddress(q=new URLSearchParams(location.search)){
- const v=q.get('view'),n=clamp((parseInt(q.get('phrase'))||1)-1,0,sections.length-1);
+ const {view:v,phrase:n}=Memory.place(q,sections.length);
  applying=true;
  try{
   if(v==='practice'){if(!$('watch').hidden)window.videoLesson.leave();enterPractice(n,true)}
@@ -276,11 +273,11 @@ function drawTab(){
  roll.style.width=total+'px';
  const cursor=document.createElement('div');cursor.id='cursor';staff.append(cursor);
  strip={view,total,left,map,roll,cursor,offset:0,height:staff.clientHeight};
- // A tap near a fret number counts as that number. Anywhere else moves the playhead.
+ // A tap within a finger's width of a fret number counts as that number. Anywhere else moves the playhead.
  staff.onpointerdown=e=>{
   if(e.target.closest('button'))return;
   const box=staff.getBoundingClientRect(),x=e.clientX-box.left+strip.offset,y=e.clientY-box.top;
-  let near=null,best=30;
+  let near=null,best=16;
   for(const q of cached){const d=Math.hypot(q.x-x,q.y*box.height-y);if(d<best){best=d;near=q}}
   if(near){touchNote(near.n);return}
   seekTo(map.reduce((q,p)=>Math.abs(p.x-x)<Math.abs(q.x-x)?p:q).t)

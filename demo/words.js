@@ -2,7 +2,8 @@
 // Shared wording. A position is always spelled out, so "D11" can never be
 // read as a chord name, and progress is described by what was found.
 const Words=(()=>{
- const spot=/(?<![\w♯♭])(high E|High E|low E|Low E|[EADGB])(\d{1,2})(?![\w♯♭°])/g;
+ const spot=/(?<![\w♯♭])(high E|High E|low E|Low E|[EADGB])(\d{1,2})(?![\w♯♭°]|\s+chord)/g;
+ // A name followed by “chord” stays a chord.
  // Only for exercise text (line, explain, win, detail), where a letter and a number are a string and a fret.
  const positions=text=>String(text).replace(spot,(_,string,fret)=>
   fret==='0'?(/^[Hh]igh|^[Ll]ow/.test(string)?string.replace(/^([HhLl])/,(m,c)=>'open '+c.toLowerCase()):'open '+string):string+' string '+fret);

@@ -216,6 +216,22 @@ await check('tab: a tap near a number selects it, and menus stay on a phone scre
   await v.page.touchscreen.tap(box.x - 9, box.y + box.height / 2);
   await v.page.waitForFunction(() => /fret/.test(document.querySelector('#noteInfo').textContent));
   assert.match(await v.loc('#noteInfo').innerText(), new RegExp('fret ' + (await note.innerText()).match(/\d+/)[0]));
+  // A tap on open staff, away from any number, moves the playhead instead.
+  const far = await v.page.evaluate(() => {
+    const staff = document.querySelector('.staff').getBoundingClientRect();
+    const notes = [...document.querySelectorAll('.roll .tabNote')].map(n => n.getBoundingClientRect()).map(r => [r.left + r.width / 2, r.top + r.height / 2]);
+    let best = null;
+    for (let x = staff.left + staff.width * .5; x < staff.right - 12; x += 6) for (let y = staff.top + 30; y < staff.bottom - 8; y += 6) {
+      const d = Math.min(...notes.map(n => Math.hypot(n[0] - x, n[1] - y)));
+      if (!best || d > best.d) best = { x, y, d };
+    }
+    return best;
+  });
+  assert.ok(far.d > 20, 'the staff has open space to tap, nearest number ' + far.d.toFixed(0) + 'px away');
+  const before = await v.page.evaluate(() => [pos, document.querySelector('#noteInfo').textContent]);
+  await v.page.touchscreen.tap(far.x, far.y);
+  await v.page.waitForFunction(was => Math.abs(pos - was) > .2, before[0]);
+  assert.equal(await v.loc('#noteInfo').textContent(), before[1], 'no number was selected');
   for (const [button, menu] of [['#rate', '#speeds'], ['#mix', '#mixPop']]) {
     if (!await v.loc(button).isVisible()) continue;
     await v.click(button);
@@ -350,6 +366,21 @@ await check('songbook: resume where you left off, with quiet progress dots', asy
   await v.page.keyboard.press('Escape');
   await card.locator('a.poster').click();
   await v.page.waitForFunction(() => typeof currentView === 'function' && currentView() === 'tab' && sel === 1);
+});
+
+await check('songbook: someone with earlier progress is not sent back to first steps', async open => {
+  const v = await open('/');
+  await v.page.evaluate(() => {
+    const p = Memory.read('deal');
+    localStorage.setItem(Memory.keys.deal, JSON.stringify({ ...p, done: [0, 1], attempts: {}, last: { view: 'tab', phrase: '1' } }));
+  });
+  await v.page.reload();
+  assert.doesNotMatch(await v.loc('#nextAction').innerText(), /Start with the first phrase/);
+  // A stored phrase of the wrong type is ignored rather than turned into a wrong link.
+  const href = await v.loc('.album a.poster').first().getAttribute('href');
+  assert.doesNotMatch(href, /phrase=/);
+  await v.page.goto(origin + '/lesson?song=deal');
+  assert.ok(await v.loc('#pathCard').isHidden());
 });
 
 await check('makers: teaching tools stay out of the learner’s way until asked for', async open => {

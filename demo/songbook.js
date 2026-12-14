@@ -59,15 +59,15 @@ function sync(){
  byId('countLabel').textContent=ids.length+' songs'+(n?' · '+n+' of '+total+' phrases found':'');
  const link=byId('nextAction');
  byId('carryTitle').textContent=p.active?'From '+route.name+' to '+songs[dest].name:'From one song to the next';
- const fresh=!Memory.read('deal').path?.closed;
+ const fresh=Memory.newcomer(Memory.read('deal'));
  byId('carryBody').textContent=p.active?p.message:fresh?'New here? Take the first phrase of “Deal” in four small steps: hear it, loop it slowly, check it by ear, find it on the neck. What you find carries into the next song.':'Try an ear check in “Deal.” Use the same skill in “Brown-Eyed Women” and follow the voice in “Against the Wind.”';
  link.textContent=p.active?'Practice three phrases':fresh?'Start with the first phrase':'Try the ear check';
  link.href=p.active?songs[dest].url+'&plan=1':fresh?songs.deal.url:songs.deal.url+'&practice=0';
  for(const id of ids){
   const state=Memory.read(id);
-  const album=btn(id).closest('.album'),poster=album.querySelector('.poster'),last=state.last;
+  const album=btn(id).closest('.album'),poster=album.querySelector('.poster'),last=Memory.resume(state,songs[id].lines.length);
   const begun=state.watch?.second||state.watched?.length||state.playlist?.length||state.done?.length||Object.keys(state.attempts||{}).length;
-  const resume=last&&['tab','practice'].includes(last.view)&&songs[id].lines[last.phrase];
+  const resume=last&&songs[id].lines[last.phrase];
   const label=document.createElement('span');label.textContent=resume?'Pick up at '+resume:begun?'Continue lesson':'Open lesson';album.querySelector('.openBook').replaceChildren(label);
   poster.href=songs[id].url+(resume?'&view='+last.view+'&phrase='+(last.phrase+1):'');
   poster.setAttribute('aria-label',(resume?'Pick up '+songs[id].name+' at '+resume:'Open '+songs[id].name));

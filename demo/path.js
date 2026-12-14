@@ -6,8 +6,7 @@ window.firstSteps=(()=>{
  const card=$('pathCard'),first=0;
  const state=profile.path=profile.path&&typeof profile.path==='object'?profile.path:{};
  const deepLink=['film','practice','plan','make'].some(k=>request.has(k));
- const untouched=!profile.done.length&&!Object.keys(profile.attempts).length;
- let active=!state.closed&&!deepLink&&!window.transfer?.suggested()&&(untouched||state.started)&&!document.body.classList.contains('maker');
+ let active=!state.closed&&!deepLink&&!window.transfer?.suggested()&&Memory.newcomer(profile)&&!document.body.classList.contains('maker');
  let listening=false,wraps=0;
  const steps=[
   {key:'heard',label:'Hear it',hint:'Listen to “'+sections[first].title+'” once through. No guitar yet.'},

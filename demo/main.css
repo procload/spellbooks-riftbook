@@ -111,7 +111,7 @@ h1{font:700 clamp(5.2rem,7.8vw,6.9rem)/.95 var(--display);-webkit-text-stroke:2p
 .measure+.measure{border-left:1px solid #687062}
 .chord{position:absolute;bottom:calc(100% + 10px);padding:0 0 2px;min-width:25px;height:39px;font:700 1.39rem/1 var(--display);letter-spacing:-.03em}
 .tabNote{position:absolute;transform:translate(-50%,-48%);padding:0 2px;min-width:14px;height:20px;background:var(--panel);color:#122818;letter-spacing:-.04em;font:400 clamp(.82rem,1.23vw,1.07rem)/1 var(--mono);-webkit-text-stroke:.27px;z-index:1;border-radius:4px}
-.tabNote:after{content:'';position:absolute;inset:-7px -5px}
+.tabNote:after{content:'';position:absolute;inset:-2px -4px}
 .tabNote sup{font:500 .67rem/1 var(--body);color:var(--hot);position:absolute;right:-3px;top:-9px;-webkit-text-stroke:0;background:var(--panel);padding:0 1px}
 .tabNote.sounding{color:var(--cream);background:var(--hot);z-index:3}
 .tabNote:not(:disabled):active,.marker:not(:disabled):active{transform:translate(-50%,-50%) scale(.97)}
