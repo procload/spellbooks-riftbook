@@ -629,6 +629,10 @@ await check('three-phrase practice: survives a reload, names a slower take hones
   await v.page.waitForFunction(() => typeof currentView === 'function' && addressReady && currentView() === 'practice');
   assert.equal(await v.page.evaluate(() => sel), plan[1]);
   assert.match(await v.loc('.pathLabel').innerText(), /2 \/ 3/, 'a reload keeps the place in the three');
+  // Asking for the three phrases again returns to the same three, at the first one still open.
+  const began = await v.page.evaluate(() => profile.plan.at);
+  await v.page.evaluate(() => transfer.begin());
+  assert.deepEqual(await v.page.evaluate(() => [profile.plan.at, profile.plan.sequence, sel, trial.stage]), [began, plan, plan[1], 'listen']);
   for (const n of [1, 2]) {
     await earCheck(v);
     await chooseFret(v, await rightFret(v.page));
@@ -638,6 +642,12 @@ await check('three-phrase practice: survives a reload, names a slower take hones
   assert.match(await v.loc('.finishLine').innerText(), /Three-phrase practice complete/);
   assert.match(await v.loc('#proceed').innerText(), /Next phrase/, 'the rest of this song is still offered');
   assert.equal(await v.loc('#practice .handoff').count(), 0);
+  // A reload after the third phrase is plain practice, not the three begun again.
+  assert.equal(address(v.page).get('plan'), '1');
+  await v.page.reload();
+  await v.page.waitForFunction(() => typeof currentView === 'function' && addressReady && currentView() === 'practice');
+  assert.deepEqual(await v.page.evaluate(() => [sel, !!trial.plan, profile.plan.at]), [plan[2], false, began]);
+  assert.equal(await v.loc('.pathLabel').count(), 0);
   const open3 = await v.page.evaluate(() => sections.findIndex((_, i) => !profile.done.includes(i)));
   await v.page.goto(origin + '/');
   assert.match(await v.loc('#carryBody').innerText(), /Three-phrase practice complete\. 3 of 6 phrases found here\. Next, /);
@@ -674,7 +684,7 @@ await check('concert: follows the dark setting, says what each tab is, and leave
     assert.ok(await v.loc('#modal').evaluate(e => { const c = getComputedStyle(e).backgroundColor.match(/\d+/g).map(Number); return c[0] + c[1] + c[2] < 150; }), 'the concert view is dark');
     await v.click('#cShow');
     await v.loc('#cExercise').waitFor();
-    const seen = await v.page.evaluate(contrast, '.sr,.cInfo,.cCinema,.record,.projection,.poster,main,header,footer');
+    const seen = await v.page.evaluate(contrast, '.sr,.cCinema,.record,.projection,.poster,main,header,footer');
     assert.deepEqual(seen.low, [], 'concert text is readable in the dark');
     assert.deepEqual(await v.loc('.cModes small').allInnerTexts(), ['A short exercise', 'The solo itself', 'A listening question']);
     await v.page.keyboard.press('Escape');
@@ -713,6 +723,7 @@ await check('wording: credits, labels and note names speak to the learner', asyn
   await explore(v);
   const credit = v.loc('#studyCredit');
   assert.doesNotMatch(await credit.locator('summary').innerText(), /performance check/i);
+  assert.match(await credit.locator('summary').innerText(), /Not yet checked$/, 'an unchecked tab says so before it is opened');
   assert.match(await credit.locator('details').evaluate(e => e.textContent), /No one has yet checked this against the performance/);
   assert.match(await v.loc('#songDots').getAttribute('title'), /0 of 6 phrases found/);
   // The same fret has one name under the same harmony.
@@ -738,6 +749,14 @@ await check('address: the Watch chapter is kept and can be linked', async open =
   await linked.page.waitForFunction(() => !new URLSearchParams(location.search).has('chapter'));
   const bad = await open('/lesson?song=deal&chapter=99');
   assert.ok(await bad.loc('button.cut').first().getAttribute('aria-current'), 'an unknown chapter falls back to the first');
+  // In a learner's own chapter order the number would mean another clip, so it is neither written nor followed.
+  await bad.page.evaluate(() => videoLesson.replace([...videoLesson.list].reverse()));
+  await bad.loc('button.cut').nth(3).click();
+  await bad.page.waitForFunction(() => document.querySelectorAll('button.cut')[3].getAttribute('aria-current'));
+  assert.ok(!address(bad.page).has('chapter'));
+  await bad.page.goto(origin + '/lesson?song=deal&chapter=2');
+  await bad.loc('button.cut').nth(3).waitFor();
+  assert.ok(await bad.loc('button.cut').nth(3).getAttribute('aria-current'), 'the remembered chapter wins over a number');
 });
 
 

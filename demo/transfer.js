@@ -19,12 +19,14 @@ window.transfer=(()=>{
   if(modal.open)modal.close();
   pause();if(!$('watch').hidden)window.videoLesson.leave();resetPlayer();
   // Remember the three phrases, so a reload keeps them and the songbook knows when they are done.
+  // While three phrases are under way, the recommendation is those same three, so nothing is replaced.
   const same=!Memory.planDone(profile)&&JSON.stringify(profile.plan?.sequence)===JSON.stringify(plan.sequence);
   if(!same){profile.plan={sequence:plan.sequence,at:Date.now()};save()}
   enterPractice(i,true,false,plan.sequence);
  }
  // The stored three-phrase practice, if this phrase belongs to it.
- function kept(i){const q=profile.plan?.sequence;return enabled&&Array.isArray(q)&&q.length===3&&q.every(n=>Number.isInteger(n)&&n>=0&&n<sections.length)&&q.includes(i)?q:null}
+ // A finished three belongs to no phrase, so a reload afterwards is plain practice.
+ function kept(i){const q=Memory.kept(profile,sections.length);return enabled&&q&&!Memory.planDone(profile)&&q.includes(i)?q:null}
  function start(){const p=recommend();if(p.nextOpen!==null){if(!$('watch').hidden)window.videoLesson.leave();resetPlayer();enterPractice(p.nextOpen,true)}else begin()}
  function details(){
   const p=recommend();
@@ -51,7 +53,7 @@ else if(request.has('practice')&&/^[0-5]$/.test(request.get('practice')))enterPr
 else if(isBrown&&request.has('plan')){
  // A reload inside the three phrases returns to the same phrase. A fresh link starts them.
  const at=Memory.place(request,sections.length);
- if(request.get('view')==='practice'&&window.transfer.kept(at.phrase))applyAddress(request);else window.transfer.begin();
+ if(request.get('view')==='practice'&&(window.transfer.kept(at.phrase)||Memory.planDone(profile)))applyAddress(request);else window.transfer.begin();
 }
 else if(['tab','practice'].includes(request.get('view')))applyAddress(request);
 addressReady=true;lastView=currentView();

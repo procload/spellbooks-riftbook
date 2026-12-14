@@ -24,6 +24,11 @@ const Memory=(()=>{
   const pl=dest?.plan;
   return !!pl&&Array.isArray(pl.sequence)&&pl.sequence.length>0&&pl.sequence.every(i=>dest.done?.includes(i)&&(dest.attempts?.[i]?.at||0)>=(pl.at||0));
  }
+ // The three phrases remembered in this song, while they are well formed.
+ function kept(dest,count=6){
+  const q=dest?.plan?.sequence;
+  return Array.isArray(q)&&q.length===3&&new Set(q).size===3&&q.every(n=>Number.isInteger(n)&&n>=0&&n<count)?q:null;
+ }
  function path(){return {name:'Deal',lines:deal,source:read('deal'),next,key:'E'}}
  function plan(source,dest,route={name:'Deal',lines:deal,next}){
   const state=i=>status(source,i),here=i=>status(dest,i);
@@ -33,19 +38,24 @@ const Memory=(()=>{
   const available=seen.filter(i=>here(i)!=='independent');
   const root=available[0]??seen[0]??0;
   const ordered=[...new Set([root,...available, ...related[root],...seen,0,1,2,3,4,5])];
-  const sequence=ordered.filter(i=>here(i)!=='independent').concat(ordered.filter(i=>here(i)==='independent')).slice(0,3);
+  // Three phrases already under way stay the same three until they are found, whatever is found on the side.
+  const underway=planDone(dest)?null:kept(dest);
+  const sequence=underway||ordered.filter(i=>here(i)!=='independent').concat(ordered.filter(i=>here(i)==='independent')).slice(0,3);
+  const met=i=>dest.done?.includes(i)&&(dest.attempts?.[i]?.at||0)>=(dest.plan?.at||0);
+  const since=underway?sequence.filter(met).length:0,first=since?sequence.find(i=>!met(i)):sequence[0];
   const level=state(root),assisted=['review','guided'].includes(level);
   const where='“'+route.lines[root]+'” in '+route.name;
   const from={review:where+' is worth another listen.',guided:'You found '+where+' with a hint.',ear:'You heard the right take on '+where+'.',independent:'You found '+where+' by ear.'}[level]||'';
   const needsHelp=here(root)==='review'||(assisted&&here(root)==='new');
   let message=from+' '+(needsHelp?'Start with two slow notes, then ':'Now ')+route.next[root]+'.';
   if(root!==sequence[0])message='You’ve already applied “'+route.lines[root]+'” here. Next, '+route.next[sequence[0]]+'.';
-  if(sequence.every(i=>here(i)==='independent'))message='All six ear and fretboard checks are complete. Take another pass with just the backing track.';
+  if(since)message='You have found '+since+' of the three phrases. Next, '+route.next[first]+'.';
+  else if(sequence.every(i=>here(i)==='independent'))message='All six ear and fretboard checks are complete. Take another pass with just the backing track.';
   // Once the three phrases are found, say so and point at the next one still open in this song.
   const finished=planDone(dest),found=dest.done?.length||0,open=[0,1,2,3,4,5].find(i=>!dest.done?.includes(i));
   const nextOpen=finished&&open!==undefined?open:null;
   if(finished&&!sequence.every(i=>here(i)==='independent'))message='Three-phrase practice complete. '+found+' of 6 phrases found here.'+(nextOpen!==null?' Next, '+route.next[nextOpen]+'.':' Come back to any of them by ear alone when you like.');
-  return {active:!!seen.length,root,level,assisted,sequence,from,message,first:sequence[0],finished,nextOpen};
+  return {active:!!seen.length,root,level,assisted,sequence,from,message,first,finished,nextOpen};
  }
  // Six quiet dots: filled once a phrase is found, ringed once it has been tried.
  function dots(p,count=6){
@@ -86,6 +96,6 @@ const Memory=(()=>{
   const q=new URLSearchParams(search),v=q.get('view'),n=parseInt(q.get('phrase'),10);
   return {view:v==='tab'||v==='practice'?v:'watch',phrase:Math.min(count-1,Math.max(0,(Number.isFinite(n)?n:1)-1))};
  }
- return {read,keys,deal,fresh,skills,next,status,plan,planDone,path,dots,newcomer,resume,address,place}
+ return {read,keys,deal,fresh,skills,next,status,plan,planDone,kept,path,dots,newcomer,resume,address,place}
 })();
 if(typeof module==='object')module.exports=Memory;

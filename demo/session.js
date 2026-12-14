@@ -7,7 +7,8 @@ const VideoSession=(()=>{
  const last=profile.watch||{};
  // A chapter named in the address wins over the one remembered in this browser.
  const asked=/^\d{1,2}$/.test(request.get('chapter')||'')?+request.get('chapter')-1:-1;
- const linked=asked>=0&&asked<clips.length;
+ // In a learner's own chapter order the number would point somewhere else, so it is left alone.
+ const linked=initial===C.defaults&&asked>=0&&asked<clips.length;
  let idx=linked?asked:Math.max(0,clips.findIndex(v=>C.key(v)===last.key));
  let offset=!linked&&last.key===C.key(clips[idx])?clamp(Number(last.second)||0,0,clips[idx].length-.3):0;
  let auto=profile.advance!==false,repeat=false,ended=false;
@@ -397,6 +398,6 @@ const VideoSession=(()=>{
  };
  $('goTab').onclick=()=>tab(true); $('watchMode').onclick=show;$('references').onclick=credits;
  queue();paint();
- return {api,leave,show,interrupt,practice,tab,focus,credits,replace,get chapter(){return idx},get list(){return profile.playlist||C.defaults}};
+ return {api,leave,show,interrupt,practice,tab,focus,credits,replace,get chapter(){return profile.playlist?.length?0:idx},get list(){return profile.playlist||C.defaults}};
 })();
 window.videoLesson=VideoSession;

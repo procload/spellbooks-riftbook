@@ -230,6 +230,28 @@ test('a finished three-phrase practice is acknowledged and points to the next op
   for (const bad of [undefined, {}, { plan: {} }, { plan: { sequence: [] } }, { plan: { sequence: 'abc' } }]) assert.equal(Memory.planDone(bad), false);
 });
 
+test('three phrases under way stay the same three until they are found', () => {
+  const source = { done: [0], attempts: { 0: { help: true, at: 1 } } };
+  // Phrase 3 was found by ear inside the practice. Alone, that would drop it from a fresh recommendation.
+  const during = { plan: { sequence: [0, 3, 5], at: 10 }, done: [3], attempts: { 3: { at: 11 } } };
+  assert.ok(!Memory.plan(source, { done: [3], attempts: { 3: { at: 11 } } }).sequence.slice(0, 2).includes(3));
+  const plan = Memory.plan(source, during);
+  assert.deepEqual(plan.sequence, [0, 3, 5]);
+  assert.equal(plan.first, 0);
+  assert.match(plan.message, /^You have found 1 of the three phrases\. Next, /);
+  // Nothing found yet: the opening message and first phrase are unchanged.
+  const fresh = Memory.plan(source, { plan: { sequence: [2, 0, 4], at: 10 } });
+  assert.deepEqual([fresh.sequence, fresh.first], [[2, 0, 4], 2]);
+  assert.doesNotMatch(fresh.message, /You have found/);
+  // A finished three gives way to a new recommendation.
+  const after = { plan: { sequence: [0, 3, 5], at: 10 }, done: [0, 3, 5], attempts: { 0: { at: 11 }, 3: { at: 12 }, 5: { at: 13 } } };
+  assert.notDeepEqual(Memory.plan(source, after).sequence, [0, 3, 5]);
+  assert.deepEqual(Memory.kept({ plan: { sequence: [0, 3, 5] } }), [0, 3, 5]);
+  for (const bad of [[0, 3], [0, 3, 6], [0, 3, -1], [0, 3, 1.5], [0, 3, '5'], [0, 0, 3], 'abc', undefined]) assert.equal(Memory.kept({ plan: { sequence: bad } }), null);
+  assert.equal(Memory.kept({ plan: { sequence: [0, 3, 5] } }, 4), null);
+  assert.equal(Memory.kept(undefined), null);
+});
+
 test('the address keeps a three-phrase practice and a Watch chapter', () => {
   assert.equal(Memory.address({ song: 'brown-eyed-women', view: 'practice', phrase: 3, plan: true }), '?song=brown-eyed-women&view=practice&phrase=4&plan=1');
   assert.equal(Memory.address({ song: 'brown-eyed-women', view: 'tab', phrase: 3, plan: true }), '?song=brown-eyed-women&view=tab&phrase=4');

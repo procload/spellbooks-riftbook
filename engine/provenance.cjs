@@ -28,12 +28,12 @@ const Provenance=(()=>{
   const check=r.checked?'Checked by '+r.checked.by+' · '+r.checked.date:r.kind==='map'?'Suggested fingering':'No performance check recorded';
   return [kinds[r.kind]+' by '+r.writtenBy,r.informedBy[0]?.name??r.sources[0].name,check].join(' · ');
  }
- // What a learner sees closed: what kind of tab this is, who wrote it and what it follows.
- // The record of whether it was checked against the performance is inside, in plain words.
+ // What a learner sees closed: what kind of tab this is, who wrote it, what it follows
+ // and whether it has been checked. The fuller sentence about the check is inside.
  function headline(r){
   const head=[kinds[r.kind]+' by '+r.writtenBy,r.informedBy[0]?.name??r.sources[0].name];
   if(r.checked)head.push('Checked by '+r.checked.by+' · '+r.checked.date);
-  else if(r.kind==='map')head.push('Suggested fingering');
+  else head.push(r.kind==='map'?'Suggested fingering':'Not yet checked');
   return head.join(' · ');
  }
  const unchecked=r=>!r.checked&&r.kind!=='map';

@@ -19,7 +19,7 @@ test('both public scores and maps have matching film, tab and published source c
   assert.match(Provenance.line(deal.provenance), /AmarGuitar/);
   // The learner's one-line credit leaves the review record for the details.
   assert.doesNotMatch(Provenance.headline(deal.provenance), /performance check/);
-  assert.match(Provenance.headline(deal.provenance), /AmarGuitar/);
+  assert.match(Provenance.headline(deal.provenance), /AmarGuitar.* · Not yet checked$/);
   assert.equal(Provenance.unchecked(deal.provenance), true);
   assert.match(Provenance.headline(maps.deal), /Suggested fingering/);
   assert.equal(Provenance.unchecked(maps.deal), false);
