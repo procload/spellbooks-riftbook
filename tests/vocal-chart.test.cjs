@@ -64,7 +64,7 @@ test('the chapter editor and practice history use the Hoffman lesson independent
   assert.equal(chapters.defaults.length,6);
   assert.ok([...chapters.defaults,...chapters.extras].every(chapters.valid));
   assert.equal(new Set(Object.values(Memory.keys)).size,3);
-  assert.equal(chapters.timeline(chapters.defaults).total,619);
+  assert.equal(chapters.timeline(chapters.defaults).total,412);
   const source={attempts:{3:{review:true}}};
   const route={...Memory.path('wind'),source,name:'Brown-Eyed Women',lines:Memory.fresh};
   const plan=Memory.plan(source,{},route);

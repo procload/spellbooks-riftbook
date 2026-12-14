@@ -36,16 +36,28 @@ const WindLesson = (() => {
  ];
  const amber = {id:'LMEaLjIZnpk',channel:'The Stellar Guitarist',work:'Against the Wind · Guitar lesson'};
  const core = {id:'6lVkNXiv6xo',channel:'Musician Core Online Guitar School',work:'Against the Wind · Tutorial'};
+ const lauren = {id:'rZKLeSc8QV0',channel:'Lauren Bateman',work:'Against the Wind · Chords and strumming'};
+ const wade = {id:'WctkwVc8tpo',channel:'Anything Acoustic Wade Richard',work:'Against the Wind · Acoustic guitar'};
+ const sean = {id:'LWbAyCLwcVg',channel:'Guitar Control',work:'Against the Wind · Sean Daniel’s guitar lesson'};
  const cut=(v,start,end,focus,title,tip)=>({...v,start,end,focus,title,tip});
  const defaults=[
-  cut(amber,67,145,0,'Find the chords','Listen for the home chord. Then hum the first line of Hoffman’s vocal and find the starting G.'),
-  cut(core,90,150,1,'Feel the strum','Keep the strum in your head as you listen to the repeated notes in the verse.'),
-  cut(core,277,364,2,'Hear the chorus','Listen to the rhythm guitar under the chorus. Trade the chord for one note at a time in the tab.'),
-  cut(amber,214,414,3,'Return to the verse','Keep the verse moving as you add the little pickup on the open D string.'),
-  cut(core,206,277,4,'Lead into the change','Hear how the chords lead to the chorus. Practice crossing three strings without stopping the pulse.'),
-  cut(amber,612,735,5,'Bring it home','Listen for the chorus returning to G. In the Ardmore outro, follow the lower voice through the harmony.')
+  cut(lauren,35,83,0,'Find the chords','Listen for the home chord. Then hum the first line of Hoffman’s vocal and find the starting G.'),
+  cut(wade,22,48,1,'Feel the strum','Keep the strum in your head as you listen to the repeated notes in the verse.'),
+  cut(amber,0,67,2,'Listen for the melody','Start with the song introduction. Then play the Ardmore chorus below. How far does the melody jump from A?'),
+  cut(wade,48,83,3,'Follow the verse','Listen to the verse progression. Keep it moving as you add the little pickup on the open D string.'),
+  cut(sean,0,170,4,'Study the intro','Listen to Sean’s opening guitar part. Keep that pulse as you cross three strings in the bridge below.'),
+  cut(core,24,90,5,'Find your way home','Compare the chord shapes with Lauren’s. Hum the root of G, then try to follow that pitch through the closing harmony.')
  ];
- const extras=[cut(amber,145,214,0,'Learn the intro'),cut(core,150,206,3,'A second verse lesson'),cut(amber,414,612,4,'Into the chorus')];
+ const extras=[
+  cut(amber,67,145,0,'Review the chords'),
+  cut(core,90,150,1,'Another strumming pattern'),
+  cut(core,277,364,2,'Hear the chorus'),
+  cut(amber,214,414,3,'A second verse lesson'),
+  cut(core,206,277,4,'Lead into the change'),
+  cut(amber,612,735,5,'Play the chorus'),
+  cut(wade,331,400,5,'The repeated tag'),
+  cut(wade,400,431,5,'The outro')
+ ];
  const film={venue:'Ardmore Music Hall',place:'Ardmore, PA',date:'April 8, 2026',ticket:'APR 8, 2026',year:'’26',channel:'Keith Litzenberger'};
  const archive='phoffman2026-04-08.litz.neumannU89i.flac16/phoffman2026-04-08t21.mp3';
  return {sections:sections.map(s=>({focus:s.bar,...s})),defaults,extras,film,archive,
