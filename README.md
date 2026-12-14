@@ -8,7 +8,7 @@ The CLI turns a timed score or local recording into a single HTML lesson with pl
 
 ## Try the full songbook
 
-The noncommercial songbook has three guitar lessons. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Tab**. Tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch by tapping it on the fretboard. A first visit offers four small steps through the opening phrase. The address keeps your song, view and phrase, so a reload or the back button returns you to where you were. The pages follow your system's light or dark setting.
+The noncommercial songbook has three guitar lessons. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Tab**. Drag the tab to scrub through the solo, tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch by tapping it on the fretboard. A first visit offers four small steps through the opening phrase. The address keeps your song, view and phrase, so a reload or the back button returns you to where you were. The pages follow your system's light or dark setting.
 
 Open **Brown-Eyed Women** to try the same skill in E major. Your answers in Deal shape a three-phrase plan. Teacher and chapter editing tools live behind **Make a lesson** in the footer. Practice history, saved cues and chapter edits live in this browser on this origin. They do not follow you to another device, a preview or a new hostname.
 
