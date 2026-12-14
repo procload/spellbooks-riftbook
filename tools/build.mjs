@@ -13,7 +13,7 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 // copy a checkout, a user's work directory, or even the whole demo directory.
 const files = [
   'against-the-wind.html', 'wind-alias.js', 'wind.js', 'wind-guide.js', 'wind-review.js', 'wind.svg',
-  'index.html', 'lesson.html', 'main.css', 'book.css', 'concert.css', 'session.css',
+  'index.html', 'lesson.html', 'main.css', 'book.css', 'concert.css', 'session.css', 'calm.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'player.js', 'practice.js', 'sample-worklet.js',
   'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js', 'words.js'

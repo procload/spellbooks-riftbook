@@ -50,23 +50,34 @@ function changeMix(k,resume=true){
  refreshMenus();if(running)play();
 }
 function changeSpeed(s){speed=s;audio.defaultPlaybackRate=s;audio.playbackRate=s;refreshMenus()}
-function setLoop(yes,bounds=null){
- loop=yes;loopBounds=yes?bounds:null;
+function setLoop(yes,bounds=null,source=''){
+ loop=yes;loopBounds=yes?bounds:null;loopSource=yes?source:'';
  selected($('loop'),yes);$('loop').title=yes?'Stop looping (L)':'Loop this phrase (L)';
  $('loop').setAttribute('aria-label',yes?'Stop looping':'Loop selected phrase');
- showCue();
+ showCue();markLoop();
+}
+// One line that is always there and always true: what is playing, how fast,
+// and where a slow loop came from. It never appears or disappears.
+let loopSource='';
+function statusText(){
+ const whole=isWind?'The whole melody':isBrown?'The whole study':'The whole solo';
+ const s=[loop?(loopBounds?(isWind?'Lines ':'Bars ')+(atBar(loopBounds[0])+1)+'–'+(atBar(loopBounds[1]-.01)+1):'“'+sections[sel].title+'”')+' on a loop':whole];
+ s.push(speed===1?'full speed':Math.round(speed*100)+'% speed');
+ if(mix!=='study')s.push(mixes[mix].toLowerCase());
+ if(audio.muted||!audio.volume)s.push('muted');
+ return s.join(' · ')+(loop&&loopSource?' · from “'+loopSource+'”':'');
 }
 function showCue(){
- const c=$('cuebar');c.replaceChildren();
- if(mix==='study'&&!loop&&!audio.muted){c.hidden=true;return}
- c.hidden=false;let s=[];
- if(audio.muted)s.push('Muted');
- if(mix!=='study')s.push(mixes[mix]);
- if(loop)s.push(loopBounds?(isWind?'Looping lines ':'Looping bars ')+(atBar(loopBounds[0])+1)+'–'+(atBar(loopBounds[1]-.01)+1):'Looping “'+sections[sel].title+'”');
- const label=document.createElement('span');label.textContent=s.join('   ·   ');c.append(label);
- const reset=document.createElement('button');reset.innerHTML=icon('restart')+' Reset player';reset.onclick=resetPlayer;c.append(reset);
+ const c=$('cuebar');c.hidden=false;
+ if(!c.firstChild){
+  const label=document.createElement('span');label.id='nowLine';c.append(label);
+  const reset=document.createElement('button');reset.id='resetPlayer';reset.innerHTML=icon('restart')+' Reset player';reset.onclick=resetPlayer;c.append(reset);
+ }
+ $('nowLine').textContent=statusText();
+ const plain=mix==='study'&&!loop&&speed===1&&!audio.muted&&audio.volume>0;
+ $('resetPlayer').style.visibility=plain?'hidden':'visible';
 }
-function resetPlayer(){if(mix!=='study')changeMix('study');audio.muted=clip.muted=false;if(!audio.volume){audio.volume=clip.volume=1;$('level').value=1}setLoop(false);changeSpeed(1);volumeIcon()}
+function resetPlayer(){if(mix!=='study')changeMix('study');audio.muted=clip.muted=false;if(!audio.volume){audio.volume=clip.volume=1;$('level').value=1}loopSource='';setLoop(false);changeSpeed(1);volumeIcon()}
 $('loop').onclick=()=>{if(mode==='practice'&&!loop&&(pos<sections[sel].start||pos>=sections[sel].end))go(sections[sel].start);setLoop(!loop)};
 function jumpSection(i,autoplay=true){
  const ix=clamp(i,0,sections.length-1);
@@ -96,7 +107,7 @@ function cue(s=sel){
 }
 function updateSection(n){
  if(sel===n)return;
- sel=n;cue();highlightList();showCue();
+ sel=n;cue();highlightList();showCue();markLoop();
 }
 $('phraseList').innerHTML=sections.map((s,i)=>'<button class="phraseRow" data-index="'+i+'"><span class="rowSign"></span><span>'+s.title+'</span><small></small></button>').join('');
 qa('.phraseRow').forEach((b,i)=>b.onclick=()=>{jumpSection(i);if(innerWidth<820){$(mode==='practice'?'practice':'learn').scrollIntoView({block:'nearest'})}});
@@ -106,10 +117,11 @@ function modePage(newMode){
  mode=newMode;lastWave=-1;
  selected($('lessonMode'),mode==='lesson');selected($('practiceMode'),mode==='practice');
  $('learn').hidden=mode!=='lesson';$('practice').hidden=mode!=='practice';
+ $('studio').classList.toggle('practising',mode==='practice');
  highlightList();
 }
-function enterLesson(){stopShort();modePage('lesson');updateSection(locate(pos));cue();page=-1;render();showCue()}
-$('lessonMode').onclick=()=>{if(!$('watch').hidden)window.videoLesson.tab();else if(mode!=='lesson')enterLesson()};
+function enterLesson(){stopShort();modePage('lesson');updateSection(locate(pos));cue();invalidate();render();showCue()}
+$('lessonMode').onclick=()=>{if(!$('watch').hidden)window.videoLesson.tab(false);else if(mode!=='lesson')enterLesson()};
 $('practiceMode').onclick=()=>{if(!$('watch').hidden)window.videoLesson.practice();else if(mode!=='practice')enterPractice(sel)};
 $('try').onclick=()=>enterPractice(sel,true);
 function seekTo(t){
@@ -126,7 +138,13 @@ seek.onblur=()=>{$('bubble').hidden=true};seek.onkeydown=()=>{$('bubble').hidden
 function bubble(f){const el=$('bubble');el.hidden=false;el.style.left=clamp(f*100,5,95)+'%';el.textContent=format(Math.round(D*f))}
 seek.onpointermove=e=>{if(drag||e.pointerType==='mouse'){const r=seek.getBoundingClientRect();bubble(clamp((e.clientX-r.left)/r.width,0,1))}};
 seek.onpointerleave=()=>{$('bubble').hidden=true};
-function menu(key){const v=$(key+'Pop'),opened=v.hidden;closeMenus();if(opened){v.hidden=false;$(key==='speed'?'rate':'mix').setAttribute('aria-expanded','true')}}
+function menu(key){
+ const v=$(key+'Pop'),opened=v.hidden;closeMenus();
+ if(!opened)return;
+ v.classList.remove('below');v.hidden=false;$(key==='speed'?'rate':'mix').setAttribute('aria-expanded','true');
+ // Open upward over the cover when it fits, otherwise downward, so no option is ever off screen.
+ if(v.getBoundingClientRect().top<8)v.classList.add('below');
+}
 function closeMenus(){for(const id of ['speedPop','mixPop'])$(id).hidden=true;for(const id of ['rate','mix'])$(id).setAttribute('aria-expanded','false')}
 $('rate').onclick=()=>menu('speed');$('mix').onclick=()=>menu('mix');
 document.addEventListener('click',e=>{if(!e.target.closest('.popWrap'))closeMenus()});
@@ -161,69 +179,106 @@ function pluck(n,watchExercise=false){
  o.connect(v);v.connect(ac.destination);if(watchExercise||!audio.muted){v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*(watchExercise?1:audio.volume)+.0001,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+1/h);o.start(t);o.stop(t+1.05)}}
  }catch{}
 }
-const pageWidth=()=>narrow.matches||isWind&&$('learn').clientWidth<750?1:2;
-function changePage(dir){
- const n=pageWidth();let target=clamp((Math.floor(atBar(pos)/n)+dir)*n,0,bars.length-n);
- seekTo(bt(target));
+// The tab is one strip that glides under the playhead, so the next bars are
+// always in view. Each bar is as wide as its notes need. With reduced motion
+// the strip steps a bar at a time and the playhead does the moving.
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let strip=null,lastBar=-1,lastAt=-2;
+function invalidate(){page=-1;strip=null;lastBar=-1}
+function stepBar(dir){
+ const now=atBar(pos);
+ seekTo(bt(clamp(dir<0&&pos-bt(now)>.4?now:now+dir,0,bars.length-1)));
 }
-$('barPrev').onclick=()=>changePage(-1);$('barNext').onclick=()=>changePage(1);
-function setView(v){view=v;selected($('tabBtn'),v==='tab');selected($('neckBtn'),v==='neck');$('tabSurface').hidden=v!=='tab';$('neckSurface').hidden=v!=='neck';page=-1;render()}
+$('barPrev').onclick=()=>stepBar(-1);$('barNext').onclick=()=>stepBar(1);
+function setView(v){view=v;selected($('tabBtn'),v==='tab');selected($('neckBtn'),v==='neck');$('tabSurface').hidden=v!=='tab';$('neckSurface').hidden=v!=='neck';invalidate();render()}
 $('tabBtn').onclick=()=>setView('tab');$('neckBtn').onclick=()=>setView('neck');
-function drawTab(first,total){
+function drawTab(){
  const area=$('tabSurface');
- area.replaceChildren();cached=[];
+ area.replaceChildren();cached=[];strip=null;
  const labels=document.createElement('div');labels.className='stringNames';
  labels.innerHTML=['e','B','G','D','A','E'].map(x=>'<span>'+x+'</span>').join('');area.append(labels);
  const staff=document.createElement('div');staff.className='staff';area.append(staff);
+ const view=staff.clientWidth;if(!view)return;
  for(let j=0;j<6;j++){const line=document.createElement('div');line.className='wire';line.style.top=(j*20)+'%';staff.append(line)}
+ const reel=document.createElement('div');reel.className='reel';staff.append(reel);
+ const roll=document.createElement('div');roll.className='roll';reel.append(roll);
  const tech={'bend +1':'½b','bend +2':'b','release':'r','hold':'~','hammer':'h','slide':'s','pull':'p','vibrato':'~'};
- for(let i=first;i<first+total;i++){
-  const ix=i-first, a=bt(i),b=bt(i+1);
-  const group=notes.filter(n=>n[0]>=a&&n[0]<b);
-  const times=[...new Set(group.map(n=>n[0]))];
-  const start=100*ix/total;
-  const bar=document.createElement('div');bar.className='measure';bar.style.left=start+'%';bar.style.width=100/total+'%';
-  staff.append(bar);
+ const groups=bars.map((_,i)=>notes.filter(n=>n[0]>=bt(i)&&n[0]<bt(i+1)));
+ const beats=groups.map(g=>[...new Set(g.map(n=>n[0]))]);
+ // About four bars across a desktop and two on a phone, never tighter than the digits allow.
+ const step=view<430?23:26,want=isWind?(view<430?1.4:2.6):(view<430?2:view<640?3:4);
+ const natural=beats.map(b=>Math.max(92,28+b.length*step));
+ const scale=Math.max(1,view/want/(natural.reduce((a,b)=>a+b,0)/natural.length));
+ const left=[];let total=0;
+ const map=[];
+ bars.forEach((bar,i)=>{
+  const a=bt(i),b=bt(i+1),px=natural[i]*scale,times=beats[i];
+  left.push(total);
+  const el=document.createElement('div');el.className='measure';el.dataset.bar=i;el.style.left=total+'px';el.style.width=px+'px';roll.append(el);
   for(let j=0;j<2;j++){
-    const k=bars[i][j+1];if(!k)continue;
+    const k=bar[j+1];if(!k)continue;
     const name=document.createElement('button');name.className='chord';name.style.left=j?'52%':'4%';name.textContent=isWind?'Line '+(i+1):chord(k);
-    name.title='Go to '+name.textContent;name.onclick=()=>seekTo(a+(b-a)*j*.5);bar.append(name);
+    name.title='Go to '+name.textContent;name.onclick=()=>seekTo(a+(b-a)*j*.5);el.append(name);
   }
-  const px=staff.clientWidth/total;
-  const margin=Math.max(.045,13/px), gap=Math.min((1-margin*2)/Math.max(1,times.length-1),Math.max(.068,Math.min(29/px,.13)));
+  const margin=Math.max(.045,13/px), gap=Math.min((1-margin*2)/Math.max(1,times.length-1),Math.max(.068,Math.min((step+3)/px,.16)));
   const columns=[];let prev=margin-gap;
   for(let k=0;k<times.length;k++){
    const place=(times[k]-a)/(b-a)*.76+.24*(k+.25)/(times.length-.4);
    const z=clamp(margin+place*(1-2*margin),prev+gap,1-margin-gap*(times.length-k-1));
    columns.push(z);prev=z
   }
-  for(const n of group){
+  map.push({t:a,x:total+px*.007});
+  times.forEach((time,k)=>map.push({t:time,x:total+px*columns[k]}));
+  for(const n of groups[i]){
     const x=columns[times.indexOf(n[0])];const btn=document.createElement('button');
     btn.className='tabNote';btn.style.left=100*x+'%';btn.style.top=(n[1]-1)*20+'%';btn.textContent=n[2];
     if(n[3]==='check')btn.classList.add('uncertain');
     if(tech[n[3]]){const sup=document.createElement('sup');sup.textContent=tech[n[3]];btn.append(sup)}
     btn.setAttribute('aria-label',noteLabel(n));btn.title=noteLabel(n);btn.onclick=()=>touchNote(n);
-    bar.append(btn);cached.push({t:n[0],end:n[5],x:(ix+x)/total,btn});
+    el.append(btn);cached.push({t:n[0],end:n[5],x:total+px*x,y:(n[1]-1)/5,btn,n});
   }
- }
+  total+=px;
+ });
+ map.push({t:D,x:total-1});map.sort((a,b)=>a.t-b.t||a.x-b.x);
+ roll.style.width=total+'px';
  const cursor=document.createElement('div');cursor.id='cursor';staff.append(cursor);
- const map=[{t:bt(first),x:.007},...cached,{t:bt(first+total),x:.997}];
+ strip={view,total,left,map,roll,cursor,offset:0,height:staff.clientHeight};
+ // A tap near a fret number counts as that number. Anywhere else moves the playhead.
  staff.onpointerdown=e=>{
   if(e.target.closest('button'))return;
-  const {left,width}=staff.getBoundingClientRect();
-  const x=clamp((e.clientX-left)/width,0,1);
-  const best=map.reduce((q,p)=>Math.abs(p.x-x)<Math.abs(q.x-x)?p:q);
-  seekTo(best.t)
+  const box=staff.getBoundingClientRect(),x=e.clientX-box.left+strip.offset,y=e.clientY-box.top;
+  let near=null,best=30;
+  for(const q of cached){const d=Math.hypot(q.x-x,q.y*box.height-y);if(d<best){best=d;near=q}}
+  if(near){touchNote(near.n);return}
+  seekTo(map.reduce((q,p)=>Math.abs(p.x-x)<Math.abs(q.x-x)?p:q).t)
  };
- area.map=map;
+ markLoop();lastAt=-2;
+}
+function xAt(time){
+ const map=strip.map,j=Math.max(0,map.findLastIndex(n=>n.t<=time+.00001)),n=map[j],v=map[j+1]||n;
+ return {x:n.x+clamp((time-n.t)/(v.t-n.t||1),0,1)*(v.x-n.x),at:n.t};
+}
+function markLoop(){
+ if(!strip)return;
+ const [a,b]=loop?range():[1,0];
+ for(const el of strip.roll.children)el.classList.toggle('looped',bt(+el.dataset.bar)>=a-.001&&bt(+el.dataset.bar)<b-.001);
 }
 function placeCursor(){
- const map=$('tabSurface').map;if(!map)return;
- const j=Math.max(0,map.findLastIndex(n=>n.t<=pos+.00001)),n=map[j],v=map[j+1]||n;
- const f=clamp((pos-n.t)/(v.t-n.t||1),0,1);
- $('cursor').style.left=(100*(n.x+f*(v.x-n.x)))+'%';
- const time=map[j].t;
- for(const q of cached)q.btn.classList.toggle('sounding',q.t===time&&pos<(q.end??q.t+.6))
+ const s=strip;if(!s)return;
+ const {x,at}=xAt(pos),max=Math.max(0,s.total-s.view),lead=s.view*.22;
+ let target=s.offset;
+ if(calm.matches){target=s.left[atBar(pos)]-10;if(x-target>s.view*.92)target=x-s.view*.5}
+ else if(rolling)target=x-lead;
+ else if(x-s.offset<s.view*.06||x-s.offset>s.view*.86)target=x-lead;
+ target=clamp(target,0,max);
+ const d=target-s.offset;
+ s.offset=rolling&&!calm.matches&&Math.abs(d)>.5&&Math.abs(d)<s.view*1.5?s.offset+d*.14:target;
+ s.roll.classList.toggle('gliding',rolling);
+ s.roll.style.transform='translate3d('+(-s.offset).toFixed(1)+'px,0,0)';
+ s.cursor.style.left=(x-s.offset).toFixed(1)+'px';
+ const key=at+'|'+(pos<at+.6);
+ if(key===lastAt)return;lastAt=key;
+ for(const q of cached)q.btn.classList.toggle('sounding',q.t===at&&pos<(q.end??q.t+.6))
 }
 function drawNeck(first,count){
  const area=$('neckSurface');area.replaceChildren();
@@ -268,24 +323,29 @@ function render(){
  const pix=Math.round(pos/D*$('wave').clientWidth);
  if(lastWave!==pix){lastWave=pix;makeWave($('wave'),scoreData.wave,pos/D)}
  if(mode==='practice')return;
- const count=pageWidth(),current=atBar(pos),first=Math.floor(current/count)*count;
- if(first!==page){
-  page=first;lastNote=-2;$('barLabel').textContent=count===1?(isWind?'Line ':'Bar ')+(first+1):(isWind?'Lines ':'Bars ')+(first+1)+'–'+(first+2);
-  $('barPrev').disabled=first===0;$('barNext').disabled=first+count>=bars.length;
-  if(view==='tab')drawTab(first,count);else drawNeck(first,count)
+ const current=atBar(pos);
+ if(current!==lastBar){
+  lastBar=current;$('barLabel').textContent=(isWind?'Line ':'Bar ')+(current+1)+' of '+bars.length;
+  $('barPrev').disabled=pos<=.01;$('barNext').disabled=current>=bars.length-1;
  }
- if(view==='tab'){placeCursor();return}
+ if(view==='tab'){if(!strip)drawTab();placeCursor();return}
+ const count=narrow.matches?1:2,first=Math.floor(current/count)*count;
+ if(first!==page){page=first;lastNote=-2;drawNeck(first,count)}
  const id=groupStarts.findLastIndex(v=>v<=pos+.00001),b=bars[current];
  const state=isWind&&notes[id]&&pos>=notes[id][5]?'rest'+id:id;
  const cc=b[2]&&pos>=(b[0]+bt(current+1))/2?b[2]:b[1];
  if(state!==lastNote||cc!==lastChord){lastNote=state;lastChord=cc;$('neckSurface').show(id,cc)}
 }
-function reflow(){lastWave=-1;page=-1;render();if(mode==='practice')miniWaves()}
+function reflow(){lastWave=-1;invalidate();render();if(mode==='practice')miniWaves()}
 window.addEventListener('resize',reflow);document.fonts.ready.then(reflow);
 document.addEventListener('keydown',e=>{
  if(!$('watch').hidden||$('modal').open||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==='Escape'){closeMenus();return}
  if(e.target.matches('input,select,textarea')||e.target.isContentEditable)return;
+ if(mode==='practice'){
+  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();$('practice').querySelector('.sample')?.click()}
+  return
+ }
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();toggle()}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   const t=e.key==='ArrowLeft'?groupStarts.findLast(t=>t<pos-.015)??0:groupStarts.find(t=>t>pos+.015)??D;

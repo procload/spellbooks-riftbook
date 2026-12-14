@@ -355,9 +355,12 @@ const VideoSession=(()=>{
   $('planCard').hidden=true;
   interrupt();$('watch').hidden=true;$('studio').hidden=false;selected($('watchMode'),false);
  }
- function tab(){
-  const first=bar();leave();resetPlayer();enterLesson();setView('tab');go(bt(first));changeSpeed(.75);
-  setLoop(true,[bt(first),bt(first+4)]);reflow();
+ // The navigation opens the tab plainly at this chapter's phrase. Only the
+ // chapter's own Open tab button starts the slow loop, and the status line says so.
+ function tab(slow=false){
+  const first=bar(),from=curr().title;leave();resetPlayer();enterLesson();setView('tab');go(bt(first));
+  if(slow===true){changeSpeed(.75);setLoop(true,[bt(first),bt(first+4)],from)}
+  reflow();
   $('learn').scrollIntoView({block:'nearest'});
  }
  function practice(){
@@ -390,7 +393,7 @@ const VideoSession=(()=>{
  $('showExercise').onclick=()=>{
   halt();$('bridge').scrollIntoView({block:'center'});$('slowLoop').focus({preventScroll:true});
  };
- $('goTab').onclick=tab; $('watchMode').onclick=show;$('references').onclick=credits;
+ $('goTab').onclick=()=>tab(true); $('watchMode').onclick=show;$('references').onclick=credits;
  queue();paint();
  return {api,leave,show,interrupt,practice,tab,focus,credits,replace,get list(){return profile.playlist||C.defaults}};
 })();

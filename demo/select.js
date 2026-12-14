@@ -14,7 +14,7 @@ if(isBrown||isWind){
  live.title=(isWind?'Hear ':'Watch ')+artist+' at '+film.venue;
  document.title=title+' · Riftbook';
  document.querySelector('.ticket').innerHTML=film.venue.toUpperCase()+' <span>✦</span> '+film.ticket;
- document.querySelectorAll('h1').forEach(h=>h.innerHTML=isWind?'Against<br>the Wind':'Brown-Eyed<br>Women');
+ document.querySelectorAll('h1').forEach(h=>h.innerHTML=isWind?'Against <br>the Wind':'Brown-Eyed <br>Women');
  document.querySelectorAll('.byline,.artist').forEach(el=>el.textContent=artist);
  document.getElementById('watch').setAttribute('aria-label',title+' video lesson');
  document.querySelector('.record').setAttribute('aria-label',title+' practice player');
@@ -34,7 +34,7 @@ if(isBrown||isWind){
   button.querySelector('span').lastChild.textContent='audio';
   document.getElementById('play').setAttribute('aria-label','Play melody');
   document.getElementById('seek').setAttribute('aria-label','Melody position');
-  document.getElementById('barPrev').setAttribute('aria-label','Previous lines');
-  document.getElementById('barNext').setAttribute('aria-label','Next lines');
+  document.getElementById('barPrev').setAttribute('aria-label','Previous line');
+  document.getElementById('barNext').setAttribute('aria-label','Next line');
  }
 }

@@ -1,0 +1,31 @@
+/* Loaded last. The practice player keeps the music at the top of the page,
+   the status line never moves, and menus open where there is room. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#studio .art{height:auto;min-height:0;padding:16px 0 15px}
+#studio .art:before{background-size:cover;background-position:72% 46%}
+#studio .art:after{background:linear-gradient(90deg,#122614 0%,#132714f0 30%,#13271499 55%,#13271433 100%)}
+.bew #studio .art:after{background:linear-gradient(90deg,#0b1d23 0%,#0b1e23f0 30%,#0a202499 55%,#0a202433 100%)}
+.wind #studio .art:after{background:linear-gradient(90deg,#102816 0%,#102816f0 30%,#10281699 55%,#10281633 100%)}
+#studio .recordTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;padding:0 150px 0 24px;margin:0}
+#studio .recordTitle h1{font-size:clamp(1.9rem,3.1vw,2.55rem);line-height:1.02;letter-spacing:-.03em;-webkit-text-stroke:.7px;margin:0}
+#studio .recordTitle h1 br{display:none}
+#studio .recordTitle .artist{font-size:clamp(1.08rem,1.6vw,1.36rem);margin:0;-webkit-text-stroke:.2px;opacity:.94}
+#studio .art .details{position:static;flex-basis:100%;margin-top:7px;font-size:.86rem;filter:none}
+#studio .filmBtn{top:50%;bottom:auto;right:20px;transform:translateY(-50%)}
+#studio .filmBtn:active{transform:translateY(calc(-50% + 1px))}
+#studio.practising .deck,#studio.practising .cuebar{display:none}
+#studio.practising .art{border-radius:var(--r)}
+.cuebar{flex-wrap:nowrap;align-items:center;min-height:46px;padding:8px 6px 0;color:#30452f}
+.cuebar #nowLine{min-width:0}
+.cuebar button{flex:none;white-space:nowrap}
+.popup.below{bottom:auto!important;top:calc(100% + 7px)}
+@media(max-width:730px){
+ #studio .art{padding:12px 0 11px}
+ #studio .recordTitle{padding:0 96px 0 14px;gap:1px 10px}
+ #studio .art .details{font-size:.79rem;margin-top:5px}
+ #studio .filmBtn{right:10px}
+}
+@media(max-width:620px){
+ .cuebar{min-height:3.45em;align-items:flex-start;line-height:1.3}
+ .cuebar button{min-height:0;margin-top:1px}
+}

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="session.css">
 <link rel="stylesheet" href="book.css">
 <link rel="stylesheet" href="concert.css">
+<link rel="stylesheet" href="calm.css">
 </head>
 <body>
 <header class="top wrap lessonTop">
@@ -103,7 +104,7 @@
         <div class="chordLine" id="chordLine" aria-label="Practice bars"></div>
         <div class="studyActions">
           <button class="cta" id="slowLoop"></button>
-          <button class="openTab" id="goTab"><i data-icon="tab"></i>Open tab</button>
+          <button class="openTab" id="goTab"><i data-icon="tab"></i>Open tab at 75%</button>
         </div>
       </div>
     </section>
@@ -151,7 +152,7 @@
       </div>
     </div>
   </section>
-  <div id="cuebar" class="cuebar" hidden></div>
+  <div id="cuebar" class="cuebar" role="status" aria-label="Now playing"></div>
   <div class="work">
     <section class="panel score" id="learn" aria-label="Interactive score">
       <div class="scoreHead">
@@ -160,9 +161,9 @@
           <button class="switchBtn" id="neckBtn" aria-pressed="false"><i data-icon="neck"></i>Fretboard</button>
         </div>
         <div class="paging">
-          <button class="iconBtn" id="barPrev" aria-label="Previous bars"><i data-icon="left"></i></button>
-          <span id="barLabel">Bars 1–2</span>
-          <button class="iconBtn" id="barNext" aria-label="Next bars"><i data-icon="right"></i></button>
+          <button class="iconBtn" id="barPrev" aria-label="Previous bar"><i data-icon="left"></i></button>
+          <span id="barLabel">Bar 1</span>
+          <button class="iconBtn" id="barNext" aria-label="Next bar"><i data-icon="right"></i></button>
         </div>
       </div>
       <div class="notation">
