@@ -83,3 +83,45 @@ footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
  #pathSteps button:not(.current){padding:0 5px}
  #pathSkip{font-size:.82rem;min-height:38px}
 }
+
+.chordLine small{line-height:1.2}
+.notice{margin:16px 0 0;padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.95rem}
+.notice a{color:var(--hot);font-weight:550;margin-left:6px;white-space:nowrap}
+
+/* Dark theme. Follows the system setting. The record deck, film frames, posters
+   and the concert view are already dark, so they keep the light palette's
+   values and only the paper around them changes. */
+@media (prefers-color-scheme:dark){
+ html{color-scheme:dark}
+ :root{--paper:#0f1812;--panel:#18241c;--ink:#ebe7d8;--moss:#a9b4a3;--stick:#7c8878;--line:#34443a;--clay:#c9572e;--hot:#f0946a;--peach:#5b3524}
+ .record,.projection,.poster,.concert,.neck,.askNeck,.sample:first-child{--paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--peach:#f9dcba}
+ .record,.projection{box-shadow:0 0 0 1px #2c3b31}
+ .overlayText,.sampleIcon,.answer,#toast{color:var(--paper)}
+ .answer:disabled{background:#26332a;color:#8f9a8a}
+ .sample{background:#1f2c23;border-color:#3a4a3f}
+ .sample.heard{background:#3b2a1f;border-color:#8a5a3e}
+ .shape,.walk{background:#1f2c23}
+ .pathCard{background:#1c2a20}
+ .planCard{background:#1b2a22;border-color:#3d4f43}
+ .cut:hover,.chordLine button:hover{background:#223026}
+ .cut[aria-current],.chordLine .sounding,.chordLine .sounding:hover{background:#4a2d1f}
+ .measure.looped{background:linear-gradient(#5b352455,#5b352455)}
+ .measure.looped .tabNote:not(.sounding){background:#2a2219}
+ .tabNote.sounding{color:#fff7ea;background:#b5451d}
+ .phraseRow.chosen{color:var(--ink)}
+ #coach input,#coach textarea,.editor input,.editor select{background-color:#111c15;color:var(--ink);border-color:var(--stick)}
+ #pathSteps .current b{color:#fff;background:#b5451d}
+ .cuebar,.pathWords p,.bridgeCue p,.carry p,.planCard p,.copy p,.prCopy{color:var(--moss)}
+ .tabNote{color:var(--ink)}
+ .correct{color:#9fd0ab}
+ #pathSteps button{border-color:#3d4d42}
+ #pathSteps b{background:#2b3a30}
+ #pathSteps .done{color:#9fd0ab}
+ #pathSteps .done b{background:#2c4a36}
+ .cutNum{color:#93a08c}
+ .pathLabel{color:#8fc3a6}
+ .cut[aria-current] .cutNum,.cut[aria-current] b,.cut[aria-current] .cutLen,.cut[aria-current] small{color:#ffc9a8}
+}
+@media (prefers-color-scheme:dark) and (hover:hover){
+ .phraseRow:not(.chosen):hover,.choices button:not(.active):hover,.subBtn:hover,.popup .iconBtn:hover{background:#223026}
+}

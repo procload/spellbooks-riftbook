@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f0eee9">
+<meta name="theme-color" content="#f0eee9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0f1812" media="(prefers-color-scheme:dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Study the changes with your favorite teachers, then play them in the interactive tab.">
 <title>Deal · Buffalo ’89 | Riftbook Sessions</title>
@@ -32,6 +33,7 @@
   </div>
 </header>
 <main class="wrap">
+  <p class="notice" id="noSong" role="status" hidden>We don’t have that song yet, so here is Deal. <a href="./">Browse the songbook</a></p>
   <section class="panel pathCard" id="pathCard" hidden aria-label="First steps">
     <div class="pathWords"><h2 id="pathTitle"></h2><p id="pathHint" aria-live="polite"></p></div>
     <ol id="pathSteps"></ol>

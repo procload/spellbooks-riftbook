@@ -338,9 +338,9 @@ const VideoSession=(()=>{
     const n=start+j,b=bars[n],btn=document.createElement('button');
     const entry=isWind?notes.find(note=>note[0]>=bt(n)):null;
     const txt=isWind?noteName(entry):theory?['A','B','C♯','E','F♯'][j]:[b[1],b[2]].filter(Boolean).map(chord).join('  ');
-    const label=isWind?'Line '+(n+1):theory?['G2','G4','B2','B5','E2'][j]:'Bar '+(n+1);
+    const label=isWind?'Line '+(n+1):theory?['G2','G4','B2','B5','E2'][j].replace(/^(.)(\d+)$/,'$1 string<br>fret $2'):'Bar '+(n+1);
     btn.innerHTML='<small>'+label+'</small><b>'+txt+'</b>';
-    btn.setAttribute('aria-label',theory?'Play '+txt+' on '+label:(isWind?'Hear line ':'Hear bar ')+(n+1)+', '+txt);
+    btn.setAttribute('aria-label',theory?'Play '+txt+' on the '+label.replace('<br>',', '):(isWind?'Hear line ':'Hear bar ')+(n+1)+', '+txt);
     btn.onclick=()=>{
      if(theory){halt();stopStudy();studyMode='note';highlightChord(j);pluck(pentatonic[j],true);pluckTimer=setTimeout(stopStudy,690)}
      else startTake(n,1,false);
