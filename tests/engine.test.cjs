@@ -7,7 +7,7 @@ const {validate,draft}=require('../engine/lesson.cjs'),chart=require('../engine/
 const cli=path.join(__dirname,'../bin/riftbook.cjs');
 const run=(...args)=>execFileSync(process.execPath,[cli,...args],{encoding:'utf8',stdio:'pipe'});
 function tmp(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'riftbook-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));return name=>path.join(root,name)}
-for(const name of ['deal','brown-eyed-women','against-the-wind'])test('compile '+name,t=>{
+for(const name of ['deal','brown-eyed-women'])test('compile '+name,t=>{
  const p=tmp(t),file=path.join(__dirname,'../examples/'+name+'.json');
  run('validate',file);run('build',file,'-o',p('web'));
  const html=fs.readFileSync(p('web/index.html'),'utf8');new vm.Script(html.split('<script>')[1].split('</script>')[0]);

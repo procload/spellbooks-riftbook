@@ -1,6 +1,6 @@
 # Riftbook by Spellbooks
 
-[Open the songbook](https://riftbook.spellbooks.ai/) · [Deal](https://riftbook.spellbooks.ai/lesson?song=deal) · [Brown-Eyed Women](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women) · [Against the Wind](https://riftbook.spellbooks.ai/lesson?song=against-the-wind) · [MIT software](LICENSE)
+[Open the songbook](https://riftbook.spellbooks.ai/) · [Deal](https://riftbook.spellbooks.ai/lesson?song=deal) · [Brown-Eyed Women](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women) · [MIT software](LICENSE)
 
 Riftbook is open-source infrastructure for generative music education. Start with a phrase you want to play. Listen for the note that lands when the chord changes. Find it on your guitar, then try landing on the same note somewhere else on the neck.
 
@@ -8,15 +8,21 @@ The CLI turns a timed score or local recording into a single HTML lesson with pl
 
 ## Try the full songbook
 
-The noncommercial songbook has three guitar lessons. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Tab**. Tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch by tapping it on the fretboard. A first visit offers four small steps through the opening phrase. The address keeps your song, view and phrase, so a reload or the back button returns you to where you were. The pages follow your system's light or dark setting.
+The noncommercial songbook has two guitar lessons. Start with **Deal**, select a teacher’s chapter in **Watch**, then open **Tab**. Tap a fret number, switch to **Fretboard**, slow the guide down or turn off the lead. In **Practice**, compare two takes and find the target pitch by tapping it on the fretboard. A first visit offers four small steps through the opening phrase. The address keeps your song, view and phrase, so a reload or the back button returns you to where you were. The pages follow your system's light or dark setting.
 
 Open **Brown-Eyed Women** to try the same skill in E major. Your answers in Deal shape a three-phrase plan. Teacher and chapter editing tools live behind **Make a lesson** in the footer. Practice history, saved cues and chapter edits live in this browser on this origin. They do not follow you to another device, a preview or a new hostname.
 
-Open **Against the Wind** for Paul Hoffman’s rendition of Bob Seger’s song. **Watch** covers the guitar accompaniment. **Tab** puts the full vocal on guitar. Six ear and fretboard exercises build on your earlier answers. Choose **Concert audio** to compare your notes against the Ardmore performance and flag spots for review.
+### Play with the band
 
-On the two Grateful Dead songs, **Concert film** opens the original YouTube player with an interactive concert chart. Jump to a solo, loop a bar or use **Timing** to nudge the chart. **Concert audio** streams the audience tape from Internet Archive. **Local file** accepts your own compatible audio or video. The Capitol Theatre study also matches files by sound, offers manual cues and can listen to eight seconds of speaker audio with microphone permission. The Buffalo study uses its film cue and manual timing. Use the same performance. Another performance will not stay in sync.
+Try [the Buffalo solo](https://riftbook.spellbooks.ai/lesson?song=deal&film=solo) or [the Capitol solo](https://riftbook.spellbooks.ai/lesson?song=brown-eyed-women&film=solo). Pick a target such as the third. Listen through the change, sing the target, then play it. The small dots trace the major scale. Named notes belong to the chord. Orange marks one place to try your target. Choose a different position to find the sound elsewhere.
 
-The browser analyzes selected files and microphone samples locally. External streams contact YouTube or Internet Archive and depend on their availability, playback policies and regional restrictions. The official Buffalo film can block embedding. Choose **Watch on YouTube** at the selected time, **Play concert audio** for the synchronized audience tape, or **Local file**. The generated [Deal](https://riftbook.spellbooks.ai/engine/deal/), [Brown-Eyed Women](https://riftbook.spellbooks.ai/engine/brown-eyed-women/) and [Against the Wind](https://riftbook.spellbooks.ai/engine/against-the-wind/) pages run offline once saved. They use the compact CLI player. The full curated experience, teacher chapters and cross-song exercises live in [demo/](demo/).
+Choose **Compare the solos** to loop the same change on each pass. Listen for A moving to C♯7 in Buffalo, or the two-beat A bar resolving to E at the Capitol. These are listening prompts and a suggested place to try a note.
+
+In **Deal**, switch to **Lead tab** for the credited Buffalo reconstruction. In **Brown-Eyed Women**, play over the 139-bar concert map. Its practice tab is six original exercises on simplified changes. Tap the line below any chart for the writer, sources and review status.
+
+**Concert film** opens the original YouTube player with an interactive concert chart. Jump to a solo, loop a bar, set A and B around a phrase, slow down to 50% or 75% where supported, or use **Timing** to nudge the chart. **Concert audio** streams the audience tape from Internet Archive. **Local file** accepts your own compatible audio or video. The Capitol Theatre study also matches files by sound, offers manual cues and can listen to eight seconds of speaker audio with microphone permission. The Buffalo study uses its film cue and manual timing. Use the same performance. Another performance will not stay in sync.
+
+The browser analyzes selected files and microphone samples locally. External streams contact YouTube or Internet Archive and depend on their availability, playback policies and regional restrictions. The official Buffalo film can block embedding. Choose **Watch on YouTube** at the selected time, **Play concert audio** for the synchronized audience tape, or **Local file**. The generated [Deal](https://riftbook.spellbooks.ai/engine/deal/) and [Brown-Eyed Women](https://riftbook.spellbooks.ai/engine/brown-eyed-women/) pages run offline once saved. They use the compact CLI player. The full curated experience, teacher chapters and cross-song exercises live in [demo/](demo/).
 
 ## Install and play an example
 
@@ -120,7 +126,7 @@ For a vocal line, see [reviewing a melody on guitar](docs/vocal-review.md). The 
 | [demo/](demo/) | Curated songbook, extended concert scores, teacher links, practice logic, artwork and synthesized guides |
 | [tools/](tools/) and [tests/](tests/) | Static build, release guard, HTTPS verification, engine tests and browser checks |
 
-The [build](tools/build.mjs) generates each study from the example JSON, compiles all three standalone pages, and shares the engine’s chart and clock with the full player. A Web Worker matches fingerprints and an AudioWorklet captures an optional microphone sample. Only an explicit list of web files and [hash-checked assets](demo/assets.json) goes to `dist/`. The demo never calls the CLI or a model server.
+The [build](tools/build.mjs) generates each study from the example JSON, compiles both standalone pages, and shares the engine’s chart and clock with the full player. A Web Worker matches fingerprints and an AudioWorklet captures an optional microphone sample. Only an explicit list of web files and [hash-checked assets](demo/assets.json) goes to `dist/`. The demo never calls the CLI or a model server.
 
 ## Local development
 
@@ -137,9 +143,10 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). Restart the dev command after cha
 ```sh
 npx playwright install chromium
 npm run test:browser
+npm run test:ux
 ```
 
-The Node suite includes an original melody with known pitches and timing. Its FFmpeg integration test skips when FFmpeg is absent. The browser suite checks both layouts, audio, video, a synthetic reference match, loops, practice history and all three generated players. It isolates external providers. Check live chapters, films and archive streams separately before a release.
+The Node suite includes an original melody with known pitches and timing. Its FFmpeg integration test skips when FFmpeg is absent. The browser suite checks both layouts, audio, video, a synthetic reference match, loops, practice history and both generated players. It isolates external providers. Check live chapters, films and archive streams separately before a release.
 
 ## Cloudflare releases
 
@@ -148,6 +155,8 @@ The Node suite includes an original melody with known pitches and timing. Its FF
 The [Worker configuration](wrangler.jsonc) serves Static Assets on `riftbook.spellbooks.ai`. There is no database, sign-in requirement or server-side AI. See the [deployment guide](docs/deployment.md) for domain provisioning, Git settings and rollback.
 
 ## Contributing
+
+A public lesson starts with an embeddable concert film, a timed chart for that performance and a personal playing exercise. Verify the intro, both solos and a late cue. Keep automatic estimates and audio-only experiments in local drafts. Credit the source and writer in the study JSON and the [map record](demo/maps.json). A by-ear transcription needs a named player who checked it against the recording and the date they did so. Update the marked block in [attribution](docs/attribution.md) with the output of `node tools/public-lessons.mjs`.
 
 Work on a branch and explain the musical or technical problem in your pull request. For a timing change, include a small original test case with expected notes or seconds. Keep the engine independent from song-specific cues. Run the checks above and exercise both layouts when the UI changes. Never commit learner profiles, local paths, credentials, media from a lesson or model weights. Obtain permission for new examples and document their sources before proposing them.
 

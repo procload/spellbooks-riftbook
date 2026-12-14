@@ -1,7 +1,7 @@
 'use strict';
 // Each song keeps its own progress. A plan carries six listening skills forward.
 const Memory=(()=>{
- const keys={deal:'riftbook.deal.sessions.v1',brown:'riftbook.brown.sessions.v1',wind:'riftbook.wind.sessions.v1'};
+ const keys={deal:'riftbook.deal.sessions.v1',brown:'riftbook.brown.sessions.v1'};
  const deal=['The opening rake','The B7 bend','Walking down','The climb','Up the neck','Coming home'];
  const fresh=['Two ways home','Bend to the third','Walk into A','The five-note climb','Anticipate B','Slide back to E'];
  const skills=['Landing on the root','Bend accuracy','Passing notes','Pentatonic shapes','Changing positions','Resolving a phrase'];
@@ -18,14 +18,7 @@ const Memory=(()=>{
   if(p.done?.includes(i))return a?.help?'guided':'independent';
   return 'new';
  }
- const melody=['land on the open B','climb from C to E','leap from A to D','repeat the open G','cross three strings','return to G through the harmony'];
- function path(id){
-  const brown=read('brown');
-  if(id==='wind' && fresh.some((_,i)=>status(brown,i)!=='new')){
-   return {name:'Brown-Eyed Women',lines:fresh,source:brown,next:melody,key:'G'};
-  }
-  return {name:'Deal',lines:deal,source:read('deal'),next:id==='wind'?melody:next,key:id==='wind'?'G':'E'};
- }
+ function path(){return {name:'Deal',lines:deal,source:read('deal'),next,key:'E'}}
  function plan(source,dest,route={name:'Deal',lines:deal,next}){
   const state=i=>status(source,i),here=i=>status(dest,i);
   const seen=deal.map((_,i)=>i).filter(i=>state(i)!=='new');

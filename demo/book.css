@@ -5,7 +5,7 @@
 .shelfHeading{margin:32px 0 21px;gap:22px;justify-content:space-between}
 .shelfHeading h1{font:700 clamp(2.6rem,4vw,3.75rem)/1.06 var(--display);letter-spacing:-.049em;-webkit-text-stroke:.66px}
 #countLabel{font:400 .98rem var(--mono);color:var(--moss);text-align:right}
-.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:21px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px}
 .album{min-width:0;overflow:hidden;border-radius:17px;background:var(--panel);box-shadow:0 2px 3px #2431190b,0 0 0 1px #152d2045}
 .poster{display:flex;align-items:center;aspect-ratio:1.68;container-type:inline-size;position:relative;isolation:isolate;text-decoration:none;color:var(--cream)}
 .poster:before,.poster:after{position:absolute;content:"";inset:0;z-index:-1}
@@ -43,9 +43,6 @@
 .historyList a span{font-weight:450}
 .historyList .state-independent,.historyList .state-guided,.historyList .state-ear{color:#1d5a37}
 .historyList .state-review{color:var(--ink)}
-.wind .poster:before{background-image:url('wind.svg');background-position:84% center}
-.wind .poster:after{background:linear-gradient(90deg,#112817f5,#102717c7 29%,#142e1a75 48%,transparent 70%),linear-gradient(0deg,#08191085,transparent 34%)}
-.wind .jacket h2{font-size:9.4cqw;line-height:.92;letter-spacing:-.046em;-webkit-text-stroke:.1cqw;margin-top:3.35cqw}
 @media(min-width:761px){
  .poster{aspect-ratio:1.47}
  .gig{font-size:clamp(12px,2.9cqw,14px)}
@@ -73,15 +70,11 @@
 .lessonTop .topTools{gap:16px}
 .lessonTop .topTools #instructors{min-width:40px}
 .lessonTop .topTools #instructors span{display:none}
-.wind #cover,.wind #offline{background-image:url('wind.svg');background-position:84% center}
-.wind #cover:before{background:linear-gradient(90deg,#102717f7,#102717c9 33%,#1329164f 55%,transparent 75%)}
-.wind .art:before{background-image:url('wind.svg');background-size:cover;background-position:90% 50%}
-.wind .art:after{background:linear-gradient(90deg,#102816 0%,#102816ed 29%,#10281666 48%,transparent 69%)}
 .bew #cover,.bew #offline{background-image:url('cabin.webp');background-position:51% 52%}
 .bew #cover:before{background:linear-gradient(90deg,#081d24f2 0%,#0d2126e0 27%,#0d2126a8 41%,transparent 59%),linear-gradient(0deg,#001b2166,transparent 28%)}
 .bew .projection,.bew .record{background:#102b31}
-:is(.bew,.wind) .coverWords h1{font-size:9.25cqw;letter-spacing:-.047em;line-height:.92;-webkit-text-stroke:.1cqw;margin-top:3.4cqw;margin-bottom:1.65cqw}
-:is(.bew,.wind) .coverWords .byline{font-size:max(4.55cqw,1.25rem)}
+.bew .coverWords h1{font-size:9.25cqw;letter-spacing:-.047em;line-height:.92;-webkit-text-stroke:.1cqw;margin-top:3.4cqw;margin-bottom:1.65cqw}
+.bew .coverWords .byline{font-size:max(4.55cqw,1.25rem)}
 .coverActions{display:flex;gap:clamp(8px,1.9cqw,16px);align-items:center;margin-top:4.65cqw}
 .coverActions #watchStart{margin-top:0}
 #liveFilm:not([hidden]){display:inline-flex;min-height:clamp(40px,6.25cqw,50px);align-items:center;gap:.44em;font-weight:500;font-size:clamp(.85rem,2.13cqw,1.05rem);padding:0 clamp(12px,2.4cqw,22px);border:1px solid #faeed7a6;background:#061f27bc;color:var(--cream);border-radius:40px;text-decoration:none}
@@ -91,9 +84,9 @@
 .bew .art{background:#0c1f24}
 .bew .art:before{background-image:url('cabin.webp');background-position:100% 50%}
 .bew .art:after{background:linear-gradient(90deg,#0b1d23,#0b1e23f2 19%,#0a202466 44%,transparent 62%)}
-:is(.bew,.wind) .recordTitle h1{font-size:clamp(3.1rem,5.25vw,4.3rem);letter-spacing:-.045em;line-height:.94;-webkit-text-stroke:1px}
-:is(.bew,.wind) .recordTitle .artist{margin-top:6px;font-size:clamp(1.37rem,2.36vw,1.91rem)}
-:is(.bew,.wind) .art .details{margin-top:12px}
+.bew .recordTitle h1{font-size:clamp(3.1rem,5.25vw,4.3rem);letter-spacing:-.045em;line-height:.94;-webkit-text-stroke:1px}
+.bew .recordTitle .artist{margin-top:6px;font-size:clamp(1.37rem,2.36vw,1.91rem)}
+.bew .art .details{margin-top:12px}
 .bew .filmBtn{background:#0b252be8}
 .planCard{margin:19px 0 -5px;gap:18px;padding:15px 20px;justify-content:space-between;background:#e5ebe3;border-color:#a3b09f}
 .planCard .ic{color:#285647;width:28px;height:28px}
@@ -143,13 +136,13 @@
  .planCard .ic{display:none}
  .planAction .cta{font-size:.94rem;min-height:41px}
  .planCard p{font-size:.92rem}
- :is(.bew,.wind) .recordTitle h1{font-size:clamp(2.25rem,6.45vw,3.16rem)}
+ .bew .recordTitle h1{font-size:clamp(2.25rem,6.45vw,3.16rem)}
  .bew .art:before{background-position:50% 55%}
 }
 @media(max-width:620px){
- :is(.bew,.wind) .art .details{margin-top:0}
+ .bew .art .details{margin-top:0}
  .bew .art:after{background:linear-gradient(90deg,#081d24f5,#0d2126dc 28%,#0d21268c 49%,transparent 76%),linear-gradient(0deg,#001b21d3,transparent 34%)}
- :is(.bew,.wind) .recordTitle .artist{font-size:1.32rem}
+ .bew .recordTitle .artist{font-size:1.32rem}
  .lessonTop .topTools{gap:8px}
  #instructors .ic{display:block!important}
  #help .ic{width:23px;height:23px}
@@ -160,14 +153,14 @@
  #countLabel{font-size:.82rem;max-width:48%}
  .poster{aspect-ratio:1.83}
  .jacket{top:10.5%}.jacket h2{margin-top:2.9cqw;font-size:15.1cqw}
- :is(.blue,.wind) .jacket h2{font-size:8.5cqw;margin-top:2.3cqw}
+ .blue .jacket h2{font-size:8.5cqw;margin-top:2.3cqw}
  .album .openBook{bottom:9.5%;font-size:.88rem;min-height:37px;padding:0 15px}
  .songbook .topTools{gap:10px}.songbook .topTools button{font-size:.88rem}
  .carry{padding:15px}.carry h2{font-size:1.28rem}.carry p{font-size:.95rem}
  .bew .art:before{background-size:cover;background-position:49% 50%}
- :is(.bew,.wind) .recordTitle h1{font-size:8.8vw}:is(.bew,.wind) .ticket{font-size:2.65cqw}
- :is(.bew,.wind) .coverWords h1{font-size:9.4cqw;margin:3.2cqw 0 2cqw}
- :is(.bew,.wind) .coverWords .byline{font-size:1.14rem}
+ .bew .recordTitle h1{font-size:8.8vw}.bew .ticket{font-size:2.65cqw}
+ .bew .coverWords h1{font-size:9.4cqw;margin:3.2cqw 0 2cqw}
+ .bew .coverWords .byline{font-size:1.14rem}
  .homeLink svg{width:17px}.lessonTop .topTools{gap:6px}
  .lessonTop .topTools #instructors{min-width:34px}
 }
@@ -181,7 +174,7 @@
  .album .openBook{min-height:34px;font-size:.82rem;bottom:8%}
  .carryText .ic{display:none}.carry .cta{margin-left:0}
  .homeLink svg{display:none}.planAction{gap:10px}
- :is(.bew,.wind) .coverWords h1{font-size:9.35cqw;margin:3cqw 0 1.5cqw}
+ .bew .coverWords h1{font-size:9.35cqw;margin:3cqw 0 1.5cqw}
 }
 .build{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 0 8px}
 .build h2{font:1.6rem var(--display);margin:0 0 6px}

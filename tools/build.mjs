@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../engine/lesson.cjs';
+import { checkPublication, catalog } from './public-lessons.mjs';
 import { inlinePlayer } from './inline-player.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
@@ -12,8 +13,9 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 
 // Only these sources and reviewed media can enter the Worker. Never recursively
 // copy a checkout, a user's work directory, or even the whole demo directory.
+checkPublication();
 const files = [
-  'against-the-wind.html', 'wind-alias.js', 'wind.js', 'wind-guide.js', 'wind-review.js', 'wind.svg',
+  'positions.js',
   'index.html', 'lesson.html', 'make.html', 'main.css', 'book.css', 'concert.css', 'session.css', 'calm.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'path.js', 'player.js', 'practice.js', 'sample-worklet.js',
@@ -33,24 +35,18 @@ for (const [file, { sha256: expected }] of Object.entries(json('demo/assets.json
 
 // Use the CLI's timing code in the page and the background matcher. Keep the
 // chart's private clamp separate from the study player's duration-aware clamp.
+writeFileSync('dist/provenance.js', read('engine/provenance.cjs'));
 writeFileSync('dist/clock.js', read('engine/clock.cjs'));
 writeFileSync('dist/chart.js', '(() => {\n' + read('engine/chart.cjs') + '\nwindow.concertChart = concertChart;\n})();\n');
 
 const hashes = [];
-for (const [song, script, name] of [
-  ['deal', 'score', 'SCORE'],
-  ['brown-eyed-women', 'brown-score', 'BROWN_SCORE'],
-  ['against-the-wind', 'wind-score', 'WIND_SCORE']
-]) {
+for (const song of Object.keys(catalog)) {
+  const [script, name] = song === 'deal' ? ['score', 'SCORE'] : ['brown-score', 'BROWN_SCORE'];
   const file = 'examples/' + song + '.json';
-  const { duration, bars, notes, sections } = validate(json(file));
-  const data = { duration, bars, notes };
-  if (song === 'against-the-wind') {
-    data.sections = sections;
-  } else {
-    const { wave, practiceWaves } = json('demo/' + song + '-waves.json');
-    Object.assign(data, { wave, practiceWaves });
-  }
+  const { duration, bars, notes, provenance } = validate(json(file));
+  const data = { duration, bars, notes, provenance, map: json('demo/maps.json')[song] };
+  const { wave, practiceWaves } = json('demo/' + song + '-waves.json');
+  Object.assign(data, { wave, practiceWaves });
   writeFileSync('dist/' + script + '.js', 'const ' + name + ' = ' + JSON.stringify(data) + ';\n');
   const out = 'dist/engine/' + song;
   execFileSync(process.execPath, ['bin/riftbook.cjs', 'build', file, '-o', out], { stdio: 'inherit' });
@@ -59,7 +55,7 @@ for (const [song, script, name] of [
 }
 
 // Check the actual entry points, including scripts loaded only by a lesson.
-for (const page of ['index.html', 'lesson.html', 'make.html', 'against-the-wind.html']) {
+for (const page of ['index.html', 'lesson.html', 'make.html']) {
   for (const [, file] of read('dist/' + page).matchAll(/(?:src|href)="([^"?#]+)[^"]*"/g)) {
     if (file.startsWith('https://') || file === './') continue;
     readFileSync('dist/' + file + (file.endsWith('/') ? 'index.html' : ''));

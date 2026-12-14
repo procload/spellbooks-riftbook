@@ -13,7 +13,7 @@ h1{font: bold clamp(34px,6vw,58px)/1.08 Georgia;margin:22px 0 7px;letter-spacing
 #lanes i{position:absolute;left:-28px;font:14px monospace}#lanes button{padding:0;position:absolute;width:24px;height:25px;transform:translateX(-50%);border:0;font:15px monospace;border-radius:5px}#lanes button:hover{outline:2px solid #bf5226}
 #lanes .uncertain{text-decoration:underline dotted}#line{position:absolute;height:156px;border-left:2px solid #ca5228}
 #time,#bar{font:14px monospace}#controls{justify-content:space-between}#section{flex:1;min-width:0;max-width:100%}
-footer{margin-top:22px;border-top:1px solid #c5c8b8;padding-top:15px}a{color:#90411e;margin-right:18px}#file{max-width:100%}video{width:100%;max-height:37vh;background:black;border-radius:12px}small{display:block;margin:5px 0;color:#465e50}#cue{margin-bottom:4px}
+summary{cursor:pointer}#credit{font-size:.9rem;margin:8px 0}#credit a{margin:0}footer{margin-top:22px;border-top:1px solid #c5c8b8;padding-top:15px}a{color:#90411e;margin-right:18px}#file{max-width:100%}video{width:100%;max-height:37vh;background:black;border-radius:12px}small{display:block;margin:5px 0;color:#465e50}#cue{margin-bottom:4px}
 @media(max-width:520px){button,select,label{padding:7px 9px;font-size:14px}#deck{padding:10px}#note{font-size:14px}.row{gap:6px}#section{flex-basis:100%}}
 </style></head>
 <body><main>
@@ -25,13 +25,16 @@ footer{margin-top:22px;border-top:1px solid #c5c8b8;padding-top:15px}a{color:#90
 <section id="deck"><div class="row"><span id="chord"></span><span id="note"></span></div><svg id="board" role="img" aria-label="Guitar fretboard"></svg></section>
 <div class="row"><button id="play">Play</button><span id="time"></span><input aria-label="Seek" type="range" min="0" step=".001" id="seek"><select aria-label="Speed" id="speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select></div>
 <div id="tab"><div id="lanes"></div></div>
-<small>Tap a fret to hear it. Dotted numbers are less certain. Fingerings are suggestions.</small>
+<div id="credit"></div><small id="hint">Tap a fret to hear it. Fingerings are suggestions.</small>
 <footer><div class="row"><label for="file">Open local audio or film</label><input type="file" id="file" accept="audio/*,video/*" hidden><button id="reset" hidden>Use synth</button></div><small id="status" role="status">Synthesized guide · Your own audio or video stays on this device.</small><div id="links"></div></footer>
 </main>
 <script>
 /*ENGINE*/
 const d=/*DATA*/;
 const el=id=>document.getElementById(id),media=el('media'),clock=SongClock.warp(d.anchors||[]);
+if(d.provenance)Provenance.render(el('credit'),d.provenance);
+else el('credit').textContent='Local draft · Source and review pending';
+if(d.notes.some(n=>n[3]==='check'))el('hint').textContent+=' Dotted numbers are less certain.';
 const c=concertChart({end:d.duration,notes:d.notes,hold:true,parts:d.sections.map(s=>[s.bar,s.title]),bars:d.bars.map(([t,a,b],i)=>{
  const stop=d.bars[i+1]?.[0]??d.duration;
  return [[0,1,2,3].map(j=>t+j*(stop-t)/4),a,b];

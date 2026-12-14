@@ -1,11 +1,8 @@
 'use strict';
 const byId=id=>document.getElementById(id);
-const melody=vocalGuide(WIND_SCORE,WindLesson.sections);
 const songs={
  deal:{name:'Deal',url:'lesson.html?song=deal',track:'audio/study.mp3',wave:SCORE.wave,full:SCORE.duration,lines:Memory.deal,duration:SCORE.bars[8][0]},
- brown:{name:'Brown-Eyed Women',url:'lesson.html?song=brown-eyed-women',track:'audio/bew/study.mp3',wave:BROWN_SCORE.wave,full:BROWN_SCORE.duration,lines:Memory.fresh,duration:BROWN_SCORE.bars[8][0]},
- wind:{name:'Against the Wind',url:'lesson.html?song=against-the-wind',get track(){return melody.recording('preview')},
-  wave:melody.previewWave,lines:WindLesson.sections.map(s=>s.title),duration:melody.previewEnd,full:melody.previewEnd}
+ brown:{name:'Brown-Eyed Women',url:'lesson.html?song=brown-eyed-women',track:'audio/bew/study.mp3',wave:BROWN_SCORE.wave,full:BROWN_SCORE.duration,lines:Memory.fresh,duration:BROWN_SCORE.bars[8][0]}
 };
 const preview=byId('previewAudio');
 let now=null,anim=0;
@@ -18,7 +15,7 @@ function waveform(id,ratio=0){
  const count=Math.floor(w/3.7),song=songs[id],series=song.wave.slice(0,Math.floor(song.wave.length*song.duration/song.full));
  for(let i=0;i<count;i++){
   const a=series[Math.floor(i*series.length/count)]/100,len=3+(h-6)*a**1.65;
-  ctx.fillStyle=i/count<ratio?'#b54a26':id==='brown'?'#476675':id==='wind'?'#95623c':'#5e745d';
+  ctx.fillStyle=i/count<ratio?'#b54a26':id==='brown'?'#476675':'#5e745d';
   ctx.beginPath();ctx.roundRect(w*i/count,(h-len)/2,2.3,len,1.15);ctx.fill();
  }
 }
@@ -51,8 +48,7 @@ preview.onended=silence;
 window.addEventListener('pagehide',silence);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
 function sync(){
- const practiced=id=>songs[id].lines.some((_,i)=>Memory.status(Memory.read(id),i)!=='new');
- const dest=practiced('brown')||practiced('wind')?'wind':'brown';
+ const dest='brown';
  const route=Memory.path(dest),p=Memory.plan(route.source,Memory.read(dest),route);
  const n=ids.reduce((sum,id)=>sum+(Memory.read(id).done?.length||0),0);
  const total=ids.reduce((sum,id)=>sum+songs[id].lines.length,0);
@@ -60,7 +56,7 @@ function sync(){
  const link=byId('nextAction');
  byId('carryTitle').textContent=p.active?'From '+route.name+' to '+songs[dest].name:'From one song to the next';
  const fresh=Memory.newcomer(Memory.read('deal'));
- byId('carryBody').textContent=p.active?p.message:fresh?'New here? Take the first phrase of “Deal” in four small steps: hear it, loop it slowly, check it by ear, find it on the neck. What you find carries into the next song.':'Try an ear check in “Deal.” Use the same skill in “Brown-Eyed Women” and follow the voice in “Against the Wind.”';
+ byId('carryBody').textContent=p.active?p.message:fresh?'New here? Take the first phrase of “Deal” in four small steps: hear it, loop it slowly, check it by ear, find it on the neck. What you find carries into the next song.':'Try an ear check in “Deal.” Use the same skill in “Brown-Eyed Women.”';
  link.textContent=p.active?'Practice three phrases':fresh?'Start with the first phrase':'Try the ear check';
  link.href=p.active?songs[dest].url+'&plan=1':fresh?songs.deal.url:songs.deal.url+'&practice=0';
  for(const id of ids){
@@ -86,12 +82,12 @@ function panel(title,html){
 }
 byId('dismiss').onclick=()=>box.close();
 box.onclick=e=>{if(e.target===box){let b=box.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)box.close()}};
-byId('help').onclick=()=>panel('Three songs, six shared skills',`
+byId('help').onclick=()=>panel('Two songs, six shared skills',`
 <p>Choose a cover for video chapters, a playable tab and an ear check for each phrase. The small play buttons preview the synthesized practice tracks.</p>
 <h3>How the next lesson adapts</h3>
 <p>Try an ear check in Deal. If you need a hint, Brown-Eyed Women opens practice with a slower version of that skill in a new key. Find it by ear and you’ll hear a longer phrase. Practice history shows what carries over.</p>
 <p>Riftbook uses your answers. Match film optionally listens to eight seconds of speaker audio on this device. Progress and chapter edits stay in this browser.</p>
-<h3>Recording notes</h3><p>Each lesson credits its teachers and links to the original YouTube videos. The Brown-Eyed Women tab is an original exercise over the changes. The Deal tab reconstructs the Buffalo solo. Against the Wind follows the estimated vocal melody from Paul Hoffman’s Ardmore performance.</p>`);
+<h3>Recording notes</h3><p>Each lesson credits its teachers and links to the original YouTube videos. The Brown-Eyed Women tab is an original exercise over the changes. The Deal tab reconstructs the Buffalo solo.</p>`);
 byId('historyBtn').onclick=()=>{
  const labels=Words.status;
  const list=ids.map(id=>{

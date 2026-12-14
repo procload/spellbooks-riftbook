@@ -10,6 +10,7 @@
 #modal.concert #kicker{padding-right:30px}
 .concertGrid{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(0,1fr);gap:12px 16px;align-items:stretch}
 .cRow{display:flex;align-items:center;gap:11px}
+.cFilm{align-self:center;min-width:0}
 .cCinema{position:relative;aspect-ratio:16/9;min-height:200px;background:#07130e;border-radius:12px;overflow:hidden;align-self:center;width:100%}
 .cCinema iframe{width:100%;height:100%;display:block;border:0;position:absolute;inset:0}
 .cInfo{display:flex;flex-direction:column;justify-content:space-between;background:var(--concert-ink);color:var(--cream);padding:clamp(12px,1.65vw,22px);border-radius:12px;gap:8px;min-width:0}
@@ -119,7 +120,7 @@
  #cTab{height:160px}
  .cLines,.cLetters{top:39px;height:calc(100% - 76px)}
  .cGroup span{height:16px}
- .cInfo{grid-row:4;display:grid;grid-template-columns:28% minmax(0,1fr);column-gap:3px;padding:8px 10px;align-items:center}
+ .cInfo{grid-row:3;display:grid;grid-template-columns:28% minmax(0,1fr);column-gap:3px;padding:8px 10px;align-items:center}
  .cNow{flex-direction:column;justify-content:center;gap:6px;align-items:flex-start}
  #cBeats{gap:5px}
  #cBeats i{width:7px;height:7px}
@@ -158,7 +159,7 @@
  #modal.concert #kicker{display:none}
  #modal.concert #dialogTitle{font-size:1.3rem;margin:0 0 6px}
  .concertGrid{grid-template-columns:1fr 1fr;gap:8px}
- .cCinema{grid-row:1;grid-column:1}
+ .cFilm{grid-row:1;grid-column:1}
  .cMusic{grid-row:1;grid-column:2;align-self:center}
  .cTransport{grid-row:2;grid-column:1/-1;flex-direction:row}
  .cInfo{grid-row:3;grid-column:1/-1;display:flex;flex-direction:row}
@@ -183,30 +184,13 @@
  .cPoster{gap:6px}
 }
 @media(max-width:370px){.cBottom .ic{display:none}.cBottom{column-gap:5px}}
-.cRates{display:flex;gap:7px;margin-top:7px}
-.cRates button{font:400 .85rem var(--mono);color:var(--cream);padding:8px 13px;min-width:55px;border:1px solid #fffa;border-radius:9px;background:#0c1d1794}
-.cRates button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
 @media(max-width:405px){.cBottom{column-gap:6px}.cBottom #cSwitch .ic{display:none}}
 
-/* Performance matching and pitch review */
+/* Performance matching */
 #matchTools{position:absolute;right:78px;top:23px;color:var(--hot);font-size:.94rem;gap:8px;padding:9px 13px;border:1px solid #bf896d;border-radius:9px}
 #matchTools .ic{width:18px;height:18px}
 #matchTools.aligned{color:#225241;border-color:#a5b7ab}
 #matchTools[aria-expanded=true]{background:var(--concert-ink);color:var(--cream);border-color:transparent}
-#leadGuide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--moss);font-size:.9rem;line-height:1.3;min-height:27px;margin:-2px 1px -6px}
-#leadGuide b{font-weight:550;color:var(--ink);margin-right:10px}
-#hearPitch{font-size:.9rem;min-height:32px;color:var(--ink)}
-#hearPitch .ic{width:17px;height:17px}
-#leadSteps{display:flex;align-items:center;gap:3px;flex:none}
-#leadSteps button,#jumpLead{height:33px;padding:0 6px;border-radius:6px;color:var(--ink)}
-#leadSteps button:hover,#jumpLead:hover{background:#eee9df}
-#leadSteps button:disabled{opacity:.35}
-#leadSteps #prevPitch,#leadSteps #nextPitch{width:34px}
-#nextPitch .ic,#prevPitch .ic{height:15px;width:15px}
-#jumpLead{font-size:.9rem}
-.cGroup span.uncertain,.reviewKey{text-decoration:underline dotted 2px #a54c20;text-underline-offset:3px}
-.cGroup span.uncertain{color:#884120;text-underline-offset:2px}
-.active .cGroup.hit .uncertain{color:#fffbe9;text-decoration-color:currentColor}
 #soundPanel{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;color:var(--ink)}
 .syncIntro,.syncControls,.syncCue{display:flex;align-items:center;gap:12px}
 .syncIntro strong{font-size:1.08rem;letter-spacing:-.025em;font-weight:550;flex-shrink:0}
@@ -217,7 +201,7 @@
 #soundPanel .syncControls>span,#soundPanel .syncCue>span{font-size:.92rem;color:var(--moss)}
 #soundPanel .syncCue{flex-wrap:wrap;gap:7px}
 #soundPanel .syncCue>span{margin-right:5px}
-#soundPanel select,#cSection,#cGuide{-webkit-appearance:none;appearance:none;background:#fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 7l5 5 5-5' fill='none' stroke='%23112f34' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 7px center / 16px;padding-right:27px}
+#soundPanel select,#cSection{-webkit-appearance:none;appearance:none;background:#fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 7l5 5 5-5' fill='none' stroke='%23112f34' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 7px center / 16px;padding-right:27px}
 #soundPanel select{max-width:100%}
 .bew #cNudge{position:relative;padding:12px 0 15px}
 .bew #cNudge p{font-size:.9rem;line-height:1.36}
@@ -237,9 +221,6 @@
  .bew #modal.concert #kicker{display:block;max-width:calc(100% - 35px);padding-right:0}
  #matchTools{display:flex;position:static;width:100%;margin:-1px 0 8px;padding:6px 10px;min-height:36px;font-size:.88rem}
  .bew .cToolbar #cSection{padding-right:24px;font-size:.83rem}
- #leadGuide{font-size:.78rem;margin:0;min-height:29px}
- #leadGuide b{display:block;font-size:.85rem;margin:0 0 2px}
- #hearPitch{font-size:.84rem}
  #soundPanel{gap:8px}
  .syncControls,.syncIntro{flex-wrap:wrap;gap:4px}
  .syncIntro strong{display:none}
@@ -254,54 +235,60 @@
  .bew .cBottom #cSwitch .ic{display:none}
 }
 @media(max-width:385px){
- #leadSteps{gap:0}
- #leadSteps button{padding:0 3px;font-size:.8rem}
- #leadSteps #prevPitch,#leadSteps #nextPitch{width:30px}
- #leadGuide #hearPitch .ic{display:none}
- #leadGuide{font-size:.72rem}
  .bew .cBottom .ic{display:none}
  .bew #cOffset{min-width:48px}
  .bew .cAdjust button{font-size:.76rem;min-width:49px}
  .bew #cLoop{padding:0 8px}
 }
-.filmOptions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:.92rem}
-.filmOptions a{display:inline-flex;align-items:center;min-height:36px}
-@media(max-width:490px){
- .cPoster:has(.filmOptions){padding:4%;gap:4px}
- .filmOptions{font-size:.84rem;gap:3px 10px}
- .filmOptions #cTryAudio{font-size:.84rem;margin:0;padding:9px 12px}
-}
 
-/* Vocal lines keep the singer’s timing. No chord or beat grid is implied. */
-.wind .tabNote.uncertain{text-decoration:underline dotted 2px var(--clay);text-underline-offset:2px}
-.wind .tabNote.sounding.uncertain{text-decoration-color:var(--cream)}
-.wind .cPoster{background:linear-gradient(85deg,#112817ef,#112817a1 48%,#11281717),url('wind.svg') 84% center/cover}
-.wind .cChange{white-space:nowrap;width:auto;left:8px;font-size:.91rem}
-.wind .cMeasure small{display:none}
-.wind .cGroup span{min-width:16px;padding-inline:2px}
-.wind .cBottom{flex-wrap:wrap}
-.wind #cFret{overflow-wrap:anywhere}
-.wind .cLines,.wind .cLetters{height:calc(100% - 66px)}
-.vocalReview{border-top:1px solid var(--line);padding:10px 0}
-.vocalReview summary{cursor:pointer;font-size:.93rem;font-weight:500;padding:9px 0 4px}
-.vocalActions,.vocalReview li{display:flex;align-items:center;gap:10px}
-.vocalActions{justify-content:space-between;flex-wrap:wrap}
-#cGuide,.vocalReview input{border:1px solid var(--stick);color:var(--ink);border-radius:7px;padding:9px;font:400 .9rem var(--body);background:var(--panel)}
-.vocalReview ol{padding:0;margin:8px 0}
-.vocalReview li{margin-block:8px}
-.vocalReview .spot{font-size:.88rem;text-align:left}
-.vocalReview input{min-width:0;flex:1}
-.vocalReview .remove{font-size:1.5rem}
-.vocalReview #copied{white-space:pre-wrap;overflow-wrap:anywhere}
-#modal .vocalReview p{font-size:.9rem;margin-top:9px}
-.vocalLine{display:flex;position:relative;height:178px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffdf8;margin:12px 0;font:400 .84rem var(--mono)}
-.vocalLine .cCursor{display:none}
-@media(min-width:810px){#score{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
-@media(max-width:660px){
- .vocalReview li{display:grid;grid-template-columns:1fr auto;gap:5px}
- .vocalReview .remove{grid-column:2;grid-row:1/3}
- .vocalReview .spot{justify-content:start}
- .wind .cBottom{display:flex;justify-content:space-between;gap:2px 9px}
- .wind .cBottom #cState{width:100%}
- .wind #cSection{padding-right:24px}
+/* Keep the film, playing position and chord clock in sight together. */
+#cTab.changes{height:71px}
+.changes .cCursor{top:38px;bottom:auto;height:5px}
+.changes .cMeasure:first-child{border-left:none}
+.cFingering{gap:6px}
+#hearPitch{color:var(--cream);font:500 .83rem var(--body);gap:4px;min-height:32px}
+#hearPitch .ic{width:17px;height:17px}
+#hearPitch:disabled{opacity:.55}
+.cChoices,.cRates,#mapLabel,.filmOptions{display:flex;align-items:center;gap:6px}
+.cChoices{grid-column:1/-1;justify-content:space-between;flex-wrap:wrap;font-size:.87rem}
+.cChoices .cRow{flex-wrap:wrap;gap:6px}
+#mapLabel{font-weight:500}
+.cChoices select,.cChoices button,#cRetry{
+ background:#fffdf7;color:var(--ink);border:1px solid var(--line);border-radius:8px;
+ font:500 .86rem var(--body);padding:0 10px;min-height:35px;cursor:pointer
+}
+.cChoices [aria-pressed=true]{color:var(--cream);background:var(--concert-ink)}
+.cChoices button:disabled{opacity:.5}
+#cClear{border:none;background:transparent;color:var(--hot);font-size:.79rem;padding:0 3px}
+.filmOptions{flex-wrap:wrap;gap:6px 14px;font-size:.88rem;padding:8px 0}
+.filmOptions a{display:inline-flex;align-items:center;min-height:36px}
+.filmOptions #cTryAudio{font-size:.86rem;background:var(--concert-ink);color:var(--cream);margin:0}
+#cCompare{font-size:.88rem}
+#cCompare summary{padding:6px 0;color:var(--ink);cursor:pointer;font-weight:500}
+#cCompare .cRow{flex-wrap:wrap;gap:6px 12px}
+#cCompare span{flex:1 1 240px;line-height:1.45}
+#cCompare button{font-size:.85rem;border:1px solid var(--line);padding:9px;border-radius:8px}
+#cCompare button:hover{background:var(--peach)}
+.provenance{color:var(--moss);font:400 .83rem/1.48 var(--body);margin:7px 0 2px;overflow-wrap:anywhere}
+.provenance summary{cursor:pointer;padding:4px 0}
+.provenance a{color:var(--hot);text-decoration:underline;text-underline-offset:2px}
+.provenance[open] summary{color:var(--ink)}
+.provenance div{margin-top:5px}
+#studyCredit{padding-inline:3px}
+@media(max-width:760px){
+ .cChoices .cRow{width:100%;justify-content:space-between}
+ .cChoices select,.cChoices button{font-size:.8rem;padding:0 7px}
+ .cChoices{gap:3px;font-size:.82rem}
+ .cRates{gap:3px}
+ .cRates button{min-width:43px}
+ #cTab.changes{height:67px}
+ .changes .cCursor{top:34px}
+ .cFingering{gap:4px}
+ #hearPitch{font-size:.8rem}
+ .filmOptions{gap:2px 11px}
+}
+@media(max-width:374px){
+ #hearPitch .ic{display:none}
+ .cChoices .cRow,.cRates{gap:3px}
+ .cChoices select,.cChoices button{padding:0 4px;font-size:.76rem}
 }

@@ -5,6 +5,19 @@
  "key": "E major",
  "bpm": 100,
  "description": "An original 24-bar practice exercise. Compare the two paths back to E. The concert has a different tempo and arrangement.",
+ "provenance": {
+  "kind": "exercise",
+  "writtenBy": "Riftbook",
+  "description": "Six four-bar exercises on simplified changes. The tab follows the synthesized practice track. The concert has its own timing and position map.",
+  "sources": [
+   {
+    "name": "Brown-Eyed Women practice score",
+    "url": "https://github.com/procload/spellbooks-riftbook/blob/main/examples/brown-eyed-women.json"
+   }
+  ],
+  "informedBy": [],
+  "checked": null
+ },
  "duration": 57.6,
  "bars": [
   [0,"C#m",""],

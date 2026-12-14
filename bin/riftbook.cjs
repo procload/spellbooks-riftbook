@@ -65,7 +65,7 @@ function main(){
   const dir=path.resolve(v.out||'out'),file=path.join(dir,'index.html');
   const head='<!-- Riftbook generated lesson -->';
   if(fs.existsSync(file)&&!read(file).includes(head))throw Error('Choose a new output folder');
-  const html=src('templates/lesson.html').replace('/*ENGINE*/',()=>[src('engine/clock.cjs'),src('engine/chart.cjs')].join('\n'))
+  const html=src('templates/lesson.html').replace('/*ENGINE*/',()=>[src('engine/clock.cjs'),src('engine/chart.cjs'),src('engine/provenance.cjs')].join('\n'))
     .replace('/*DATA*/',()=>JSON.stringify(d).replaceAll('<','\\u003c'));
   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,html);console.log(file);return;
  }

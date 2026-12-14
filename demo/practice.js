@@ -9,7 +9,7 @@ function enterPractice(i,peek=false,rehearsal=false,plan=null){
  modePage('practice');go(sections[i].start);
  practiceIndex=i;
  const prior=profile.attempts[i];
- const source=(isBrown||isWind)&&!rehearsal?Memory.status(Memory.path(currentSong).source,i):'new';
+ const source=isBrown&&!rehearsal?Memory.status(Memory.path(currentSong).source,i):'new';
  const guided=source==='review'||source==='guided';
  const carry=guided&&!prior;
 
@@ -89,15 +89,12 @@ function showTrial(){
   content+='<div class="correct">'+icon('check')+'<span>Take '+letter(u.key)+'. '+Words.positions(s.detail)+'</span></div><h2>'+Words.positions(s.test)+'</h2>'+askNeck(s)+'<p class="shapeNote">Starting shape · '+Words.positions(s.line)+'</p><p class="prCopy" id="fretFeedback" aria-live="polite">'+(s.opts[0].includes(' to ')?'Tap the fret where the move starts on the '+stringNames[s.string]+' string.':'Tap a fret on the '+stringNames[s.string]+' string to hear it and answer.')+'</p>';
  }else{
   const current=u.rehearsal?{help:u.neckMiss||u.easy}:profile.attempts[sel],next=u.rehearsal?-1:step>=0?u.plan[step+1]??-1:sections.findIndex((_,i)=>!profile.done.includes(i));
-  content+='<h2>'+s.title+'</h2><p class="prCopy">'+Words.positions(s.win)+'</p><div class="shape">'+Words.positions(s.line)+'</div><div class="actions"><button class="cta" id="band">'+icon('play')+(isWind?'Play with the rhythm':'Play it with the band')+'</button><button id="again" class="subBtn">Try again</button></div><div class="finishLine">'+Words.finish(current.help)+' '+(next!==-1?'<button class="textBtn" id="proceed">Next exercise '+icon('right')+'</button>':u.rehearsal?'':step>=0?'Three-phrase practice complete.':'All six phrases complete.')+'</div>'
+  content+='<h2>'+s.title+'</h2><p class="prCopy">'+Words.positions(s.win)+'</p><div class="shape">'+Words.positions(s.line)+'</div><div class="actions"><button class="cta" id="band">'+icon('play')+'Play it with the band</button><button id="again" class="subBtn">Try again</button></div><div class="finishLine">'+Words.finish(current.help)+' '+(next!==-1?'<button class="textBtn" id="proceed">Next exercise '+icon('right')+'</button>':u.rehearsal?'':step>=0?'Three-phrase practice complete.':'All six phrases complete.')+'</div>'
  }
  if(!u.rehearsal&&currentSong==='deal'&&u.stage==='won'){
   content+='<div class="handoff"><span>Try this skill in E major.</span><a href="lesson.html?song=brown-eyed-women">Continue to Brown-Eyed Women</a></div>';
  }
  if(!u.rehearsal&&isBrown&&u.stage==='won'){
-  content+='<div class="handoff"><span>Follow a voice in G major.</span><a href="lesson.html?song=against-the-wind">Continue to Against the Wind</a></div>';
- }
- if(!u.rehearsal&&isWind&&u.stage==='won'){
   content+='<div class="handoff"><span>Ready for another song?</span><a href="./">Return to songbook</a></div>';
  }
  p.innerHTML=content;

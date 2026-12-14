@@ -69,7 +69,7 @@ const Chapters = (() => {
    }
    return {cuts,total,position};
  }
- const source=typeof isWind!=='undefined'&&isWind?WindLesson:typeof isBrown!=='undefined'&&isBrown?BrownLesson:{defaults,extras,phrases};
+ const source=typeof isBrown!=='undefined'&&isBrown?BrownLesson:{defaults,extras,phrases};
  return {...source,time,parseTime,fromURL,url,key,valid,timeline};
 })();
 if(typeof module==='object')module.exports=Chapters;
