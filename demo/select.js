@@ -3,6 +3,8 @@ const request=new URLSearchParams(location.search);
 const isBrown=request.get('song')==='brown-eyed-women';
 const isWind=request.get('song')==='against-the-wind';
 const currentSong=isWind?'wind':isBrown?'brown':'deal';
+// Instructor and chapter editing tools appear only when asked for, or once someone has used them.
+if(request.has('make'))document.body.classList.add('maker');
 const scoreData=isWind?vocalGuide(WIND_SCORE,WindLesson.sections):isBrown?BROWN_SCORE:SCORE;
 const songAudio=isBrown?'audio/bew/':'audio/';
 if(isBrown||isWind){

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0eee9">
+<meta name="description" content="For teachers and builders. Shape a Riftbook lesson for your students or build your own from a melody or a recording.">
+<title>Make a lesson · Riftbook</title>
+<link rel="icon" href="pick.svg">
+<link rel="preload" href="fonts/AveriaLibre-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Rubik-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="calm.css">
+</head>
+<body class="songbook maker">
+<header class="top wrap">
+ <a class="brand brandLink" href="./" aria-label="Riftbook songbook"><img src="pick.svg" width="37" height="42" alt="">Riftbook</a>
+ <div class="topTools">
+  <a class="homeLink" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Songs</a>
+ </div>
+</header>
+<main class="wrap">
+ <div class="shelfHeading"><h1>Make a lesson</h1></div>
+ <p class="makeLead">This page is for teachers and builders. If you came to play, the <a href="./">songbook</a> is the place to be.</p>
+ <section class="build teach" aria-label="For instructors">
+  <div>
+   <h2>Shape a lesson for your students</h2>
+   <p>Open a song with the maker tools switched on. You can rearrange the video chapters, add a timed YouTube link, and preview your own name and coaching cue on any phrase. Your edits stay in this browser.</p>
+   <ul class="makeSongs">
+    <li><a href="lesson.html?song=deal&amp;make=1">Open Deal with maker tools</a></li>
+    <li><a href="lesson.html?song=brown-eyed-women&amp;make=1">Open Brown-Eyed Women with maker tools</a></li>
+    <li><a href="lesson.html?song=against-the-wind&amp;make=1">Open Against the Wind with maker tools</a></li>
+   </ul>
+  </div>
+ </section>
+ <section class="build" aria-label="Open source">
+  <div>
+   <h2>Build your own lesson</h2>
+   <p>Riftbook is an open-source guitar lesson builder from Spellbooks. Turn a melody or your own recording into a page of playable tab. Try the offline player with <a href="engine/deal/">Deal</a>, <a href="engine/brown-eyed-women/">Brown-Eyed Women</a> or <a href="engine/against-the-wind/">Against the Wind</a>.</p>
+   <details>
+    <summary>Make a lesson with Codex</summary>
+    <p>Clone the GitHub repository, open it in Codex with Node.js installed and try this prompt.</p>
+    <blockquote>Use $riftbook-lesson to write an original eight-bar melody in E major at 96 BPM. Give me two four-bar loops. Help me hear the change from E to A, then build and check the lesson in work/first.</blockquote>
+    <p>Open the generated HTML, slow it down and play along. To use a recording, install FFmpeg and put your take in <code>work/</code>. Ask Codex to run the CLI locally.</p>
+   </details>
+  </div>
+  <a class="repo" href="https://github.com/procload/spellbooks-riftbook">View on GitHub</a>
+ </section>
+ <footer><div><strong>Riftbook</strong><span> by Spellbooks</span></div><span>Noncommercial demo · Unaffiliated with the artists and teachers</span></footer>
+</main>
+</body>
+</html>

@@ -8,6 +8,7 @@ const routes = new Map([
   ['index.html', ''],
   ['against-the-wind.html', 'against-the-wind'],
   ['lesson.html', 'lesson?song=deal'],
+  ['make.html', 'make'],
   ['engine/against-the-wind/index.html', 'engine/against-the-wind/'],
   ['engine/deal/index.html', 'engine/deal/'],
   ['engine/brown-eyed-women/index.html', 'engine/brown-eyed-women/']

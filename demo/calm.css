@@ -38,3 +38,21 @@
 .album .jacket .dots{display:flex;margin-top:clamp(8px,2.6cqw,13px);color:var(--cream);filter:drop-shadow(0 1px 2px #0009)}
 .album .openBook{max-width:88%}
 .album .openBook span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Learners see songs and their own progress. Maker tools have their own door. */
+body:not(.maker) #instructors,body:not(.maker) #editQueue,body:not(.maker) .lessonTop .topTools .hair{display:none}
+footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
+.makeLead{color:var(--moss);max-width:610px;margin:-6px 0 6px;line-height:1.5}
+.build.teach{padding-top:18px;border-bottom:1px solid var(--line);padding-bottom:26px}
+.makeSongs{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.makeSongs a{display:inline-flex;align-items:center;min-height:40px;font-weight:500}
+/* Concert view: the essentials first, the rest behind More. */
+.cExtras{display:contents}
+#cMore .ic{width:1em;height:1em;transition:transform .15s}
+#cMore[aria-expanded=true] .ic{transform:rotate(180deg)}
+.concert:not(.moreTools) #flag{display:none}
+.concert .cPoster b{display:none}
+.concert .cPoster>span:first-child{font:700 clamp(1.2rem,2.3vw,1.9rem)/1.15 var(--display);letter-spacing:-.02em}
+@media(max-width:760px){
+ .cBottom,.wind .cBottom{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
+ .cBottom #cState{width:100%;flex:none}
+}

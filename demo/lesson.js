@@ -66,6 +66,7 @@ const recording=name=>isWind?scoreData.recording(name):portable?portable.sounds[
 const storageKey=portable?'riftbook.deal.copy.'+portable.id:Memory.keys[currentSong];
 const profile=(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')||portable?.settings||{}}catch{return portable?.settings||{}}})();
 profile.done=Array.isArray(profile.done)?profile.done:[];profile.cues=profile.cues||{};profile.attempts=profile.attempts||{};
+if(profile.playlist||profile.teacher||Object.keys(profile.cues).length)document.body.classList.add('maker');
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(profile));return true}catch{return false}}
 let msgTimer;
 function notify(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('toast').hidden=true,3050)}

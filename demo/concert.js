@@ -99,10 +99,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  </div>
  <div class="cRow cBottom">
   <span id="cState" role="status">${source==='film'?'Connecting to YouTube…':'Loading…'}</span>
-  <button id="cSwitch" ${isWind&&tape?'hidden':''}>${isWind||source==='film'?icon('speaker')+'Concert audio':icon('film')+'Concert film'}</button>
-  ${picker}
-  <button id="cTiming" aria-expanded="false" aria-controls="cNudge">${icon('metro')}Timing</button>
-  <a id="filmSource" href="${url(time)}" target="_blank" rel="noopener">${isWind?'Archive':'YouTube'} ${icon('link')}</a>
+  <span id="cExtras" class="cExtras" hidden>
+   <button id="cSwitch" ${isWind&&tape?'hidden':''}>${isWind||source==='film'?icon('speaker')+'Concert audio':icon('film')+'Concert film'}</button>
+   ${picker}
+   <button id="cTiming" aria-expanded="false" aria-controls="cNudge">${icon('metro')}Timing</button>
+   <a id="filmSource" href="${url(time)}" target="_blank" rel="noopener">${isWind?'Archive':'YouTube'} ${icon('link')}</a>
+  </span>
+  <button id="cMore" aria-expanded="false" aria-controls="cExtras">More${icon('down')}</button>
   <button id="resumeLesson">${back}</button>
  </div>
  <div id="cNudge" hidden>
@@ -369,7 +372,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   if(closed||failed)return;
   ready=false;failed=true;clearTimeout(timer);cancelAnimationFrame(frame);
   $('cPlay').disabled=true;$('cLoop').disabled=true;
-  status(msg);
+  status(msg);extras(true);
   if(source==='film'){
    try{player?.destroy()}catch{}
    const reason=restricted?'This film can only play on YouTube.':'Film unavailable in this player.';
@@ -414,8 +417,18 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  $('filmSource').onclick=()=>{if(ready)player.pauseVideo()};
  $('resumeLesson').onclick=()=>modal.close();
  const nudge=$('cNudge');
+ // Play, section, loop and speed are always in view. Other sources, timing and
+ // review tools wait behind More, and stay open once someone has asked for them.
+ function extras(show){
+  window.concertMore=show;$('cExtras').hidden=!show;modal.classList.toggle('moreTools',show);
+  $('cMore').setAttribute('aria-expanded',String(show));
+  if(!show&&!nudge.hidden)expose(false);
+ }
+ $('cMore').onclick=()=>extras($('cExtras').hidden);
+ extras(!!window.concertMore||local);
  function expose(show){
   nudge.hidden=!show;
+  if(show&&$('cExtras').hidden)extras(true);
   if(!show)matcher?.hide();
   $('cTiming').setAttribute('aria-expanded',String(show));
   if(isBrown)$('matchTools').setAttribute('aria-expanded',String(show));

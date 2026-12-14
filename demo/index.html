@@ -17,8 +17,6 @@
 <header class="top wrap">
  <div class="brand"><img src="pick.svg" width="37" height="42" alt="">Riftbook</div>
  <div class="topTools">
-  <a class="sourceCode" href="https://github.com/procload/spellbooks-riftbook" aria-label="Riftbook on GitHub">GitHub</a>
-  <div class="hair"></div>
   <button id="historyBtn" aria-label="Practice history"><svg class="ic" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 11a9 9 0 1 1 1 5M3 5v6h6M12 7v5l3 2"/></svg><span>Practice history</span></button>
   <div class="hair"></div>
   <button id="help" class="iconBtn" aria-label="About Riftbook"><svg class="ic" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.9-1.5 2.5m0 2.6v.1"/></svg></button>
@@ -68,20 +66,7 @@
   </div>
   <a class="cta" id="nextAction" href="lesson.html?song=deal&amp;practice=0">Try the ear check</a>
  </section>
- <section class="build" aria-label="Open source">
-  <div>
-   <h2>Build your own lesson</h2>
-   <p>Riftbook is an open-source guitar lesson builder from Spellbooks. Turn a melody or your own recording into a page of playable tab. Try the offline player with <a href="engine/deal/">Deal</a>, <a href="engine/brown-eyed-women/">Brown-Eyed Women</a> or <a href="engine/against-the-wind/">Against the Wind</a>.</p>
-   <details>
-    <summary>Make a lesson with Codex</summary>
-    <p>Clone the GitHub repository, open it in Codex with Node.js installed and try this prompt.</p>
-    <blockquote>Use $riftbook-lesson to write an original eight-bar melody in E major at 96 BPM. Give me two four-bar loops. Help me hear the change from E to A, then build and check the lesson in work/first.</blockquote>
-    <p>Open the generated HTML, slow it down and play along. To use a recording, install FFmpeg and put your take in <code>work/</code>. Ask Codex to run the CLI locally.</p>
-   </details>
-  </div>
-  <a class="repo" href="https://github.com/procload/spellbooks-riftbook">View on GitHub</a>
- </section>
- <footer><div><strong>Riftbook</strong><span> by Spellbooks</span></div><span>Noncommercial demo · Unaffiliated with the artists and teachers</span></footer>
+ <footer><div><strong>Riftbook</strong><span> by Spellbooks</span> <span aria-hidden="true">·</span> <a class="makeLink" href="make.html">Make a lesson</a></div><span>Noncommercial demo · Unaffiliated with the artists and teachers</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle">
  <div class="modalTop"><span id="kicker">Riftbook</span><button id="dismiss" class="iconBtn" aria-label="Close"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
