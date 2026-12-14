@@ -689,11 +689,12 @@ await check('concert: follows the dark setting, says what each tab is, and leave
     assert.deepEqual(seen.low, [], 'concert text is readable in the dark');
     assert.deepEqual(await v.loc('.cModes small').allInnerTexts(), ['A short exercise', 'The solo itself', 'A listening question']);
     // An older browser has no URLSearchParams.size. The song must still stay in the address.
-    await v.page.evaluate(() => { delete URLSearchParams.prototype.size; });
+    await v.page.evaluate(() => { delete URLSearchParams.prototype.size; history.replaceState(null, '', location.search + '#here'); });
     await v.page.keyboard.press('Escape');
     // Closing takes the film out of the address.
     await v.page.waitForFunction(() => !document.querySelector('#modal').open && !/film=|bar=/.test(location.search));
     assert.ok(address(v.page).has('song'));
+    assert.equal(new URL(v.page.url()).hash, '#here', 'and anything after the query stays');
     await v.page.reload();
     await v.loc('#watch, #studio').first().waitFor({ state: 'attached' });
     assert.ok(!await v.loc('#modal').evaluate(e => e.open), 'a reload stays in the lesson');
@@ -778,6 +779,10 @@ await check('address: the Watch chapter is kept and can be linked', async open =
   await bad.page.goto(origin + '/lesson?song=deal&chapter=2');
   await bad.loc('button.cut').nth(3).waitFor();
   assert.ok(await bad.loc('button.cut').nth(3).getAttribute('aria-current'), 'the remembered chapter wins over a number');
+  // Back in the default order, the number is written again without a reload.
+  await bad.page.evaluate(() => videoLesson.replace([...videoLesson.list].reverse()));
+  await bad.loc('button.cut').nth(2).click();
+  await bad.page.waitForFunction(() => new URLSearchParams(location.search).get('chapter') === '3');
 });
 
 

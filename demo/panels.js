@@ -15,7 +15,7 @@ function forgetFilm(){
  q.delete('film');q.delete('bar');
  // Older browsers have no URLSearchParams.size, so the text itself says whether anything is left.
  const rest=q.toString();
- try{history.replaceState(null,'',location.pathname+(rest?'?'+rest:''))}catch{}
+ try{history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}catch{}
 }
 modal.onclose=()=>{if(modal.open)return;closeFilm?.();forgetFilm();$('dialogBody').replaceChildren();if(mode==='lesson')reflow()};
 $('dismiss').onclick=()=>modal.close();

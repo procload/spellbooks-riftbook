@@ -8,7 +8,9 @@ const VideoSession=(()=>{
  // A chapter named in the address wins over the one remembered in this browser.
  const asked=/^\d{1,2}$/.test(request.get('chapter')||'')?+request.get('chapter')-1:-1;
  // In a learner's own chapter order the number would point somewhere else, so it is left alone.
- let own=initial!==C.defaults;
+ // A learner's own chapter order, as opposed to the default one (even when saved again unchanged).
+ const custom=list=>list.length!==C.defaults.length||list.some((v,i)=>C.key(v)!==C.key(C.defaults[i]));
+ let own=custom(initial);
  const linked=!own&&asked>=0&&asked<clips.length;
  let idx=linked?asked:Math.max(0,clips.findIndex(v=>C.key(v)===last.key));
  let offset=!linked&&last.key===C.key(clips[idx])?clamp(Number(last.second)||0,0,clips[idx].length-.3):0;
@@ -396,7 +398,7 @@ const VideoSession=(()=>{
  }
  function replace(list){
    const key=C.key(curr()),previous=offset;
-   interrupt();profile.playlist=list;own=true;route=C.timeline(list);clips=route.cuts;
+   interrupt();profile.playlist=list;own=custom(list);route=C.timeline(list);clips=route.cuts;
    const restore=clips.findIndex(c=>C.key(c)===key);
    queue();choose(Math.max(0,restore),restore>=0?previous:0);return save();
  }
