@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../engine/lesson.cjs';
-import { checkPublication, catalog } from './public-lessons.mjs';
+import { checkPublication, catalog, guideCredit } from './public-lessons.mjs';
 import { inlinePlayer } from './inline-player.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
@@ -15,7 +15,7 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 // copy a checkout, a user's work directory, or even the whole demo directory.
 checkPublication();
 const files = [
-  'positions.js',
+  'positions.js', 'coach.js', 'concert-guide.js',
   'index.html', 'lesson.html', 'make.html', 'main.css', 'book.css', 'concert.css', 'session.css', 'calm.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'path.js', 'player.js', 'practice.js', 'sample-worklet.js',
@@ -45,6 +45,7 @@ for (const song of Object.keys(catalog)) {
   const file = 'examples/' + song + '.json';
   const { duration, bars, notes, provenance } = validate(json(file));
   const data = { duration, bars, notes, provenance, map: json('demo/maps.json')[song] };
+  data.guide = guideCredit(data.map);
   const { wave, practiceWaves } = json('demo/' + song + '-waves.json');
   Object.assign(data, { wave, practiceWaves });
   writeFileSync('dist/' + script + '.js', 'const ' + name + ' = ' + JSON.stringify(data) + ';\n');

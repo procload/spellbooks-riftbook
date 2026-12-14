@@ -25,8 +25,9 @@ const Positions=(()=>{
   const target=dots.find(d=>d.tone===degree);
   return {dots,names,target,degree:degrees[degree]};
  }
- function draw(board,key,chord,first,degree){
-  const {dots,names,target}=pattern(key,chord,first,degree);
+ function draw(board,key,chord,first,degree,string){
+  const {dots,names,target:highest}=pattern(key,chord,first,degree);
+  const target=string?dots.find(d=>d.tone===degree&&d.string===string):highest;
   const x=f=>54+(f-first)*63,y=s=>14+(s-1)*24;
   let svg='<svg viewBox="0 0 340 166" aria-hidden="true" text-anchor="middle" font-family="DM,monospace" font-size="13" fill="#e8e7d5">';
   for(let i=0;i<6;i++){

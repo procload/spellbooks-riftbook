@@ -155,17 +155,24 @@
 }
 @media(max-height:600px) and (orientation:landscape) and (min-width:570px){
  #modal.concert{max-width:99%;padding-top:6px}
- #modal.concert .modalTop{position:absolute;right:0;top:-12px}
+ #modal.concert .modalTop{position:absolute;right:0;top:0}
  #modal.concert #kicker{display:none}
  #modal.concert #dialogTitle{font-size:1.3rem;margin:0 0 6px}
- .concertGrid{grid-template-columns:1fr 1fr;gap:8px}
+ .concertGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .cFilm{grid-row:1;grid-column:1}
- .cMusic{grid-row:1;grid-column:2;align-self:center}
+ .cInfo{grid-row:1;grid-column:2;display:flex;flex-direction:column;padding:8px 12px;gap:4px}
+ .cNow{flex-direction:row;align-items:center}
+ .cNow>div:last-child{flex-direction:column;gap:0}
+ .cNow strong,#cNext{margin:0;font-size:1.3rem}
+ #cBoard svg{max-height:132px}
+ .cFingering{border:0;padding:0}
  .cTransport{grid-row:2;grid-column:1/-1;flex-direction:row}
- .cInfo{grid-row:3;grid-column:1/-1;display:flex;flex-direction:row}
- #cBoard{width:40%}
- .cFingering{border:0}
+ #modal.concert #matchTools{position:absolute;right:74px;top:3px;min-height:28px;width:auto;padding:4px 6px;font-size:.76rem}
+ #modal.concert #dismiss{top:4px;height:28px;width:34px}
  .cToolbar{flex:1.3}
+ .cScrub,.cToolbar{min-width:0}
+ .cToolbar #cSection{flex:1;min-width:0}
+ #cLoop span{display:none}
 }
 .cCinema video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .cPoster{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:11px;padding:6%;color:var(--cream);background:linear-gradient(85deg,#102614ef,#102314a8),url('deal.webp') center center/cover;position:absolute;inset:0}
@@ -291,4 +298,87 @@
  #hearPitch .ic{display:none}
  .cChoices .cRow,.cRates{gap:3px}
  .cChoices select,.cChoices button{padding:0 4px;font-size:.76rem}
+}
+
+/* Three paths through the same passage. Keep the film controls in place
+   when changing paths, auditioning an example or opening the practice tab. */
+.cModes,#cGuide{grid-column:1/-1;min-width:0}
+.cModes{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.cModes button{position:relative;min-height:42px;padding:3px 4px 7px;font:500 1rem/1.15 var(--body);color:var(--moss);text-wrap:balance}
+.cModes button[aria-pressed=true]{color:var(--hot);font-weight:600}
+.cModes [aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:2px;background:var(--clay)}
+#cGuide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;padding:3px 0 12px;border-bottom:1px solid var(--concert-line)}
+.cTask>div{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+#dialogBody #cTitle{font:700 1.47rem/1.13 var(--display);margin:0;letter-spacing:-.035em}
+#cRange{color:var(--hot);font:400 .84rem var(--mono);white-space:nowrap}
+#dialogBody #cCue{margin:5px 0 0;line-height:1.42;text-wrap:pretty}
+.cActions{display:flex;align-items:center;gap:7px}
+.cActions button{min-height:42px;border-radius:10px;padding:6px 13px;gap:6px;font-size:.94rem;border:1px solid var(--line);background:#fffdf7}
+.cActions .ic{width:19px;height:19px}
+.cActions #cHear,.cActions #cHear[hidden]+#cLoopIt{background:var(--concert-ink);color:var(--cream);border-color:var(--concert-ink)}
+.cActions #cHear[data-playing=true],.cActions #cLoopIt[aria-pressed=true]{color:white;background:var(--clay);border-color:var(--clay)}
+.cActions #cShow[aria-expanded=true]{background:#faf0df;border-color:#bf896d}
+#cHint,#cExample{grid-column:1/-1}
+#cHint{color:var(--hot);font-size:.88rem}
+#cHint:empty{display:none}
+.cTabLabel{display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:space-between;font-size:.85rem;font-weight:550;margin-bottom:5px}
+.cTabLabel span{color:var(--moss);font-weight:400}
+#cExercise{background:#fffdf8;border:1px solid var(--line);border-radius:12px;display:flex;overflow:hidden}
+.cStep,.cStrings{display:grid;grid-template-rows:28px repeat(6,16px) 29px;align-items:center;text-align:center;font:400 .79rem var(--mono)}
+.cStrings{width:26px;grid-template-rows:repeat(6,16px);padding-top:28px;color:var(--moss)}
+.cStep{flex:1;min-width:0;gap:0;grid-template-columns:100%;border-left:1px solid var(--concert-line)}
+.cStep:focus-visible{outline-offset:-4px}
+.cStep strong{font:550 1rem var(--body)}
+#cExercise i{font-style:normal}
+.cStep i{width:100%;display:grid;place-items:center;background:linear-gradient(#a6aa99,#a6aa99) center/100% 1px no-repeat;height:100%}
+.cStep b{display:block;font-weight:500;font-size:.9rem;min-width:23px;color:var(--ink);background:#fffdf8;line-height:20px;border-radius:5px}
+.cStep small{font-size:.74rem;color:var(--moss);white-space:nowrap}
+.cStep[aria-current=true]{color:var(--hot);background:#faf0df}
+.cStep[aria-current=true] b{color:#fff;background:var(--clay)}
+#cExerciseCredit .provenance{margin:4px 0 0}
+#cKey{font-size:.83rem;color:var(--moss)}
+#cKey summary{cursor:pointer;padding:8px 0}
+#cKey[open]{flex-basis:100%}
+#cKey div{margin:0 0 6px;max-width:54ch}
+@media(hover:hover){
+ .cModes button:hover,#cKey summary:hover{color:var(--hot)}
+ .cActions button:hover{border-color:var(--clay)}
+ .cStep:hover b{outline:1px solid var(--clay)}
+}
+@media(max-width:935px){
+ .cActions button{padding:6px 9px;font-size:.87rem;gap:4px}
+ #cGuide{gap:8px 12px}
+ #dialogBody #cCue{font-size:.94rem}
+}
+@media(max-width:760px) and (min-height:601px), (max-width:569px), (max-width:760px) and (orientation:portrait){
+ .cInfo{grid-row:4}
+ .cModes{grid-row:3}
+ .cModes button{min-height:40px;font-size:.88rem;line-height:1.18;padding:2px 3px 6px}
+ #cGuide{grid-template-columns:100%;padding:2px 1px 10px;gap:10px}
+ #dialogBody #cCue{margin-top:3px;line-height:1.35}
+ #dialogBody #cTitle{font-size:1.3rem}
+ #cRange{font-size:.78rem}
+ .cTask>div{gap:4px 10px}
+ .cActions{gap:6px}
+ .cActions button{flex:1 1 auto;min-height:42px;padding:4px 6px;text-wrap:balance}
+ .cActions .ic{width:17px;height:17px}
+ #cKey,.cTabLabel{font-size:.78rem}
+ #cExerciseCredit summary{font-size:.77rem}
+ #modal.concert #dismiss{margin:0;top:7px;right:8px;width:36px;height:36px}
+ .bew #modal.concert #dialogBody{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .bew #modal.concert #dialogTitle{align-self:center;font-size:1.42rem;line-height:1.05;margin:7px 0 10px}
+ .bew #modal.concert .concertGrid,.bew #modal.concert .cBottom,.bew #modal.concert #cNudge{grid-column:1/-1}
+ #modal.concert #matchTools{grid-column:2;position:static;align-self:center;width:auto;max-width:110px;min-height:32px;font-size:.77rem;padding:4px 6px;margin:4px 35px 7px 3px;gap:5px}
+ #matchTools .ic{width:15px;height:15px}
+}
+@media(max-width:390px){
+ .cModes button{font-size:.825rem}
+ .cActions button{font-size:.82rem}
+ .cActions #cToStudy .ic,.cActions #cToSolo .ic{display:none}
+ #cKey{font-size:.73rem}
+}
+@media(max-width:355px){
+ .cModes button{font-size:.78rem}
+ .cActions button{font-size:.8rem;padding:4px}
+ .cActions .ic{display:none}
 }

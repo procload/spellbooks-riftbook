@@ -46,6 +46,7 @@ Provenance.render($('studyCredit'),scoreData.provenance);
 function creditRecords(){
  Provenance.render($('studySource'),scoreData.provenance,true);
  Provenance.render($('mapSource'),scoreData.map,true);
+ Provenance.render($('exerciseSource'),scoreData.guide,true);
 }
 function showCredits(){
  if(isBrown){
@@ -60,7 +61,7 @@ function showCredits(){
     <div><button class="textBtn" id="creditFilm">${icon('film')} Watch the ${BrownLesson.film.venue} film</button></div>
     <a href="https://amarguitar.com/song-studies/grateful-dead-brown-eyed-women-guitar-tab/" target="_blank" rel="noopener">Amarguitar’s Gorge study ${icon('link')}</a>
    </div>
-   <div id="studySource"></div><div id="mapSource"></div>
+   <div id="studySource"></div><div id="mapSource"></div><div id="exerciseSource"></div>
    <p class="fine">Independent noncommercial study by Ryan Merrill at Spellbooks. No affiliation or endorsement is implied.</p>`);
   creditRecords();
   $('creditFilm').onclick=()=>showConcert();
@@ -72,7 +73,7 @@ function showCredits(){
  <p>This 63-second study follows both passes of the verse solo. The guitar, rhythm section and practice examples are synthesized. Concert film follows the original performance and uses this same solo tab. The tempo follows the performance and averages about 137 BPM.</p>
  <p>Tab and fingerings are an educational reconstruction, with alternate positions possible. The listening drills simplify the line to isolate one skill.</p>
  <h3>Lesson videos</h3><div class="refs"><button class="textBtn" id="watchRefs">See every chapter and source</button></div><h3>References</h3>
- <div id="studySource"></div><div id="mapSource"></div><hr>
+ <div id="studySource"></div><div id="mapSource"></div><div id="exerciseSource"></div><hr>
  <p>Independent teaching prototype by Ryan Merrill at Spellbooks. No artist or instructor endorsement is implied. Use approved material for a commercial lesson.</p>
  <p class="fine">Performance rendering with FluidSynth and TimGM6mb. Averia Libre and Rubik from Eldritch, plus DM Mono.</p>`);
  creditRecords();
@@ -83,8 +84,10 @@ $('help').onclick=()=>{
  openPanel('Lesson guide','Play through the changes',`
  <p>${isBrown?'Amarguitar breaks down the Gorge solo and Marty Music demonstrates E major pentatonic. Choose Concert film to watch the Grateful Dead at the Capitol Theatre here, then return to your place in the lesson.':'This lesson pairs three guitar teachers with the Buffalo performance.'} Chapters start at specific points in the original YouTube videos. Use the timeline to move between them or turn off auto-advance to stop after each one.</p>
  <h3>Follow the concert</h3>
- <p>Choose Concert film and press play. Tap a chord or pick a section to seek. Loop one bar or set A and B to repeat a passage. The map lights up notes in the current chord. Choose a target, hear it, then try to land on it as the chord arrives.</p>
- ${isBrown?'<p>Try Match film at 1× with the speakers on. Match a second time later in the song to measure drift. Or pick Local file to compare the soundtrack on your device.</p>':'<p>Choose Solo tab at the Buffalo solo to follow the reconstructed study. The fret choices are suggestions.</p>'}
+ <p>Choose Concert film and press play. Tap a chord or pick a section to seek. Loop one bar or set A and B to repeat a passage.</p>
+ <p>Play with Jerry gives you a short exercise. Hear it plays a synthesized example. Show tab gives you its frets. Loop it repeats the recording so you can play along. Try a new fret range or choose the root, third or fifth of each chord.</p>
+ <p>Understand Jerry gives you a listening question and a musical example. Play like Jerry takes you to the available concert study or helps you pick out a phrase by ear.</p>
+ ${isBrown?'<p>Try Match film at 1× with the speakers on. Match a second time later in the song to measure drift. Or pick Local file to compare the soundtrack on your device.</p>':'<p>Choose Play like Jerry at the Buffalo solo to follow the reconstructed study. The fret choices are suggestions.</p>'}
  <h3>Try it on guitar</h3>
  <p>The chord strip plays a separate, slowed-down study of the bars under discussion. Tap a chord to hear its bar. Open the tab to see those notes or choose Practice to test your ear. Return to Watch to pick up where you left off.</p>
  <p>Teachers can rearrange chapters, add a timed YouTube link or preview their own coaching cue. Those tools open from Make a lesson at the foot of the page.</p>

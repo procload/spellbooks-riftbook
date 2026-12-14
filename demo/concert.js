@@ -2,7 +2,9 @@
 function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',source='film',file=null,resume=null){
  const score=ConcertScores[currentSong],chart=concertChart(score);
  const key=isBrown?'E':'A';
- let showTab=resume?.showTab??(!isBrown&&where==='study'),target=null;
+ let mode=resume?.mode??(!isBrown&&where==='study'?'like':'with');
+ let showTab=false,exampleOpen=resume?.exampleOpen??false,target=null;
+ let phrase=null,preview=null,previewIndex=0,rate=resume?.rate??1,pausingFilm=false;
  const filmId=new URL(scoreData.map.sources[0].url).searchParams.get('v');
  const film=isBrown?{...BrownLesson.film,id:filmId}:{id:filmId,venue:'Rich Stadium',place:'Orchard Park, NY',date:'July 4, 1989',channel:'Grateful Dead'};
  const tape=source==='tape',local=source==='local';
@@ -41,7 +43,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   origin:location.origin,start:Math.floor(abs(time))});
  const picker='<button id="cOpenFile" title="Open audio or video of this performance from your device">Local file</button><input type="file" hidden id="cFile" accept="audio/*,video/*">';
  const poster='<div class="cPoster"><span>'+film.venue+' · '+film.date+'</span><b>'+title+'</b>';
- const rates='<div class="cRates" role="group" aria-label="Recording speed">'+[.5,.75,1].map(v=>'<button data-tempo="'+v+'" aria-pressed="'+(v===1)+'">'+v+'×</button>').join('')+'</div>';
+ const rates='<div class="cRates" role="group" aria-label="Recording and exercise speed">'+[.5,.75,1].map(v=>'<button data-tempo="'+v+'" aria-pressed="'+(v===1)+'">'+v+'×</button>').join('')+'</div>';
  const audioUI=poster+'<span>Audience recording · <a href="https://archive.org/details/'+archive.split('/')[0]+'" target="_blank" rel="noopener">Internet Archive '+icon('link')+'</a></span><audio id="cMedia" preload="metadata" src="https://archive.org/download/'+archive+'"></audio></div>';
  const localAudio=local&&file.type.startsWith('audio/');
  const fileUI=localAudio?poster+'<span>Local audio · on this device</span><audio id="cMedia" preload="metadata"></audio></div>':'<video controls playsinline id="cMedia"></video>';
@@ -84,6 +86,8 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
     <button id="cLoop" aria-label="Loop bar" aria-pressed="false">${icon('loop')}<span>Loop bar</span></button>
    </div>
   </div>
+  ${ConcertGuide.modes}
+  ${ConcertGuide.panel}
   <div class="cChoices">
    <div class="cRow">
     <label id="mapLabel">${key} major
@@ -94,7 +98,10 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
     <select id="cDegree" aria-label="Target chord tone">
      <option value="0">Root</option><option value="1" selected>Third</option><option value="2">Fifth</option>
     </select>
-    ${isBrown?'':'<button id="cView"></button>'}
+    <details id="cKey">
+     <summary>Read the map</summary>
+     <div>The top line is the thin high E string. Orange marks the suggested note. Cream letters are other notes in the chord. Small dots fill in the ${key} major scale. Hear it plays a synthesized example. Loop it repeats these bars in the recording.</div>
+    </details>
    </div>
    <div class="cRow">${rates}<button id="cAB" aria-pressed="false">Set A</button><button id="cClear" hidden>Clear loop</button></div>
   </div>
@@ -139,6 +146,8 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  if(isBrown)$('dialogBody').insertBefore($('cNudge'),$('dialogBody').querySelector('.concertGrid'));
  const seek=$('cSeek'),section=$('cSection'),tab=$('cTab'),stage=$('cState');
  const el=$('concertPlayer'),media=$('cMedia');
+ Provenance.render($('cExerciseCredit'),scoreData.guide);
+ ConcertGuide.playing(false);
  function limits(){
   if(!local||!isBrown||!alignment.pairs.length||!Number.isFinite(media.duration))return [0,score.end];
   const first=clamp(relative(0),0,score.end-.02);
@@ -157,7 +166,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  }
  let objectURL=null,waitForStart=false;
  function switchSource(next,play){
-  showConcert(play,time,next,null,{showTab,loopBar,pointA,pointB,first:$('cPosition').value,degree:$('cDegree').value});
+  showConcert(play,time,next,null,{mode,exampleOpen,rate,loopBar,pointA,pointB,first:$('cPosition').value,degree:$('cDegree').value});
  }
  $('cSwitch').onclick=()=>switchSource(source==='film'?'tape':'film',source==='film');
  $('cOpenFile').onclick=()=>$('cFile').click();
@@ -177,11 +186,14 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   stage.classList.toggle('linked',live);
  }
  function setLoop(bar,a=null,b=null){
+  stopPreview();
+  $('cHint').textContent='';
   loopBar=bar;pointA=a;pointB=b;
   $('cLoop').setAttribute('aria-pressed',String(bar!==null));
   $('cAB').setAttribute('aria-pressed',String(b!==null));
   $('cAB').textContent=a===null?'Set A':b===null?'Set B':'A–B ↻';
   $('cClear').hidden=a===null;
+  loopState();
   $('cClear').textContent='Clear '+(a===null?'':format(a))+(b===null?'':'–'+format(b));
  }
  function setPlay(active){
@@ -192,11 +204,11 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   btn.innerHTML=icon(active?'pause':'play');
  }
  function drawTab(i){
-  const count=showTab?(tab.clientWidth<490?1:tab.clientWidth<750?2:3):(tab.clientWidth<520?2:4);
+  const count=tab.clientWidth<490?1:tab.clientWidth<750?2:3;
   const part=chart.list[i].part,first=score.parts[part][0];
   const start=first+Math.floor((i-first)/count)*count;
   const end=score.parts[part+1]?.[0]??chart.list.length;
-  displayed=chart.list.slice(start,Math.min(end,start+count));
+  displayed=showTab?chart.list.slice(start,Math.min(end,start+count)):chart.list.slice(phrase.start,phrase.end);
   tab.classList.toggle('changes',!showTab);
   tab.setAttribute('aria-label',showTab?'Interactive concert tab':'Timed chords and beats');
   tab.innerHTML=tabMarkup(displayed);
@@ -205,8 +217,10 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
    Provenance.render($('concertCredit'),credit);
    $('concertCredit').dataset.kind=credit.kind;
   }
-  $('mapLabel').hidden=$('cDegree').hidden=showTab;
-  if(!isBrown)$('cView').textContent=showTab?'Position map':chart.list[i].lead?'Lead tab':'Solo tab ↗';
+  $('mapLabel').hidden=showTab;
+  $('cDegree').hidden=mode!=='with';
+  $('cKey').hidden=mode==='like';
+  if(failed)syncRates(rate);
   lastBar=-1;
  }
  function tabMarkup(measures){
@@ -254,11 +268,28 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   $('cBoard').innerHTML=pic+'</svg>';
   $('cBoard').setAttribute('aria-label',notes.map(n=>stringNames[n[1]]+' fret '+n[2]).join(', ')||'Waiting for the next note');
  }
+ function stepIndex(t){return Math.max(0,phrase.steps.findLastIndex(s=>s.t<=t+.00001))}
+ function drawPosition(step){
+  const ear=mode==='like';
+  const dot=Positions.draw($('cBoard'),key,step.ch,+$('cPosition').value,ear?null:step.tone,ear?null:step.string);
+  target=ear?null:[0,dot.string,dot.fret];
+  $('hearPitch').hidden=ear;
+  $('hearPitch').disabled=ear;
+  $('cPitch').textContent=ear?'Listen':'Try '+dot.name;
+  $('cFret').textContent=ear?'Backing chord tones':stringNames[dot.string]+' · fret '+dot.fret;
+ }
  function draw(t,refresh=false){
   if(closed)return;
   time=clamp(t,0,score.end);
   const p=chart.read(time),m=p.m;
-  if(showTab&&!m.lead){showTab=false;refresh=true}
+  const lead=mode==='like'&&m.lead;
+  if(showTab!==lead){showTab=lead;refresh=true}
+  const newPhrase=!phrase||m.i<phrase.start||m.i>=phrase.end;
+  if(newPhrase)$('cHint').textContent='';
+  if(refresh||newPhrase){
+   phrase=Coach.phrase(score,chart,key,m.i,+$('cPosition').value,+$('cDegree').value,mode==='understand');
+   ConcertGuide.render(phrase,mode,lead,exampleOpen);loopState();
+  }
   if(refresh||!displayed.includes(m))drawTab(m.i);
   const changed=lastBar!==m.i;
   if(changed){
@@ -267,11 +298,12 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
    const [lo,hi]=limits();
    $('cPrev').disabled=m.i===0||m.from<=lo;
    $('cNextBar').disabled=m.i===chart.list.length-1||m.to>=hi;
-   $('cMode').textContent=showTab?'Lead tab':'Now';
+   $('cMode').textContent=showTab?'Study tab':'Now';
    $('cBeats').innerHTML='<i></i>'.repeat(m.beats.length);
    qa('.cMeasure',tab).forEach(b=>b.classList.toggle('active',+b.dataset.bar===m.i));
   }
   if(changed||lastBeat!==p.beat){
+   if(exampleOpen&&mode!=='like')ConcertGuide.highlight(stepIndex(time));
    $('cChord').textContent=chord(p.chord);
    $('cNext').textContent=p.next?chord(p.next.ch):'—';
    qa('#cBeats i').forEach((dot,i)=>dot.classList.toggle('hit',p.beat===i));
@@ -279,17 +311,14 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   }
   if(showTab&&(changed||lastGroup!==p.group)){
    qa('.cGroup',tab).forEach(b=>b.classList.toggle('hit',+b.dataset.time===p.active?.t));
+   $('hearPitch').hidden=false;
    drawBoard(p.active,p.upcoming);
    target=p.active?.notes[0];
    $('hearPitch').disabled=!target;
    $('cPitch').textContent=target?noteName(target,p.chord):'Up next';
    $('cFret').textContent=target?stringNames[target[1]]+' · fret '+target[2]+(target[3]?' · '+target[3]:''):chord(p.chord);
   }else if(!showTab&&(changed||lastGroup!==p.group||lastBeat!==p.beat)){
-   const dot=Positions.draw($('cBoard'),key,p.chord,+$('cPosition').value,+$('cDegree').value);
-   target=[0,dot.string,dot.fret];
-   $('hearPitch').disabled=false;
-   $('cPitch').textContent='Try '+dot.name;
-   $('cFret').textContent=stringNames[dot.string]+' · fret '+dot.fret;
+   drawPosition(phrase.steps[stepIndex(time)]);
   }
   lastBar=m.i;lastBeat=p.beat;lastGroup=p.group;
   const cursor=tab.querySelector('.active .cCursor');
@@ -312,6 +341,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   }else player.seekTo(target,true);
  }
  function jump(t,looping=false){
+  stopPreview();
   ended=false;
   const [lo,hi]=limits();
   t=clamp(t,lo,hi-.02);
@@ -323,7 +353,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   else if(!failed)status(media?'Cue selected · loading recording':'Cue selected · waiting for YouTube');
  }
  function readClock(){
-  if(!ready||closed||scrubbing||failed||state===-1||state===5||state===3)return;
+  if(preview||!ready||closed||scrubbing||failed||state===-1||state===5||state===3)return;
   const vt=player.getCurrentTime();
   if(!Number.isFinite(vt))return;
   const t=relative(vt);
@@ -334,7 +364,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   }
   if(loopBar!==null||pointB!==null){
    const from=pointA??chart.start(loopBar),to=pointB??chart.start(loopBar+1);
-   if(state===1&&t>=to-.015&&t<to+.65){jump(from,true);return}
+   // A native ended event can beat the last animation frame at the final bar.
+   if((state===1||state===0)&&t>=to-.015&&t<to+.65){
+    const restart=state===0;
+    jump(from,true);
+    if(restart)player.playVideo();
+    return;
+   }
    if((state===1||state===2)&&(t<from-.15||t>=to+.65))setLoop(null);
   }
   if(t>=score.end-.015){
@@ -361,7 +397,14 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  }
  function onState(e){
   if(closed||failed)return;
+  // A buffered film can emit a queued playing event before acknowledging
+  // our pause request. Reassert that pause once, then respect native Play.
+  if(preview&&pausingFilm&&e.data===1){
+   pausingFilm=false;player.pauseVideo();return;
+  }
   state=e.data;
+  if(state===2)pausingFilm=false;
+  if(state===1){stopPreview();$('cHint').textContent=''}
   setPlay(state===1||state===3);
   if(ended&&state!==1)return;
   if(state===1||state===2){waitForStart=false;clearTimeout(timer);$('cRecovery').hidden=true}
@@ -383,11 +426,12 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   if(closed||failed)return;
   ready=false;failed=true;clearTimeout(timer);cancelAnimationFrame(frame);
   $('cPlay').disabled=true;$('cLoop').disabled=true;
-  status(msg);extras(true);syncRates(1);$('cAB').disabled=true;
+  status(msg);extras(true);syncRates(rate);$('cAB').disabled=true;
   if(source==='film'){
    try{player?.destroy()}catch{}
    $('cScreen').innerHTML=poster+'<span>'+(restricted?'Embedding unavailable here.':'Film unavailable in this player.')+'</span></div>';
    $('cRecovery').hidden=false;
+   if(phraseLoop())$('cHint').textContent='Choose Play concert audio above to keep this loop.';
    if(isBrown)$('matchTools').hidden=true;
    updateFilmLinks();
   }
@@ -395,6 +439,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  function stalled(){
   if(closed||failed)return;
   status('Film stalled · retry this cue or play concert audio');
+  if(phraseLoop())$('cHint').textContent='The film stalled. Choose Play concert audio above to keep this loop.';
   $('cRecovery').hidden=false;
  }
  $('cTryAudio').onclick=()=>switchSource('tape',true);
@@ -408,6 +453,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  }
  function playPause(){
   if(!ready||failed)return;
+  stopPreview();
   if(state===1||state===3){player.pauseVideo();return}
   if(ended){jump(0);ended=false}
   awaiting();player.playVideo();
@@ -450,10 +496,10 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   const r=measure.getBoundingClientRect(),m=chart.list[+measure.dataset.bar];
   jump(Math.min(m.to-.001,chart.instant(m,(e.clientX-r.left)/r.width)));
  };
- seek.oninput=()=>{scrubbing=true;draw(+seek.value)};
+ seek.oninput=()=>{stopPreview();scrubbing=true;draw(+seek.value)};
  function commit(){if(scrubbing){scrubbing=false;jump(+seek.value)}}
  seek.onchange=seek.onblur=seek.onpointercancel=commit;
- $('filmSource').onclick=()=>{if(ready)player.pauseVideo()};
+ $('filmSource').onclick=()=>{stopPreview();if(ready)player.pauseVideo()};
  $('resumeLesson').onclick=()=>modal.close();
  const nudge=$('cNudge');
  // Play, section, loop and speed are always in view. Other sources, timing and
@@ -474,13 +520,112 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   if(show)nudge.scrollIntoView({block:'nearest'});
  }
  $('cTiming').onclick=()=>expose(nudge.hidden);
- $('hearPitch').onclick=()=>{if(target)pluck(target,true)};
- $('cPosition').onchange=$('cDegree').onchange=()=>draw(time,true);
- if(!isBrown)$('cView').onclick=()=>{
-  showTab=!showTab;
-  if(showTab&&!chart.read(time).m.lead)jump(solo);
-  draw(time,true);
+ function phraseLoop(){
+  return phrase&&pointA===phrase.from&&pointB===phrase.to;
+ }
+ function loopState(){
+  const button=$('cLoopIt'),active=!!phraseLoop();
+  button.setAttribute('aria-pressed',String(active));
+  button.querySelector('span').textContent=active?'End loop':failed&&source==='film'?'Loop audio':'Loop it';
+  button.disabled=!active&&!ready&&!(failed&&source==='film');
+ }
+ $('cLoopIt').onclick=()=>{
+  if(phraseLoop()){setLoop(null);$('cHint').textContent='';return}
+  const {from,to}=phrase,[lo,hi]=limits();
+  if(from<lo||to>hi||media&&Number.isFinite(media.duration)&&(abs(to)>media.duration||relative(0)>from+.01)){
+   $('cHint').textContent='This clip doesn’t contain the whole phrase. Try a full recording.';return;
+  }
+  setLoop(null,from,to);
+  if(failed&&source==='film'){time=from;switchSource('tape',true);return}
+  jump(from,true);
+  if(ready&&state!==1&&state!==3){awaiting();player.playVideo()}
  };
+ function stopPreview(){
+  if(!preview)return;
+  preview();preview=null;pausingFilm=false;
+  if(closed)return;
+  ConcertGuide.playing(false);
+  lastBar=-1;draw(time);
+ }
+ function playExample(){
+  if(preview){stopPreview();return}
+  if(ready&&(state===1||state===3)){
+   pausingFilm=!media;
+   player.pauseVideo();
+  }
+  const example=phrase;
+  let last=-1,beat=-1;
+  function previewFrame(t){
+   const i=stepIndex(t),p=chart.read(t);
+   if(last!==i){
+    const step=example.steps[i],next=example.steps[i+1];
+    $('cMode').textContent='Example';
+    $('cChord').textContent=chord(step.ch);
+    $('cNext').textContent=next?chord(next.ch):'—';
+    $('cBeats').innerHTML='<i></i>'.repeat(p.m.beats.length);
+    drawPosition(step);
+    previewIndex=i;
+    if(exampleOpen)ConcertGuide.highlight(i);
+    last=i;beat=-1;
+   }
+   if(beat!==p.beat){
+    beat=p.beat;qa('#cBeats i').forEach((dot,j)=>dot.classList.toggle('hit',beat===j));
+   }
+  }
+  function failedPreview(){
+   stopPreview();
+   $('cHint').textContent='Example audio unavailable. Try the frets in Show tab.';
+  }
+  try{
+   preview=ConcertGuide.audition(example,rate,previewFrame,stopPreview,failedPreview);
+   ConcertGuide.playing(true);
+  }catch{failedPreview()}
+ }
+ function choose(next,show=exampleOpen){
+  stopPreview();
+  mode=next;exampleOpen=show;
+  draw(time,true);
+ }
+ function reveal(){
+  const el=showTab?tab:$('cExercise');
+  el.scrollIntoView({block:'nearest'});
+ }
+ for(const button of qa('.cModes button'))button.onclick=()=>{
+  choose(button.dataset.mode);
+  if(showTab||!$('cExample').hidden)reveal();
+ };
+ $('cShow').onclick=()=>{
+  if(mode==='like')choose('with',true);
+  else{
+   exampleOpen=!exampleOpen;
+   ConcertGuide.render(phrase,mode,showTab,exampleOpen);
+   if(exampleOpen)ConcertGuide.highlight(preview?previewIndex:stepIndex(time));
+  }
+  if(exampleOpen)reveal();
+ };
+ $('cToSolo').onclick=()=>{
+  if(media&&Number.isFinite(media.duration)&&abs(solo)>=media.duration){
+   $('cHint').textContent='This clip ends before the solo. Try a full recording.';return;
+  }
+  jump(solo);reveal();
+ };
+ $('cToStudy').onclick=()=>{
+  // Each Capitol solo maps to a separate pair of four-bar study phrases.
+  const part=score.parts[chart.read(time).m.part][1];
+  const which=part==='Solo II'?4:part==='Solo I'?2:0;
+  modal.close();closeFilm?.();
+  if(!$('watch').hidden)window.videoLesson.leave();
+  pause();enterLesson();setView('tab');seekTo(sections[which].start);
+ };
+ $('cHear').onclick=playExample;
+ $('cExercise').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const step=phrase.steps[+b.dataset.step];
+  stopPreview();pluck([0,step.string,step.fret],true);
+ };
+ $('hearPitch').onclick=()=>{const note=target;stopPreview();if(note)pluck(note,true)};
+ $('cPosition').onchange=$('cDegree').onchange=()=>choose(mode);
  function installMap(points){
   const vt=ready?player.getCurrentTime():null;
   alignment=SongClock.warp(points);base=0;shift=0;ended=false;
@@ -506,12 +651,19 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   $('cReset').disabled=shift===0;
  }
  function adjust(amount){
+  stopPreview();
   const before=shift;
   shift=clamp(Math.round(amount*10)/10,-15,15);
   displayShift();limitClip();
   if(!ready||pending||state===-1||state===5){
    if(ready)jump(time);else pending={t:time,sent:0};
-  }else draw(alignment.score(alignment.video(time)+before-shift),true);
+  }else{
+   const adjusted=alignment.score(alignment.video(time)+before-shift);
+   // Loop points live in score time. Keep a nudge at the first beat from
+   // displaying the preceding phrase while the same two bars still repeat.
+   if(pointB!==null&&(adjusted<pointA||adjusted>=pointB))jump(pointA,true);
+   else draw(adjusted,true);
+  }
   updateFilmLinks();
   if(source!=='film')return;
   profile.filmOffset=shift;
@@ -527,13 +679,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$(e.key==='ArrowLeft'?'cPrev':'cNextBar').click()}
   if(e.key.toLowerCase()==='l')$('cLoop').click();
  }
- function resize(){draw(time,true)}
- function halt(){if(ready&&!closed)player.pauseVideo()}
+ function resize(){if(!preview)draw(time,true)}
+ function halt(){stopPreview();if(ready&&!closed)player.pauseVideo()}
  modal.addEventListener('keydown',keys);
  window.addEventListener('resize',resize);
  window.addEventListener('pagehide',halt);
  closeFilm=()=>{
-  closed=true;closeFilm=null;ready=false;matcher?.close();
+  closed=true;stopPreview();closeFilm=null;ready=false;matcher?.close();
   clearTimeout(timer);cancelAnimationFrame(frame);
   modal.removeEventListener('keydown',keys);
   window.removeEventListener('resize',resize);
@@ -547,15 +699,19 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   setLoop(resume.loopBar,resume.pointA,resume.pointB);
  }
  displayShift();draw(time,true);
- function syncRates(rate){
-  const available=media?null:player?.getAvailablePlaybackRates?.();
+ function syncRates(speed){
+  if(rate!==speed)stopPreview();
+  rate=speed;
+  loopState();
+  const available=media||failed?null:player?.getAvailablePlaybackRates?.();
   for(const b of qa('.cRates button')){
-   b.disabled=!ready||(!media&&(!available||!available.includes(+b.dataset.tempo)));
+   b.disabled=failed?mode==='like':!ready||(!media&&(!available||!available.includes(+b.dataset.tempo)));
    b.setAttribute('aria-pressed',String(rate===+b.dataset.tempo));
   }
  }
- syncRates(1);
+ syncRates(rate);
  for(const b of qa('.cRates button'))b.onclick=()=>{
+  if(failed)return syncRates(+b.dataset.tempo);
   if(!ready)return;
   if(media)media.playbackRate=+b.dataset.tempo;
   else player.setPlaybackRate(+b.dataset.tempo);
@@ -574,11 +730,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   media.onloadedmetadata=()=>{
    if(closed)return;
    if(local&&!isBrown&&media.duration>score.base+score.end)base=score.base;
+   if(resume?.rate)media.playbackRate=resume.rate;
    ready=true;$('cPlay').disabled=false;syncRates(media.playbackRate);
    media.currentTime=abs(time)<media.duration?abs(time):0;
    if(isBrown&&local){expose(true);matcher.run()}
    pending=null;emit(media.paused?2:1);poll();
   };
+  media.onplay=()=>{if(!closed)stopPreview()};
   media.onplaying=()=>emit(1);
   media.onpause=()=>emit(2);
   media.onwaiting=()=>emit(3);
@@ -599,10 +757,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
      if(closed||failed)return;
      clearTimeout(timer);ready=true;player=e.target;
      $('cPlay').disabled=false;
+     if(resume?.rate&&player.getAvailablePlaybackRates?.().includes(resume.rate))player.setPlaybackRate(resume.rate);
      syncRates(player.getPlaybackRate?.()??1);
      state=player.getPlayerState();
      if(pending)sendSeek(pending.t);
-     else if(!autoplay&&time>0&&(state===-1||state===5))jump(time);
+     else if(!autoplay&&time>0&&(state===-1||state===5)){
+      pending={t:time,sent:0};sendSeek(time);
+     }
      onState({data:state});
      if(autoplay&&state===-1)awaiting();
      poll();

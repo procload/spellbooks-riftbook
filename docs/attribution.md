@@ -8,7 +8,7 @@ These two studies are independent, noncommercial teaching examples by Ryan Merri
 
 ## What you see on the neck
 
-The labels below come from the lesson scores and [map records](../demo/maps.json). The study credits describe the independent Riftbook arrangements by Ryan Merrill at Spellbooks. No individual has signed off on a note-for-note performance transcription. The publication check pins the existing Buffalo adaptation to its song, credits, notes and bar timings. New concert notes require a named, dated review against the film. A map uses standard tuning and the harmony of the moment. The same pitch can occur in several places on the guitar.
+The labels below come from the lesson scores, [map records](../demo/maps.json) and [concert exercise credits](../tools/public-lessons.mjs). The study credits describe the independent Riftbook arrangements by Ryan Merrill at Spellbooks. No individual has signed off on a note-for-note performance transcription. The publication check pins the existing Buffalo adaptation to its song, credits, notes and bar timings. New concert notes require a named, dated review against the film. A map uses standard tuning and the harmony of the moment. The same pitch can occur in several places on the guitar.
 
 <!-- credits -->
 ### Deal
@@ -27,6 +27,12 @@ Try A major over the Buffalo changes. Follow the glowing chord tones through C�
 
 Source · [Buffalo · July 4, 1989](https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3461s) · [Ted Mattes audience recording](https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644)
 
+**Original exercise by Riftbook · Buffalo · July 4, 1989 · No performance check recorded**
+
+Concert exercises follow the timed chord changes. Riftbook suggests the notes and fingerings. Hear it plays a synthesized example.
+
+Source · [Buffalo · July 4, 1989](https://www.youtube.com/watch?v=A8rVM8GlD4c&t=3461s) · [Ted Mattes audience recording](https://archive.org/details/gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644)
+
 ### Brown-Eyed Women
 
 **Original exercise by Riftbook · Brown-Eyed Women practice score · No performance check recorded**
@@ -38,6 +44,12 @@ Source · [Brown-Eyed Women practice score](https://github.com/procload/spellboo
 **Position map by Riftbook · Capitol Theatre · April 25, 1977 · Suggested fingering**
 
 Try E major over the Capitol changes. The neck shows choices for improvising. AmarGuitar’s Gorge lesson covers a different performance.
+
+Source · [Capitol Theatre · April 25, 1977](https://www.youtube.com/watch?v=tiGrgj7vw60) · [Miller soundboard](https://archive.org/details/gd1977-04-25.141715.s1.sbd.miller.flac2496) · [Goodbear audience recording](https://archive.org/details/gd77-04-25.aud.goodbear.259.sbeok.shnf)
+
+**Original exercise by Riftbook · Capitol Theatre · April 25, 1977 · No performance check recorded**
+
+Concert exercises follow the timed chord changes. Riftbook suggests the notes and fingerings. Hear it plays a synthesized example.
 
 Source · [Capitol Theatre · April 25, 1977](https://www.youtube.com/watch?v=tiGrgj7vw60) · [Miller soundboard](https://archive.org/details/gd1977-04-25.141715.s1.sbd.miller.flac2496) · [Goodbear audience recording](https://archive.org/details/gd77-04-25.aud.goodbear.259.sbeok.shnf)
 <!-- /credits -->
