@@ -285,9 +285,9 @@ const VideoSession=(()=>{
  });
  window.addEventListener('pagehide',()=>{interrupt();persist()});
  // A separate synthesized practice take. The teacher pauses before a student plays.
- const take=new Audio(typeof songAudio==='string'?songAudio+'study.mp3':'audio/study.mp3');take.preload='metadata';take.setAttribute('playsinline','');
+ const take=new Audio(recording('study'));take.preload='metadata';take.setAttribute('playsinline','');
  let studyFrame=0,studyStart=0,studyEnd=0,studyMode='',studySeq=0,pluckTimer=0;
- const isTheory=()=>!(typeof isBrown!=='undefined'&&isBrown)&&curr().id==='m_IiyJu60-c'&&curr().start===215&&focus()===0;
+ const isTheory=()=>currentSong==='deal'&&curr().id==='m_IiyJu60-c'&&curr().start===215&&focus()===0;
  const pentatonic=[[0,3,2],[0,3,4],[0,2,2],[0,2,5],[0,1,2]];
  const caps=()=>qa('#chordLine button');
  function highlightChord(i){
@@ -333,13 +333,14 @@ const VideoSession=(()=>{
   $('bridgeName').textContent=theory?'Two ways home':c.start===104&&c.id==='EMOfLGeErv8'&&focus()===0?'Hear the pull to F♯ minor':c.start===282&&c.id==='E9KvrpEmU2c'&&focus()===0?'Three notes, three chords':target.title;
   $('bridgeText').textContent=c.tip||target.cue;
   const line=$('chordLine');line.replaceChildren();
-  line.setAttribute('aria-label',theory?'Five notes of A major pentatonic':'Practice bars '+(start+1)+' to '+(start+4));
+  line.setAttribute('aria-label',theory?'Five notes of A major pentatonic':(isWind?'Vocal lines ':'Practice bars ')+(start+1)+' to '+(start+4));
   for(let j=0;j<(theory?5:4);j++){
     const n=start+j,b=bars[n],btn=document.createElement('button');
-    const txt=theory?['A','B','C♯','E','F♯'][j]:[b[1],b[2]].filter(Boolean).map(chord).join('  ');
-    const label=theory?['G2','G4','B2','B5','E2'][j]:'Bar '+(n+1);
+    const entry=isWind?notes.find(note=>note[0]>=bt(n)):null;
+    const txt=isWind?noteName(entry):theory?['A','B','C♯','E','F♯'][j]:[b[1],b[2]].filter(Boolean).map(chord).join('  ');
+    const label=isWind?'Line '+(n+1):theory?['G2','G4','B2','B5','E2'][j]:'Bar '+(n+1);
     btn.innerHTML='<small>'+label+'</small><b>'+txt+'</b>';
-    btn.setAttribute('aria-label',theory?'Play '+txt+' on '+label:'Hear bar '+(n+1)+', '+txt);
+    btn.setAttribute('aria-label',theory?'Play '+txt+' on '+label:(isWind?'Hear line ':'Hear bar ')+(n+1)+', '+txt);
     btn.onclick=()=>{
      if(theory){halt();stopStudy();studyMode='note';highlightChord(j);pluck(pentatonic[j],true);pluckTimer=setTimeout(stopStudy,690)}
      else startTake(n,1,false);
@@ -361,7 +362,7 @@ const VideoSession=(()=>{
  }
  function practice(){
   const which=focus();
-  if(isBrown&&window.transfer?.suggested())return window.transfer.begin();
+  if(window.transfer?.suggested())return window.transfer.begin();
   leave();resetPlayer();enterPractice(which,true);
  }
  function show(){
@@ -374,9 +375,9 @@ const VideoSession=(()=>{
   openPanel('Chapter sources','Watch the full lessons',`
    <p>Chapters use the original YouTube player. Open any chapter directly on the creator’s channel below.</p>
    <div id="sourceList">${clips.map((c,i)=>'<a target="_blank" rel="noopener" href="'+C.url(c)+'"><span class="srcStep">'+(i+1)+'</span><span><b>'+escapeText(c.channel)+'</b><span>'+escapeText(c.work)+'</span><small>'+fmt(c.start)+'–'+fmt(c.end)+'</small></span>'+icon('link')+'</a>').join('')}</div>
-   <p class="fine">${isBrown?'The concert film comes from '+BrownLesson.film.channel+' and shows the band at the '+BrownLesson.film.venue+' on '+BrownLesson.film.date+'. Amarguitar studies John Mayer’s 2016 performance with Dead &amp; Company. Marty Music demonstrates E major pentatonic. Riftbook’s practice loops are original studies.':'Marty Music’s segment teaches a scale concept. Riftbook applies it to “Deal.” The concert cue is approximate. The practice loops use synthesized instruments.'}</p>
+   <p class="fine">${isWind?'The instructors teach the guitar accompaniment. The melody tab follows Paul Hoffman at Ardmore Music Hall on April 8, 2026. Concert audio streams Keith Litzenberger’s audience recording from the Live Music Archive.':isBrown?'The concert film comes from '+BrownLesson.film.channel+' and shows the band at the '+BrownLesson.film.venue+' on '+BrownLesson.film.date+'. Amarguitar studies John Mayer’s 2016 performance with Dead &amp; Company. Marty Music demonstrates E major pentatonic. Riftbook’s practice loops are original studies.':'Marty Music’s segment teaches a scale concept. Riftbook applies it to “Deal.” The concert cue is approximate. The practice loops use synthesized instruments.'}</p>
    <p class="fine">Noncommercial study by Ryan Merrill at Spellbooks. No affiliation or endorsement is implied. Videos stream from YouTube, subject to the creators’ playback settings.</p>
-   <div class="actions"><button class="cta" id="sourceFilm">${icon('film')}Concert film</button><button class="subBtn" id="musicNotes">Study credits</button></div>`);
+   <div class="actions"><button class="cta" id="sourceFilm">${isWind?icon('speaker')+'Concert audio':icon('film')+'Concert film'}</button><button class="subBtn" id="musicNotes">Study credits</button></div>`);
   $('sourceFilm').onclick=()=>showConcert();
   $('musicNotes').onclick=showCredits;
  }

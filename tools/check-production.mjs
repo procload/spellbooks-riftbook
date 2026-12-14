@@ -8,6 +8,7 @@ const routes = new Map([
   ['index.html', ''],
   ['against-the-wind.html', 'against-the-wind'],
   ['lesson.html', 'lesson?song=deal'],
+  ['engine/against-the-wind/index.html', 'engine/against-the-wind/'],
   ['engine/deal/index.html', 'engine/deal/'],
   ['engine/brown-eyed-women/index.html', 'engine/brown-eyed-women/']
 ]);
@@ -22,7 +23,7 @@ async function check(file, path = routes.get(file) ?? file) {
   }
 }
 
-// Compare the public files with the current build, including the two example
+// Compare the public files with the current build, including the three example
 // players. Allow for edge propagation without repeating successful requests.
 const pending = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter(f => f.isFile() && f.name !== '_headers')
@@ -42,4 +43,5 @@ for (let attempt = 0; pending.length && attempt < 6; attempt++) {
 }
 if (pending.length) throw Error(pending.length + ' public files failed verification', { cause: lastError });
 await check('lesson.html', 'lesson?song=brown-eyed-women');
-console.log('Verified both song URLs and ' + total + ' files at ' + origin);
+await check('lesson.html', 'lesson?song=against-the-wind');
+console.log('Verified all three song URLs and ' + total + ' files at ' + origin);

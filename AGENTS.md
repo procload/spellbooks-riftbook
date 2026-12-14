@@ -4,5 +4,5 @@
 - Keep `engine/`, `bin/` and `templates/` independent of the songbook. They run locally on Node 20+ without a key or package install. Use Node 24 and `npm ci` for development. Keep models optional and local.
 - Edit the study scores in `examples/`. The extended concert charts, practice drills and chapter cues live in `demo/`. Never edit generated `dist/` or publish a new lesson without explicit permission.
 - This is a public repository. Never commit or ship private recordings, model files, credentials, learner state or machine paths. Keep third-party media on the original hosts. Review the [asset notes](docs/attribution.md) and every staged file. Never bulk-add ignored media.
-- Run `npm run ci:build` and `npm run ci:check`. Use FFmpeg for the transcription test. For UI or timing changes also run `npm run dev` and `npm run test:browser` in separate terminals. Check both songs and both generated pages.
+- Run `npm run ci:build` and `npm run ci:check`. Use FFmpeg for the transcription test. For UI or timing changes also run `npm run dev` and `npm run test:browser` in separate terminals. Check every song and its generated page.
 - A push to `main` is a production release. Use a topic branch for review. Keep previews isolated, never put deployment credentials in the repository, and follow [deployment instructions](docs/deployment.md) for a release.

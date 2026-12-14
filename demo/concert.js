@@ -1,17 +1,24 @@
 'use strict';
 function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',source='film',file=null){
- const score=ConcertScores[currentSong],chart=concertChart({...score,hold:!!score.audience});
- const film=isBrown?BrownLesson.film:{id:'A8rVM8GlD4c',venue:'Rich Stadium',place:'Orchard Park, NY',date:'July 4, 1989',channel:'Grateful Dead'};
+ if(isWind&&source==='film')source='tape';
+ const score=isWind?scoreData.concert:ConcertScores[currentSong];
+ const chart=concertChart({...score,hold:isWind||!!score.audience});
+ const inspect=isWind||isBrown;
+ const film=isWind?WindLesson.film:isBrown?BrownLesson.film:{id:'A8rVM8GlD4c',venue:'Rich Stadium',place:'Orchard Park, NY',date:'July 4, 1989',channel:'Grateful Dead'};
  const tape=source==='tape',local=source==='local';
- const archive=isBrown?'gd77-04-25.aud.goodbear.259.sbeok.shnf/gd77-04-25d1t11.mp3':
+ const archive=isWind?WindLesson.archive:isBrown?'gd77-04-25.aud.goodbear.259.sbeok.shnf/gd77-04-25d1t11.mp3':
   'gd1989-07-04.141011.FOB.Schoeps.PCM.Mattes.Miller.Noel.t-flac1644/gd89-07-04.s1t10.mp3';
- const title=isBrown?'Brown-Eyed Women':'Deal';
+ const title=isWind?'Against the Wind':isBrown?'Brown-Eyed Women':'Deal';
  const back=$('watch').hidden?'Return to study':'Return to lesson';
  const cue=bar=>isBrown&&score.parts.some(([i,name])=>i===bar&&name.startsWith('Solo'))?
   chart.list[bar].groups[0].t:chart.start(bar);
- const solo=cue(chart.solo);
+ const solo=isWind?scoreData.offsets[0]:cue(chart.solo);
  function entry(){
   if(typeof where==='number')return where;
+  if(isWind){
+   if(where==='study')return scoreData.offsets[atBar(pos)]+Math.min(pos,D-.08);
+   return solo;
+  }
   if(where==='solo')return solo;
   if(where!=='study')return 0;
   if(!isBrown)return solo+Math.min(pos,D-.08);
@@ -21,7 +28,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   return chart.start(cycle+[0,1,2,3,4,5,6,8][b%8]);
  }
  // Corrections belong to their source. Only confirmed film matches persist.
- const saved=profile.filmMatch?.id===film.id&&Array.isArray(profile.filmMatch.points)?
+ const saved=isBrown&&profile.filmMatch?.id===film.id&&Array.isArray(profile.filmMatch.points)?
   profile.filmMatch.points.slice(0,32):[];
  const youtubeMap=SongClock.warp(isBrown?saved:[]);
  let alignment=local?SongClock.warp([]):tape?SongClock.warp(score.audience||[]):youtubeMap;
@@ -34,7 +41,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  const abs=t=>Math.max(0,base+alignment.video(t)+shift);
  const relative=vt=>alignment.score(vt-base-shift);
  const filmTime=t=>source==='film'?abs(t):Math.max(0,score.base+youtubeMap.video(t)+correction);
- const url=t=>'https://www.youtube.com/watch?v='+film.id+'&t='+Math.floor(filmTime(t))+'s';
+ const url=t=>isWind?'https://archive.org/details/'+archive:'https://www.youtube.com/watch?v='+film.id+'&t='+Math.floor(filmTime(t))+'s';
  const src=new URL('https://www.youtube-nocookie.com/embed/'+film.id);
  src.search=new URLSearchParams({playsinline:1,rel:0,autoplay:autoplay?1:0,enablejsapi:1,
   origin:location.origin,start:Math.floor(abs(time))});
@@ -45,8 +52,8 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  const localAudio=local&&file.type.startsWith('audio/');
  const fileUI=localAudio?poster+'<span>Local audio · on this device</span>'+rates+'<audio id="cMedia" preload="metadata"></audio></div>':'<video controls playsinline id="cMedia"></video>';
  const parts=score.parts.map(([bar,name],i)=>'<option value="'+i+'">'+name+' · '+format(chart.start(bar))+'</option>').join('');
- const fine=isBrown?'The opening and both solos use notes estimated from the April 25 recordings. Two other tapes were checked for the same pitch within 0.1 seconds. Both guitarists are audible. Dotted frets mark weaker estimates. Other sections show chord shapes.':'The chord shapes and reconstructed solo use the Buffalo study’s timing. The film cue is approximate.';
- openPanel('Grateful Dead · '+film.venue+' · '+film.date,title,`
+ const fine=isWind?'This estimated vocal follows Paul Hoffman at Ardmore. The guide follows the lower part during the closing harmony.':isBrown?'The opening and both solos use notes estimated from the April 25 recordings. Two other tapes were checked for the same pitch within 0.1 seconds. Both guitarists are audible. Dotted frets mark weaker estimates. Other sections show chord shapes.':'The chord shapes and reconstructed solo use the Buffalo study’s timing. The film cue is approximate.';
+ openPanel((isWind?'Paul Hoffman':'Grateful Dead')+' · '+film.venue+' · '+film.date,title,`
  ${isBrown?`<button id="matchTools" aria-expanded="false" aria-controls="cNudge">${icon('lines')}<span id="matchLabel">Match film</span></button>`:''}
  <div class="concertGrid">
   <div class="cCinema" id="cScreen">
@@ -68,7 +75,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
     <button type="button" id="cPlay" aria-label="Play concert" disabled>${icon('play')}</button>
     <span id="cTime"></span>
     <input id="cSeek" type="range" min="0" max="${score.end}" step=".01" aria-label="Seek in concert">
-    <span id="cEndTime">${format(score.end)}</span>
+    <span id="cEndTime">${format(Math.round(score.end))}</span>
    </div>
    <div class="cRow cToolbar">
     <select id="cSection" aria-label="Jump to concert section">${parts}</select>
@@ -78,24 +85,24 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
     <button id="cLoop" aria-label="Loop bar" aria-pressed="false">${icon('loop')}<span>Loop bar</span></button>
    </div>
   </div>
-  ${isBrown?`<div id="leadGuide">
-   <span id="leadInfo"><b>Lead estimate</b> <span id="reviewHint"><span class="reviewKey">Dotted frets</span> are less certain</span><span id="pitchEvidence" hidden></span></span>
+  ${inspect?`<div id="leadGuide">
+   <span id="leadInfo"><b>${isWind?'Vocal estimate':'Lead estimate'}</b> <span id="reviewHint"><span class="reviewKey">Dotted frets</span> are less certain</span><span id="pitchEvidence" hidden></span></span>
    <div id="leadSteps" role="group" aria-label="Inspect lead notes">
     <button id="prevPitch" aria-label="Previous note" title="Previous note">${icon('previous')}</button>
     <button id="hearPitch">${icon('speaker')}Hear note</button>
     <button id="nextPitch" aria-label="Next note" title="Next note">${icon('next')}</button>
    </div>
-   <span id="chordInfo" hidden><b>Rhythm guide</b> Suggested chord shapes</span>
-   <button id="jumpLead" hidden>Go to solo ${icon('right')}</button>
+   <span id="chordInfo" hidden><b>Rhythm guide</b> ${isWind?'No vocal here':'Suggested chord shapes'}</span>
+   <button id="jumpLead" hidden>${isWind?'Go to singing':'Go to solo'} ${icon('right')}</button>
   </div>`:''}
   <div class="cMusic"><div id="cTab" aria-label="Interactive concert tab"></div></div>
  </div>
  <div class="cRow cBottom">
   <span id="cState" role="status">${source==='film'?'Connecting to YouTube…':'Loading…'}</span>
-  <button id="cSwitch">${source==='film'?icon('speaker')+'Concert audio':icon('film')+'Concert film'}</button>
+  <button id="cSwitch" ${isWind&&tape?'hidden':''}>${isWind||source==='film'?icon('speaker')+'Concert audio':icon('film')+'Concert film'}</button>
   ${picker}
   <button id="cTiming" aria-expanded="false" aria-controls="cNudge">${icon('metro')}Timing</button>
-  <a id="filmSource" href="${url(time)}" target="_blank" rel="noopener">YouTube ${icon('link')}</a>
+  <a id="filmSource" href="${url(time)}" target="_blank" rel="noopener">${isWind?'Archive':'YouTube'} ${icon('link')}</a>
   <button id="resumeLesson">${back}</button>
  </div>
  <div id="cNudge" hidden>
@@ -110,8 +117,8 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   <input type="range" id="cShift" aria-label="Timing offset in seconds" min="-15" max="15" step=".1">
   <p id="cSaved">If the tab changes before the band, move it later (+). ${source==='film'?'Timing is saved for this song in this browser.':'This adjustment lasts until you change recordings or close the player.'}</p>
   ${local?'<button id="cAnchor">Set the start of this song here</button>':''}
-  <p>${fine} Fingerings are suggestions. Video via ${film.channel}. Local files stay on your device.</p>
- </div>`,true);
+  <p>${fine} Fingerings are suggestions. ${isWind?'Recording by':'Video via'} ${film.channel}. Local files stay on your device.</p>
+ </div>${isWind?WindReview.controls(local):""}`,true);
  modal.classList.toggle('concert',true);
  if(isBrown)$('dialogBody').insertBefore($('cNudge'),$('dialogBody').querySelector('.concertGrid'));
  const seek=$('cSeek'),section=$('cSection'),tab=$('cTab'),stage=$('cState');
@@ -133,7 +140,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   $('jumpLead').disabled=solo>=to||solo<from;
  }
  let objectURL=null,waitForStart=false;
- $('cSwitch').onclick=()=>showConcert(source==='film',time,source==='film'?'tape':'film');
+ $('cSwitch').onclick=()=>showConcert(source==='film',time,isWind||source==='film'?'tape':'film');
  $('cOpenFile').onclick=()=>$('cFile').click();
  $('cFile').onchange=e=>{
   const selected=e.target.files[0];
@@ -168,26 +175,29 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   btn.innerHTML=icon(active?'pause':'play');
  }
  function drawTab(i){
-  const count=isBrown&&chart.list[i].lead?(tab.clientWidth<760?1:2):
+  const count=isWind?1:isBrown&&chart.list[i].lead?(tab.clientWidth<760?1:2):
    tab.clientWidth<490?1:tab.clientWidth<750?2:3;
   const part=chart.list[i].part,first=score.parts[part][0];
   const start=first+Math.floor((i-first)/count)*count;
   displayed=chart.list.slice(start,start+count);
+  tab.innerHTML=tabMarkup(displayed);
+  lastBar=-1;
+ }
+ function tabMarkup(measures){
   const names=['e','B','G','D','A','E'];
   const strings=(cls,fn)=>names.map((name,k)=>'<i class="'+cls+'" style="top:'+k*20+'%">'+fn(name)+'</i>').join('');
   const head='<div class="cLetters">'+strings('cLetter',x=>x)+'</div>';
-  const bars=displayed.map(m=>{
-   const chords=m.changes.map(({t,ch},j)=>'<button data-time="'+t+'" class="cChange" style="left:'+j*50+'%" aria-label="Go to bar '+(m.i+1)+', '+chord(ch)+'">'+chord(ch)+'</button>').join('');
-   const ticks=m.beats.map((t,k)=>'<button data-time="'+t+'" class="cTick" style="left:'+chart.x(m,t)*100+'%" aria-label="Bar '+(m.i+1)+', beat '+(k+1)+'">'+(k+1)+'</button>').join('');
-   const dots=m.groups.map(({t,x,notes},k)=>{
+  const bars=measures.map(m=>{
+   const chords=isWind?'<button class="cChange" data-time="'+m.from+'">'+score.parts[m.part][1]+' · '+format(m.from)+'</button>':m.changes.map(({t,ch},j)=>'<button data-time="'+t+'" class="cChange" style="left:'+j*50+'%" aria-label="Go to bar '+(m.i+1)+', '+chord(ch)+'">'+chord(ch)+'</button>').join('');
+   const ticks=isWind?'':m.beats.map((t,k)=>'<button data-time="'+t+'" class="cTick" style="left:'+chart.x(m,t)*100+'%" aria-label="Bar '+(m.i+1)+', beat '+(k+1)+'">'+(k+1)+'</button>').join('');
+   const dots=m.groups.filter(g=>g.notes.length).map(({t,x,notes},k)=>{
     const label=notes.map(n=>stringNames[n[1]]+' '+n[2]+(n[3]?' '+n[3]:'')).join(', ');
     const frets=notes.map(n=>'<span class="'+(n[3]==='check'?'uncertain':'')+'" style="top:'+(n[1]-1)*20+'%">'+n[2]+'</span>').join('');
     return '<button class="cGroup" aria-label="'+label+'" title="'+label+'" data-time="'+t+'" style="left:'+x*100+'%">'+frets+'</button>';
    }).join('');
    return '<div class="cMeasure" data-bar="'+m.i+'">'+chords+'<small>'+(m.i+1)+'</small><div class="cLines">'+strings('cLine',()=>'')+'<i class="cCursor"></i>'+dots+'</div>'+ticks+'</div>';
   });
-  tab.innerHTML=head+bars.join('');
-  lastBar=-1;
+  return head+bars.join('');
  }
  function drawBoard(current,next){
   const notes=current?.notes||[],guide=current??next,frets=(guide?.notes||[]).filter(n=>n[2]>0).map(n=>n[2]);
@@ -225,19 +235,19 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   const changed=lastBar!==m.i;
   if(changed){
    section.value=m.part;
-   $('cBar').textContent='Bar '+(m.i+1);
+   $('cBar').textContent=isWind?(m.lead?'Line '+(m.i-score.parts[m.part][0]+1):'Rest'):'Bar '+(m.i+1);
    const [lo,hi]=limits();
    $('cPrev').disabled=m.i===0||m.from<=lo;
    $('cNextBar').disabled=m.i===chart.list.length-1||m.to>=hi;
-   $('cMode').textContent=m.lead?(isBrown?'Lead guitar':'Lead tab'):'Chord shape';
-   if(isBrown){
+   $('cMode').textContent=isWind?'Vocal melody':m.lead?(isBrown?'Lead guitar':'Lead tab'):'Chord shape';
+   if(inspect){
     $('leadInfo').hidden=$('leadSteps').hidden=!m.lead;
     $('jumpLead').hidden=$('chordInfo').hidden=m.lead;
    }
-   $('cBeats').innerHTML='<i></i>'.repeat(m.beats.length);
+   $('cBeats').innerHTML=isWind?'':'<i></i>'.repeat(m.beats.length);
    qa('.cMeasure',tab).forEach(b=>b.classList.toggle('active',+b.dataset.bar===m.i));
   }
-  if(changed||lastBeat!==p.beat){
+  if(!isWind&&(changed||lastBeat!==p.beat)){
    $('cChord').textContent=chord(p.chord);
    $('cNext').textContent=p.next?chord(p.next.ch):'—';
    qa('#cBeats i').forEach((dot,i)=>dot.classList.toggle('hit',p.beat===i));
@@ -247,7 +257,13 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
    qa('.cGroup',tab).forEach(b=>b.classList.toggle('hit',+b.dataset.time===p.active?.t));
    drawBoard(p.active,p.upcoming);
    const notes=p.active?.notes||[],n=notes[0];
-   if(isBrown&&m.lead){
+   if(isWind){
+    $('cChord').textContent=n?noteName(n):'—';
+    const next=p.upcoming?.notes[0];
+    $('cNext').textContent=next?noteName(next):'—';
+    if(n&&state===1&&!scrubbing&&$('cGuide').value!=='recording')pluck(n,true);
+   }
+   if(inspect&&m.lead){
     const current=p.active||p.upcoming;
     showEvidence(current?.notes[0]);
     $('hearPitch').disabled=current?.notes.length!==1;
@@ -257,7 +273,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
     $('nextPitch').disabled=idx<0||idx===score.notes.length-1||score.notes[idx+1]?.[0]>=hi;
    }
    $('cPitch').textContent=!n?'Up next':notes.length===1?noteName(n,p.chord):chord(p.chord);
-   $('cFret').textContent=!n?(isBrown&&m.lead&&p.upcoming?.notes.length===1?noteName(p.upcoming.notes[0]):chord(p.chord)):notes.length===1?
+   $('cFret').textContent=!n?(inspect&&m.lead&&p.upcoming?.notes.length===1?noteName(p.upcoming.notes[0]):isWind?'Rest':chord(p.chord)):notes.length===1?
     stringNames[n[1]]+' · fret '+n[2]+(n[3]==='check'?' · unsure':n[3]?' · '+n[3]:''):
     [6,5,4,3,2,1].map(s=>notes.find(n=>n[1]===s)?.[2]??'×').join('  ');
   }
@@ -268,7 +284,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   if(refresh||changed||lastSecond!==Math.floor(time)){
    lastSecond=Math.floor(time);
    $('cTime').textContent=format(time);
-   seek.setAttribute('aria-valuetext',format(time)+', '+score.parts[m.part][1]+', bar '+(m.i+1));
+   seek.setAttribute('aria-valuetext',format(time)+', '+score.parts[m.part][1]+(isWind?', '+$('cBar').textContent:', bar '+(m.i+1)));
    updateFilmLinks();
   }
  }
@@ -289,7 +305,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   pending={t,sent:0};
   draw(t);
   if(ready)sendSeek(t);
-  else if(!failed)status('Cue selected · waiting for YouTube');
+  else if(!failed)status(media?'Cue selected · loading recording':'Cue selected · waiting for YouTube');
  }
  function readClock(){
   if(!ready||closed||scrubbing||failed||state===-1||state===5||state===3)return;
@@ -384,7 +400,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   const b=e.target.closest('[data-time]');
   if(b){
    jump(+b.dataset.time);
-   if(isBrown&&state!==1&&state!==3&&b.classList.contains('cGroup'))previewNote();
+   if(inspect&&state!==1&&state!==3&&b.classList.contains('cGroup'))previewNote();
    return;
   }
   const measure=e.target.closest('[data-bar]');
@@ -432,12 +448,19 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   profile.filmMatch={id:film.id,points:alignment.pairs};profile.filmOffset=0;
   return save();
  }
- if(isBrown){
-  $('matchTools').onclick=$('cTiming').onclick;
+ if(inspect){
   $('hearPitch').onclick=previewNote;
   $('prevPitch').onclick=()=>stepNote(-1);
   $('nextPitch').onclick=()=>stepNote(1);
-  $('jumpLead').onclick=()=>jump(solo);
+  $('jumpLead').onclick=()=>jump(isWind?(chart.list.find(m=>m.from>time&&m.lead)?.from??solo):solo);
+ }
+ if(isWind){
+  for(const [id,label] of [['cPrev','Previous line'],['cNextBar','Next line'],['cLoop','Loop line']])$(id).setAttribute('aria-label',label);
+  $('cLoop').querySelector('span').textContent='Loop line';
+  WindReview.mount({media,chart,tabMarkup,score,now:()=>time,jump,halt,previewNote});
+ }
+ if(isBrown){
+  $('matchTools').onclick=$('cTiming').onclick;
   matcher=FilmSync.setup({local,tape,file,
    getTime:()=>ready&&!failed&&[1,2].includes(state)?player.getCurrentTime():null,
    playing:()=>ready&&!failed&&state===1,
@@ -505,7 +528,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   };
   media.onloadedmetadata=()=>{
    if(closed)return;
-   if(local&&!isBrown&&media.duration>score.base+score.end)base=score.base;
+   if(local&&!isBrown&&!isWind&&media.duration>score.base+score.end)base=score.base;
    ready=true;$('cPlay').disabled=false;
    media.currentTime=abs(time)<media.duration?abs(time):0;
    if(isBrown&&local){expose(true);matcher.run()}

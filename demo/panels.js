@@ -17,8 +17,8 @@ function instructorPanel(){
  <p>Try a chapter in Watch, then loop a related phrase on guitar. Students can test their ear and move a phrase to a new position. Every chapter links to its creator’s original video.</p>
  <div class="walk">
  <h3>Try the opening in 30 seconds</h3>
- <p>Play both takes and pick A to hear a common mistake. Listen again, then pick B. Choose fret ${isBrown?'17':'12'} to play with the band. This walkthrough leaves your progress untouched.</p>
- <button class="cta" id="startDemo">${icon('ear')}${isBrown?'Try Two ways home':'Try the opening rake'}</button>
+ <p>Play both takes and pick A to hear a common mistake. Listen again, then pick B. Choose ${sections[0].opts[sections[0].answer].toLowerCase()} to play along. This walkthrough leaves your progress untouched.</p>
+ <button class="cta" id="startDemo">${icon('ear')}Try ${sections[0].title}</button>
  </div>
  <h3>Make this phrase yours</h3>
  <p>Preview your name and teaching cue on “${s.title}.” Edits stay in this browser.</p>
@@ -43,6 +43,18 @@ function instructorPanel(){
 }
 $('instructors').onclick=instructorPanel;
 function showCredits(){
+ if(isWind){
+  openPanel('Recording notes','Against the Wind · Ardmore ’26',`
+   <p>Written by Bob Seger. Paul Hoffman sings and plays guitar with Andy Dunnigan on dobro at Ardmore Music Hall, Pennsylvania, April 8, 2026. Keith Litzenberger recorded and transferred the show.</p>
+   <p>Listen for the singer’s phrasing. The tab estimates ${scoreData.notes.length} notes from the separated vocal in ${bars.length} lines. Dotted frets mark the ${notes.filter(n=>n[3]==='check').length} estimates most worth checking, including the lower voice in the closing harmony.</p>
+   <p>The study skips the introduction, instrumental break and applause. The guitar and muted rhythm are synthesized on your device. Concert audio follows track 21 from the Archive in real time.</p>
+   <div class="refs"><a href="https://archive.org/details/${WindLesson.archive}" target="_blank" rel="noopener">Live Music Archive ${icon('link')}</a></div>
+   <p class="fine">Noncommercial educational demo. The song and recording belong to their respective owners.</p>
+   <div class="actions"><button class="cta" id="creditFilm">Concert audio</button><button id="watchRefs" class="subBtn">Lesson sources</button></div>`);
+  $('creditFilm').onclick=()=>showConcert();
+  $('watchRefs').onclick=()=>window.videoLesson.credits();
+  return;
+ }
  if(isBrown){
   openPanel('Recording notes','Brown-Eyed Women',`
    <p>Words by Robert Hunter, music by Jerry Garcia. The concert film shows the Grateful Dead at the ${BrownLesson.film.venue} in ${BrownLesson.film.place} on ${BrownLesson.film.date}. Video via the ${BrownLesson.film.channel} YouTube channel.</p>
@@ -80,20 +92,20 @@ function showCredits(){
 $('sources').onclick=showCredits;
 $('help').onclick=()=>{
  openPanel('Lesson guide','Play through the changes',`
- <p>${isBrown?'Amarguitar breaks down the Gorge solo and Marty Music demonstrates E major pentatonic. Choose Concert film to watch the Grateful Dead at the Capitol Theatre here, then return to your place in the lesson.':'This lesson pairs three guitar teachers with the Buffalo performance.'} Chapters start at specific points in the original YouTube videos. Use the timeline to move between them or turn off auto-advance to stop after each one.</p>
+ <p>${isWind?'The Stellar Guitarist and Musician Core teach the accompaniment. Use the melody tab to play the part Hoffman sings.':isBrown?'Amarguitar breaks down the Gorge solo and Marty Music demonstrates E major pentatonic. Choose Concert film to watch the Grateful Dead at the Capitol Theatre here, then return to your place in the lesson.':'This lesson pairs three guitar teachers with the Buffalo performance.'} Chapters start at specific points in the original YouTube videos. Use the timeline to move between them or turn off auto-advance to stop after each one.</p>
  <h3>Follow the concert</h3>
- <p>Choose Concert film and press play. Pick Solo I or Solo II to follow the lead. Tap any fret number or chord to seek the film. Loop bar repeats the selected measure. Use the YouTube gear to slow down. Open Timing for fine adjustments.</p>
+ <p>${isWind?'Concert audio opens the Ardmore performance. Listen with or without the tab guide. Loop a line, adjust timing or select Local file to compare a matching vocal stem. Dotted frets mark less certain estimates. Flag a spot to copy timestamped feedback.':'Choose Concert film and press play. Pick Solo I or Solo II to follow the lead. Tap any fret number or chord to seek the film. Loop bar repeats the selected measure. Use the YouTube gear to slow down. Open Timing for fine adjustments.'}</p>
  ${isBrown?'<p>Try Match film at 1× with the speakers on. Match a second time later in the song to measure drift. Or pick Local film to compare the soundtrack on your device. The arrows beside Hear note pause the film and step through individual notes. Dotted frets mark less certain pitches.</p>':''}
  <h3>Try it on guitar</h3>
- <p>The chord strip plays a separate, slowed-down study of the bars under discussion. Tap a chord to hear its bar. Open the tab to see those notes or choose Practice to test your ear. Return to Watch to pick up where you left off.</p>
+ <p>${isWind?'The note strip shows the opening pitch of each practice line. Tap a note to hear the line.':'The chord strip plays a separate, slowed-down study of the bars under discussion. Tap a chord to hear its bar.'} Open the tab to see those notes or choose Practice to test your ear. Return to Watch to pick up where you left off.</p>
  <p>Edit lets you rearrange chapters or add a timed YouTube link. Your changes stay in this browser.</p>
- <p>${isBrown?'The tab and fretboard follow an original 24-bar study. Your Deal answers can change which three phrases come first and how slowly the practice takes begin.':'Follow two passes through the 18-bar form of “Deal.” Your ear and fretboard answers guide the exercises in Brown-Eyed Women.'}</p>
- <h3>Follow the solo</h3>
- <p>Press play or choose a phrase. Scrub the waveform, step through the bars or tap a fret number to jump there. A tap while paused plays the note. The fretboard shows the current fret in clay and the next one in an outline.</p>
+ <p>${isWind?'The tab and fretboard follow the vocal line. Practice focuses on six places to work on your ear.':isBrown?'The tab and fretboard follow an original 24-bar study. Your Deal answers can change which three phrases come first and how slowly the practice takes begin.':'Follow two passes through the 18-bar form of “Deal.” Your ear and fretboard answers guide the exercises in Brown-Eyed Women.'}</p>
+ <h3>Follow the melody</h3>
+ <p>Press play or choose a phrase. Scrub the waveform, step through the music or tap a fret number to jump there. A tap while paused plays the note. The fretboard shows the current fret in clay and the next one in an outline.</p>
  <h3>Read the tab</h3>
  <p>The high E string is on top. Numbers are frets. <b>h</b> is a hammer-on, <b>p</b> a pull-off, <b>s</b> a slide, <b>b</b> a whole-step bend, <b>½b</b> a half-step bend, <b>r</b> a release and <b>~</b> a sustained or vibrating note. Follow the sound for exact timing.</p>
  <h3>Practice one phrase</h3>
- <p>Use the speed control to slow the track. Loop repeats the selected phrase. Open the speaker menu for solo guitar or backing only. “Try it” starts an ear check, then asks you to move the idea on the neck.</p>
+ <p>Use the speed control to slow the track. Loop repeats the selected phrase. Open the speaker menu to hear just the guitar or practice without the melody. “Try it” starts an ear check, then asks you to move the idea on the neck.</p>
  <h3>Keyboard</h3>
  <p>Space plays or pauses when no control is focused. Left and right skip five seconds in Watch or one note in the tab. L toggles the loop. Escape closes a menu or dialog.</p>
  <hr><h3>On this device</h3>

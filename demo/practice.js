@@ -8,7 +8,7 @@ function enterPractice(i,peek=false,rehearsal=false,plan=null){
  modePage('practice');go(sections[i].start);
  practiceIndex=i;
  const prior=profile.attempts[i];
- const source=isBrown&&!rehearsal?Memory.status(Memory.read('deal'),i):'new';
+ const source=(isBrown||isWind)&&!rehearsal?Memory.status(Memory.path(currentSong).source,i):'new';
  const guided=source==='review'||source==='guided';
  const carry=guided&&!prior;
 
@@ -47,7 +47,8 @@ function showTrial(){
  if(step>=0)content+='<div class="pathLabel"><span>Three-phrase practice</span><small>'+(step+1)+' / 3</small></div>';
  if(ear){
   const prompt=u.easy?(u.wrong?'Listen again. ':'')+s.hint:'Play the reference note, then compare the two short takes.';
-  const from=u.carry?'From Deal · Start with the slower pair. ':u.source==='independent'&&!u.easy&&!profile.attempts[sel]?'You got “'+Memory.deal[sel]+'” unaided in Deal. Try it in E major. ':'';
+  const path=Memory.path(currentSong);
+  const from=u.carry?'From '+path.name+' · Start with the slower pair. ':u.source==='independent'&&!u.easy&&!profile.attempts[sel]?'You got “'+path.lines[sel]+'” unaided in '+path.name+'. Try it in '+path.key+' major. ':'';
   content+='<h2>'+s.ask+'</h2><p class="prCopy" aria-live="polite">'+from+prompt+'</p><div class="soundGrid">'+sample('target','Reference')+[0,1].map(k=>sample((k===u.key?'good':'other')+(u.easy?'-slow':''),'Take '+letter(k),k)).join('')+'</div>';
   content+='<div class="pickLine"><span id="chooseCue" aria-live="polite"></span><div><button class="answer" data-choice="0" disabled>Pick A</button><button class="answer" data-choice="1" disabled>Pick B</button></div></div>';
   if(u.easy)content+='<div class="simpler">'+icon('tip')+'<span>Slower comparison · Just the two notes that matter.</span></div>';
@@ -55,12 +56,15 @@ function showTrial(){
   content+='<div class="correct">'+icon('check')+'<span>Take '+letter(u.key)+'. '+s.detail+'</span></div><h2>'+s.test+'</h2><p class="shape">'+s.line+'</p><div class="options">'+s.opts.map((v,k)=>'<button class="answer" data-fret="'+k+'">'+v+'</button>').join('')+'</div><p class="prCopy" id="fretFeedback" aria-live="polite"></p>';
  }else{
   const current=u.rehearsal?{help:u.neckMiss||u.easy}:profile.attempts[sel],next=u.rehearsal?-1:step>=0?u.plan[step+1]??-1:sections.findIndex((_,i)=>!profile.done.includes(i));
-  content+='<h2>'+s.title+'</h2><p class="prCopy">'+s.win+'</p><div class="shape">'+s.line+'</div><div class="actions"><button class="cta" id="band">'+icon('play')+'Play it with the band</button><button id="again" class="subBtn">Try again</button></div><div class="finishLine">'+(current.help?'You found it with a hint. Try it unaided next time.':'You got both checks without a hint.')+' '+(next!==-1?'<button class="textBtn" id="proceed">Next exercise '+icon('right')+'</button>':u.rehearsal?'':step>=0?'Three-phrase practice complete.':'All six phrases complete.')+'</div>'
+  content+='<h2>'+s.title+'</h2><p class="prCopy">'+s.win+'</p><div class="shape">'+s.line+'</div><div class="actions"><button class="cta" id="band">'+icon('play')+(isWind?'Play with the rhythm':'Play it with the band')+'</button><button id="again" class="subBtn">Try again</button></div><div class="finishLine">'+(current.help?'You found it with a hint. Try it unaided next time.':'You got both checks without a hint.')+' '+(next!==-1?'<button class="textBtn" id="proceed">Next exercise '+icon('right')+'</button>':u.rehearsal?'':step>=0?'Three-phrase practice complete.':'All six phrases complete.')+'</div>'
  }
- if(!u.rehearsal&&!isBrown&&u.stage==='won'){
+ if(!u.rehearsal&&currentSong==='deal'&&u.stage==='won'){
   content+='<div class="handoff"><span>Try this skill in E major.</span><a href="lesson.html?song=brown-eyed-women">Continue to Brown-Eyed Women</a></div>';
  }
- if(!u.rehearsal&&isBrown&&u.stage==='won'&&step===2){
+ if(!u.rehearsal&&isBrown&&u.stage==='won'){
+  content+='<div class="handoff"><span>Follow a voice in G major.</span><a href="lesson.html?song=against-the-wind">Continue to Against the Wind</a></div>';
+ }
+ if(!u.rehearsal&&isWind&&u.stage==='won'){
   content+='<div class="handoff"><span>Ready for another song?</span><a href="./">Return to songbook</a></div>';
  }
  p.innerHTML=content;

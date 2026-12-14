@@ -1,17 +1,17 @@
 'use strict';
 const audio=$('trackAudio'),clip=$('smallAudio'),narrow=matchMedia('(max-width: 620px)');
-const mixes={study:'Full mix',guitar:'Solo guitar',band:'Backing only'};
+const mixes=isWind?{study:'Guitar + rhythm',guitar:'Guitar only',band:'Rhythm only'}:{study:'Full mix',guitar:'Solo guitar',band:'Backing only'};
 const rates=[.5,.65,.75,.85,1];
 let speed=1,mix='study',loop=false,mode='lesson',view='tab',pos=0,sel=0,frame=0,drag=false,rolling=false;
 let page=-1,lastNote=-2,lastChord='',cached=[],lastWave=-1,infoTimer=0,loopBounds=null;
 const groupStarts=[...new Set(notes.map(n=>n[0]))];
 const seek=$('seek');
-if(portable)audio.src=recording("study");
+audio.src=recording("study");
 let latestPlay=0;
 function setPlayback(on){
  if(rolling===on)return;
  rolling=on;$('play').innerHTML=icon(on?'pause':'play');
- $('play').setAttribute('aria-label',on?'Pause solo':'Play solo');
+ $('play').setAttribute('aria-label',(on?'Pause ':'Play ')+(isWind?'melody':'solo'));
 }
 function stopShort(){clip.pause();if(clip.readyState)clip.currentTime=0;qa('.sample.live').forEach(b=>{b.classList.remove('live');b.querySelector('.sampleIcon').innerHTML=icon('play')})}
 function pause(){latestPlay++;audio.pause();setPlayback(false);cancelAnimationFrame(frame)}
@@ -62,7 +62,7 @@ function showCue(){
  c.hidden=false;let s=[];
  if(audio.muted)s.push('Muted');
  if(mix!=='study')s.push(mixes[mix]);
- if(loop)s.push(loopBounds?'Looping bars '+(atBar(loopBounds[0])+1)+'–'+(atBar(loopBounds[1]-.01)+1):'Looping “'+sections[sel].title+'”');
+ if(loop)s.push(loopBounds?(isWind?'Looping lines ':'Looping bars ')+(atBar(loopBounds[0])+1)+'–'+(atBar(loopBounds[1]-.01)+1):'Looping “'+sections[sel].title+'”');
  const label=document.createElement('span');label.textContent=s.join('   ·   ');c.append(label);
  const reset=document.createElement('button');reset.innerHTML=icon('restart')+' Reset player';reset.onclick=resetPlayer;c.append(reset);
 }
@@ -161,7 +161,7 @@ function pluck(n,watchExercise=false){
  o.connect(v);v.connect(ac.destination);if(watchExercise||!audio.muted){v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*(watchExercise?1:audio.volume)+.0001,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+1/h);o.start(t);o.stop(t+1.05)}}
  }catch{}
 }
-const pageWidth=()=>narrow.matches?1:2;
+const pageWidth=()=>narrow.matches||isWind&&$('learn').clientWidth<750?1:2;
 function changePage(dir){
  const n=pageWidth();let target=clamp((Math.floor(atBar(pos)/n)+dir)*n,0,bars.length-n);
  seekTo(bt(target));
@@ -186,7 +186,7 @@ function drawTab(first,total){
   staff.append(bar);
   for(let j=0;j<2;j++){
     const k=bars[i][j+1];if(!k)continue;
-    const name=document.createElement('button');name.className='chord';name.style.left=j?'52%':'4%';name.textContent=chord(k);
+    const name=document.createElement('button');name.className='chord';name.style.left=j?'52%':'4%';name.textContent=isWind?'Line '+(i+1):chord(k);
     name.title='Go to '+name.textContent;name.onclick=()=>seekTo(a+(b-a)*j*.5);bar.append(name);
   }
   const px=staff.clientWidth/total;
@@ -200,9 +200,10 @@ function drawTab(first,total){
   for(const n of group){
     const x=columns[times.indexOf(n[0])];const btn=document.createElement('button');
     btn.className='tabNote';btn.style.left=100*x+'%';btn.style.top=(n[1]-1)*20+'%';btn.textContent=n[2];
+    if(n[3]==='check')btn.classList.add('uncertain');
     if(tech[n[3]]){const sup=document.createElement('sup');sup.textContent=tech[n[3]];btn.append(sup)}
     btn.setAttribute('aria-label',noteLabel(n));btn.title=noteLabel(n);btn.onclick=()=>touchNote(n);
-    bar.append(btn);cached.push({t:n[0],x:(ix+x)/total,btn});
+    bar.append(btn);cached.push({t:n[0],end:n[5],x:(ix+x)/total,btn});
   }
  }
  const cursor=document.createElement('div');cursor.id='cursor';staff.append(cursor);
@@ -222,12 +223,12 @@ function placeCursor(){
  const f=clamp((pos-n.t)/(v.t-n.t||1),0,1);
  $('cursor').style.left=(100*(n.x+f*(v.x-n.x)))+'%';
  const time=map[j].t;
- for(const q of cached)q.btn.classList.toggle('sounding',q.t===time&&pos-q.t<.6)
+ for(const q of cached)q.btn.classList.toggle('sounding',q.t===time&&pos<(q.end??q.t+.6))
 }
 function drawNeck(first,count){
  const area=$('neckSurface');area.replaceChildren();
  const block=notes.filter(n=>n[0]>=bt(first)&&n[0]<bt(first+count)),frets=block.map(n=>n[2]).filter(Boolean);
- const lo=Math.min(...frets),hi=Math.max(...frets),num=Math.max(hi-lo+2,narrow.matches?6:9);
+ const lo=frets.length?Math.min(...frets):1,hi=frets.length?Math.max(...frets):1,num=Math.max(hi-lo+2,narrow.matches?6:9);
  const begin=clamp(Math.floor((hi+lo-num)/2)+1,1,23-num);
  const head=document.createElement('div');head.id='neckInfo';area.append(head);
  const neck=document.createElement('div');neck.className='neck';area.append(neck);
@@ -247,10 +248,10 @@ function drawNeck(first,count){
  }
  const dots=document.createElement('div');dots.id='dots';neck.append(dots);
  area.show=function(id,cc){
-  const curr=notes.filter(n=>n[0]===groupStarts[id]&&n[0]>=bt(first)&&pos-n[0]<.85);
+  const curr=notes.filter(n=>n[0]===groupStarts[id]&&n[0]>=bt(first)&&pos<(n[5]??n[0]+.85));
   const nxt=notes.filter(n=>n[0]===groupStarts[id+1]&&n[0]<bt(first+count));
   const target=curr[0]||nxt[0];
-  head.textContent=chord(cc)+(target?'   ·   '+(curr.length?'':'Next  ')+noteName(target,cc)+'   ·   '+stringNames[target[1]]+' string, fret '+target[2]:'');
+  head.textContent=(isWind?'Vocal melody':chord(cc))+(target?'   ·   '+(curr.length?'':'Next  ')+noteName(target,cc)+'   ·   '+stringNames[target[1]]+' string, fret '+target[2]:'');
   dots.replaceChildren();
   for(const n of [...nxt,...curr]){
     if(nxt.includes(n)&&curr.some(b=>b[1]===n[1]&&b[2]===n[2]))continue;
@@ -269,14 +270,15 @@ function render(){
  if(mode==='practice')return;
  const count=pageWidth(),current=atBar(pos),first=Math.floor(current/count)*count;
  if(first!==page){
-  page=first;lastNote=-2;$('barLabel').textContent=count===1?'Bar '+(first+1):'Bars '+(first+1)+'–'+(first+2);
+  page=first;lastNote=-2;$('barLabel').textContent=count===1?(isWind?'Line ':'Bar ')+(first+1):(isWind?'Lines ':'Bars ')+(first+1)+'–'+(first+2);
   $('barPrev').disabled=first===0;$('barNext').disabled=first+count>=bars.length;
   if(view==='tab')drawTab(first,count);else drawNeck(first,count)
  }
  if(view==='tab'){placeCursor();return}
  const id=groupStarts.findLastIndex(v=>v<=pos+.00001),b=bars[current];
+ const state=isWind&&notes[id]&&pos>=notes[id][5]?'rest'+id:id;
  const cc=b[2]&&pos>=(b[0]+bt(current+1))/2?b[2]:b[1];
- if(id!==lastNote||cc!==lastChord){lastNote=id;lastChord=cc;$('neckSurface').show(id,cc)}
+ if(state!==lastNote||cc!==lastChord){lastNote=state;lastChord=cc;$('neckSurface').show(id,cc)}
 }
 function reflow(){lastWave=-1;page=-1;render();if(mode==='practice')miniWaves()}
 window.addEventListener('resize',reflow);document.fonts.ready.then(reflow);

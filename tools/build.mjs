@@ -12,7 +12,7 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 // Only these sources and reviewed media can enter the Worker. Never recursively
 // copy a checkout, a user's work directory, or even the whole demo directory.
 const files = [
-  'against-the-wind.html', 'vocal-study.css', 'vocal-study.js', 'vocal-chart.mjs', 'hoffman.review.json', 'wind.svg',
+  'against-the-wind.html', 'wind-alias.js', 'wind.js', 'wind-guide.js', 'wind-review.js', 'wind.svg',
   'index.html', 'lesson.html', 'main.css', 'book.css', 'concert.css', 'session.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'player.js', 'practice.js', 'sample-worklet.js',
@@ -38,12 +38,18 @@ writeFileSync('dist/chart.js', '(() => {\n' + read('engine/chart.cjs') + '\nwind
 const hashes = [];
 for (const [song, script, name] of [
   ['deal', 'score', 'SCORE'],
-  ['brown-eyed-women', 'brown-score', 'BROWN_SCORE']
+  ['brown-eyed-women', 'brown-score', 'BROWN_SCORE'],
+  ['against-the-wind', 'wind-score', 'WIND_SCORE']
 ]) {
   const file = 'examples/' + song + '.json';
-  const { duration, bars, notes } = validate(json(file));
-  const { wave, practiceWaves } = json('demo/' + song + '-waves.json');
-  const data = { duration, bars, notes, wave, practiceWaves };
+  const { duration, bars, notes, sections } = validate(json(file));
+  const data = { duration, bars, notes };
+  if (song === 'against-the-wind') {
+    data.sections = sections;
+  } else {
+    const { wave, practiceWaves } = json('demo/' + song + '-waves.json');
+    Object.assign(data, { wave, practiceWaves });
+  }
   writeFileSync('dist/' + script + '.js', 'const ' + name + ' = ' + JSON.stringify(data) + ';\n');
   const out = 'dist/engine/' + song;
   execFileSync(process.execPath, ['bin/riftbook.cjs', 'build', file, '-o', out], { stdio: 'inherit' });
@@ -59,7 +65,7 @@ for (const page of ['index.html', 'lesson.html', 'against-the-wind.html']) {
   }
 }
 
-// The two offline pages have one inline player each. Authorize their exact
+// The offline pages have one inline player each. Authorize their exact
 // scripts, without allowing arbitrary inline scripts or third-party uploads.
 const policy = [
   "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",

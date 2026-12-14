@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f0eee9">
-<meta name="description" content="Learn two Grateful Dead songs on guitar. Compare phrases by ear, follow the tab and take what you learn from one song into the next.">
+<meta name="description" content="Learn guitar with the Grateful Dead and Paul Hoffman. Compare phrases by ear, follow the tab and take what you learn from one song into the next.">
 <title>Songbook · Riftbook</title>
 <link rel="icon" href="pick.svg">
 <link rel="preload" href="fonts/AveriaLibre-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -24,7 +24,7 @@
  </div>
 </header>
 <main class="wrap">
- <div class="shelfHeading"><h1>Songbook</h1><span id="countLabel">2 songs</span></div>
+ <div class="shelfHeading"><h1>Songbook</h1><span id="countLabel">3 songs</span></div>
  <div class="shelf" aria-label="Choose a song">
   <article class="album">
    <a class="poster" href="lesson.html?song=deal" aria-label="Open Deal">
@@ -48,6 +48,17 @@
     <span class="key">E major</span><span class="speed">100 BPM</span>
    </div>
   </article>
+  <article class="album wind">
+   <a class="poster" href="lesson.html?song=against-the-wind" aria-label="Open Against the Wind">
+    <div class="jacket"><div class="gig">ARDMORE <span>✦</span> APR 8, 2026</div><h2>Against<br>the Wind</h2><div class="musician">Paul Hoffman</div></div>
+    <span class="openBook">Open lesson</span>
+   </a>
+   <div class="strip">
+    <button class="preview" data-song="wind" aria-label="Preview Against the Wind study" title="Preview Against the Wind study"></button>
+    <canvas class="miniWave" id="windWave" width="320" height="50" aria-hidden="true"></canvas>
+    <span class="key">G major</span><span class="speed">≈113 BPM</span>
+   </div>
+  </article>
  </div>
  <section class="panel carry" aria-label="Practice across songs">
   <div class="carryText">
@@ -59,7 +70,7 @@
  <section class="build" aria-label="Open source">
   <div>
    <h2>Build your own lesson</h2>
-   <p>Riftbook is an open-source guitar lesson builder from Spellbooks. Turn a melody or your own recording into a page of playable tab. Try the offline player with <a href="engine/deal/">Deal</a> or <a href="engine/brown-eyed-women/">Brown-Eyed Women</a>.</p>
+   <p>Riftbook is an open-source guitar lesson builder from Spellbooks. Turn a melody or your own recording into a page of playable tab. Try the offline player with <a href="engine/deal/">Deal</a>, <a href="engine/brown-eyed-women/">Brown-Eyed Women</a> or <a href="engine/against-the-wind/">Against the Wind</a>.</p>
    <details>
     <summary>Make a lesson with Codex</summary>
     <p>Clone the GitHub repository, open it in Codex with Node.js installed and try this prompt.</p>
@@ -77,6 +88,7 @@
 </dialog>
 <audio id="previewAudio" preload="none" playsinline></audio>
 <div id="toast" role="status" hidden></div>
-<script src="memory.js"></script><script src="score.js"></script><script src="brown-score.js"></script><script src="songbook.js"></script>
+<script src="memory.js"></script><script src="score.js"></script><script src="brown-score.js"></script>
+<script src="wind-score.js"></script><script src="wind.js"></script><script src="wind-guide.js"></script><script src="songbook.js"></script>
 </body>
 </html>

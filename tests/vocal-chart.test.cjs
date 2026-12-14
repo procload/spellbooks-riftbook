@@ -1,53 +1,74 @@
 'use strict';
-const { test } = require('node:test');
+const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const { randomBytes } = require('node:crypto');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const vm = require('node:vm');
+const {validate} = require('../engine/lesson.cjs');
+const concertChart = require('../engine/chart.cjs');
+const Memory = require('../demo/memory.js');
+const Wind = require('../demo/wind.js');
+const {vocalGuide,vocalWave} = require('../demo/wind-guide.js');
+const score = validate(require('../examples/against-the-wind.json'));
+const guide = vocalGuide(score, Wind.sections);
+const chart = concertChart({...guide.concert,hold:true});
 
-const sample = {
-  version: 1, title: 'Exercise', bpm: 100, duration: 12,
-  sections: [{ bar: 0, title: 'Intro' }, { bar: 1, title: 'Sing' }],
-  bars: [[0, '?'], [4, '?'], [8, '?']],
-  notes: [[4, 3, 0, null, null, 4.2], [4.21, 2, 1, 'check', null, 5], [8.1, 1, 5, null, null, 9]]
-};
-
-test('review link authenticates only its own score, without embedding the link or local metadata', async () => {
-  const { seal } = await import('../tools/seal-study.mjs');
-  const { unlock } = await import('../demo/vocal-chart.mjs');
-  const key = randomBytes(32);
-  const link = key.toString('base64url');
-  const payload = seal({ ...sample, extra: 'omitted' }, key);
-  const decoded = await unlock(payload, link);
-  assert.deepEqual(decoded.notes, sample.notes);
-  assert.equal(decoded.extra, undefined);
-  assert.equal(JSON.stringify(payload).includes(link), false);
-  assert.notEqual(seal(sample, key).iv, payload.iv);
-  await assert.rejects(unlock(payload, ''));
-  await assert.rejects(unlock(payload, randomBytes(32).toString('base64url')));
-  await assert.rejects(unlock({ ...payload, iv: randomBytes(12).toString('base64') }, link));
-  assert.throws(() => seal({ ...sample, notes: [[1, 1, 3, null, null, 4.1]] }, key));
-  assert.throws(() => seal({ ...sample, notes: [[1, 1, 8, null, null, 2]] }, key));
-  assert.throws(() => seal({ ...sample, notes: [[1, 2, 1, null, null, 3], [2, 1, 2, null, null, 4]] }, key));
-  const shipped = JSON.parse(readFileSync(join(__dirname, '../demo/hoffman.review.json')));
-  assert.deepEqual(Object.keys(shipped).sort(), ['data', 'iv']);
-  assert.ok(shipped.data.every(chunk => /^[a-zA-Z0-9+/=]{1,96}$/.test(chunk)));
+test('every sung line, attack and release maps back to the same concert time', () => {
+  assert.equal(guide.bars.length, 48);
+  assert.equal(score.notes.length, 374);
+  assert.equal(guide.notes.length, score.notes.length);
+  assert.equal(guide.notes.filter(n=>n[3]==='check').length, 84);
+  assert.equal(chart.list.filter(m=>!m.lead).length, 3);
+  for (const [i,n] of guide.notes.entries()) {
+    const line = guide.bars.findLastIndex(([t])=>t<=n[0]);
+    const original = score.notes[i];
+    assert.ok(Math.abs(n[0]+guide.offsets[line]-original[0])<.001);
+    assert.ok(Math.abs(n[5]+guide.offsets[line]-original[5])<.001);
+    assert.deepEqual(n.slice(1,5), original.slice(1,5));
+    assert.equal(chart.read(original[0]).active.notes[0], original);
+    assert.ok(n[5] <= (guide.notes[i+1]?.[0] ?? guide.duration));
+    assert.ok(n[2]<=5);
+  }
+  assert.ok(guide.duration<score.duration);
+  assert.equal(guide.offsets[0],51.65);
 });
 
-test('vocal lines respect releases, map pitches to the neck and keep the cursor on dense attacks', async () => {
-  const { chart, spacing } = await import('../demo/vocal-chart.mjs');
-  const book = chart(sample);
-  assert.equal(book.at(3.999).events.length, 0);
-  assert.equal(book.at(4).number, 1);
-  assert.equal(book.at(8).number, 2);
-  assert.equal(book.at(8).count, 2);
-  assert.equal(book.active(4).pitch, 'G3');
-  assert.equal(book.active(4.2), undefined);
-  assert.equal(book.active(4.21).pitch, 'C4');
-  assert.equal(book.active(8.1).hz, 440);
-  const pos = spacing(book.lines[1]);
-  assert.ok(pos(4) > 0 && pos(4.21) - pos(4) >= .065);
-  assert.equal(pos(8), 1);
-  for (let i = 400; i < 800; i++) assert.ok(pos(i / 100) < pos((i + 1) / 100));
-  assert.equal(spacing(book.lines[0])(2), .5);
+test('six listening exercises use real targets, different endings and playable sound', () => {
+  assert.equal(Wind.sections.length,6);
+  for (const [i,s] of Wind.sections.entries()) {
+    const line = guide.notes.filter(n=>n[0]>=guide.bars[s.focus][0] && n[0]<guide.bars[s.focus+1][0]);
+    const target = line.slice(...s.slice).at(-1);
+    assert.notEqual([0,64,59,55,50,45,40][target[1]]+target[2],s.other);
+    assert.ok(s.opts[s.answer]);
+    for(const suffix of ['target','good','other','good-slow','other-slow']){
+      const id=i+'-'+suffix;
+      assert.ok(guide.practiceWaves[id].some(Boolean));
+      const url=guide.recording(id);
+      assert.equal(guide.recording(id),url);
+      assert.match(url,/^blob:/);
+      URL.revokeObjectURL(url);
+    }
+  }
+  const sound=mix=>Buffer.from(vocalWave([[.1,55,.3]],.5,mix));
+  const preview=sound('preview');
+  assert.equal(preview.subarray(0,4).toString(),'RIFF');
+  assert.equal(preview.readUInt32LE(40),16000);
+  assert.ok(preview.subarray(44).some(Boolean));
+  assert.ok(!sound('band').equals(sound('guitar')));
+  assert.ok(!sound('study').equals(sound('guitar')));
+});
+
+test('the chapter editor and practice history use the Hoffman lesson independently', () => {
+  const code=readFileSync(join(__dirname,'../demo/chapters.js'),'utf8');
+  const chapters=vm.runInNewContext(code+'\nChapters',{isWind:true,isBrown:false,WindLesson:Wind,URL,URLSearchParams});
+  assert.equal(chapters.defaults.length,6);
+  assert.ok([...chapters.defaults,...chapters.extras].every(chapters.valid));
+  assert.equal(new Set(Object.values(Memory.keys)).size,3);
+  assert.equal(chapters.timeline(chapters.defaults).total,619);
+  const source={attempts:{3:{review:true}}};
+  const route={...Memory.path('wind'),source,name:'Brown-Eyed Women',lines:Memory.fresh};
+  const plan=Memory.plan(source,{},route);
+  assert.equal(plan.first,3);
+  assert.match(plan.message,/Brown-Eyed Women/);
+  assert.match(plan.message,/repeat the open G/);
 });

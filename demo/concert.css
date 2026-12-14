@@ -271,3 +271,37 @@
  .filmOptions{font-size:.84rem;gap:3px 10px}
  .filmOptions #cTryAudio{font-size:.84rem;margin:0;padding:9px 12px}
 }
+
+/* Vocal lines keep the singer’s timing. No chord or beat grid is implied. */
+.wind .tabNote.uncertain{text-decoration:underline dotted 2px var(--clay);text-underline-offset:2px}
+.wind .tabNote.sounding.uncertain{text-decoration-color:var(--cream)}
+.wind .cPoster{background:linear-gradient(85deg,#112817ef,#112817a1 48%,#11281717),url('wind.svg') 84% center/cover}
+.wind .cChange{white-space:nowrap;width:auto;left:8px;font-size:.91rem}
+.wind .cMeasure small{display:none}
+.wind .cGroup span{min-width:16px;padding-inline:2px}
+.wind .cBottom{flex-wrap:wrap}
+.wind #cFret{overflow-wrap:anywhere}
+.wind .cLines,.wind .cLetters{height:calc(100% - 66px)}
+.vocalReview{border-top:1px solid var(--line);padding:10px 0}
+.vocalReview summary{cursor:pointer;font-size:.93rem;font-weight:500;padding:9px 0 4px}
+.vocalActions,.vocalReview li{display:flex;align-items:center;gap:10px}
+.vocalActions{justify-content:space-between;flex-wrap:wrap}
+#cGuide,.vocalReview input{border:1px solid var(--stick);color:var(--ink);border-radius:7px;padding:9px;font:400 .9rem var(--body);background:var(--panel)}
+.vocalReview ol{padding:0;margin:8px 0}
+.vocalReview li{margin-block:8px}
+.vocalReview .spot{font-size:.88rem;text-align:left}
+.vocalReview input{min-width:0;flex:1}
+.vocalReview .remove{font-size:1.5rem}
+.vocalReview #copied{white-space:pre-wrap;overflow-wrap:anywhere}
+#modal .vocalReview p{font-size:.9rem;margin-top:9px}
+.vocalLine{display:flex;position:relative;height:178px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffdf8;margin:12px 0;font:400 .84rem var(--mono)}
+.vocalLine .cCursor{display:none}
+@media(min-width:810px){#score{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media(max-width:660px){
+ .vocalReview li{display:grid;grid-template-columns:1fr auto;gap:5px}
+ .vocalReview .remove{grid-column:2;grid-row:1/3}
+ .vocalReview .spot{justify-content:start}
+ .wind .cBottom{display:flex;justify-content:space-between;gap:2px 9px}
+ .wind .cBottom #cState{width:100%}
+ .wind #cSection{padding-right:24px}
+}
