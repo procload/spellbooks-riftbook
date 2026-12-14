@@ -15,8 +15,14 @@ const Memory=(()=>{
   if(a?.review)return 'review';
   if(a?.needsFret)return 'guided';
   if(a?.earOnly)return 'ear';
-  if(p.done?.includes(i))return a?.help?'guided':'independent';
+  // A slower take the page chose is not a hint the learner asked for.
+  if(p.done?.includes(i))return a?.help?'guided':a?.slow?'slow':'independent';
   return 'new';
+ }
+ // A three-phrase practice is finished once each of its phrases has been found since it began.
+ function planDone(dest){
+  const pl=dest?.plan;
+  return !!pl&&Array.isArray(pl.sequence)&&pl.sequence.length>0&&pl.sequence.every(i=>dest.done?.includes(i)&&(dest.attempts?.[i]?.at||0)>=(pl.at||0));
  }
  function path(){return {name:'Deal',lines:deal,source:read('deal'),next,key:'E'}}
  function plan(source,dest,route={name:'Deal',lines:deal,next}){
@@ -35,7 +41,11 @@ const Memory=(()=>{
   let message=from+' '+(needsHelp?'Start with two slow notes, then ':'Now ')+route.next[root]+'.';
   if(root!==sequence[0])message='You’ve already applied “'+route.lines[root]+'” here. Next, '+route.next[sequence[0]]+'.';
   if(sequence.every(i=>here(i)==='independent'))message='All six ear and fretboard checks are complete. Take another pass with just the backing track.';
-  return {active:!!seen.length,root,level,assisted,sequence,from,message,first:sequence[0]};
+  // Once the three phrases are found, say so and point at the next one still open in this song.
+  const finished=planDone(dest),found=dest.done?.length||0,open=[0,1,2,3,4,5].find(i=>!dest.done?.includes(i));
+  const nextOpen=finished&&open!==undefined?open:null;
+  if(finished&&!sequence.every(i=>here(i)==='independent'))message='Three-phrase practice complete. '+found+' of 6 phrases found here.'+(nextOpen!==null?' Next, '+route.next[nextOpen]+'.':' Come back to any of them by ear alone when you like.');
+  return {active:!!seen.length,root,level,assisted,sequence,from,message,first:sequence[0],finished,nextOpen};
  }
  // Six quiet dots: filled once a phrase is found, ringed once it has been tried.
  function dots(p,count=6){
@@ -53,13 +63,20 @@ const Memory=(()=>{
  function resume(p,count=6){
   const last=p.last;
   if(!last||!['tab','practice'].includes(last.view)||!Number.isInteger(last.phrase)||last.phrase<0||last.phrase>=count)return null;
+  // A phrase already found in Practice is not a place to pick up: offer the next one still open.
+  if(last.view==='practice'&&p.done?.includes(last.phrase)){
+   for(let n=1;n<count;n++){const i=(last.phrase+n)%count;if(!p.done.includes(i))return {view:'practice',phrase:i}}
+   return {view:'tab',phrase:last.phrase};
+  }
   return {view:last.view,phrase:last.phrase};
  }
  // The query for a view and phrase. Watch is the plain address. A walkthrough is written as the tab.
- function address({song,view,phrase,make,rehearsal}={}){
+ function address({song,view,phrase,make,rehearsal,plan,chapter}={}){
   const q=new URLSearchParams(),v=rehearsal&&view==='practice'?'tab':view;
   if(song)q.set('song',song);
   if(v==='tab'||v==='practice'){q.set('view',v);q.set('phrase',phrase+1)}
+  else if(Number.isInteger(chapter)&&chapter>0)q.set('chapter',chapter+1);
+  if(plan&&v==='practice')q.set('plan','1');
   if(make)q.set('make','1');
   const text=q.toString();
   return text?'?'+text:'';
@@ -69,6 +86,6 @@ const Memory=(()=>{
   const q=new URLSearchParams(search),v=q.get('view'),n=parseInt(q.get('phrase'),10);
   return {view:v==='tab'||v==='practice'?v:'watch',phrase:Math.min(count-1,Math.max(0,(Number.isFinite(n)?n:1)-1))};
  }
- return {read,keys,deal,fresh,skills,next,status,plan,path,dots,newcomer,resume,address,place}
+ return {read,keys,deal,fresh,skills,next,status,plan,planDone,path,dots,newcomer,resume,address,place}
 })();
 if(typeof module==='object')module.exports=Memory;

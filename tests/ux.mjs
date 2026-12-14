@@ -45,6 +45,11 @@ async function earCheck(v, answer = true) {
   return right;
 }
 const rightFret = page => page.evaluate(() => sections[sel].answer);
+// A tap on a fret only plays it. Choosing it is a second, separate step.
+async function chooseFret(v, k) {
+  await v.click('[data-fret="' + k + '"]');
+  await v.click('#fretChoose');
+}
 
 async function check(name, run) {
   if (only && !name.includes(only)) return;
@@ -146,7 +151,7 @@ await check('first visit: one path through the first phrase, then it steps aside
   await v.click('[data-step="1"]');
   await v.page.waitForFunction(() => audio.playbackRate === .75 && !audio.paused);
   assert.equal(await v.loc('#loop').getAttribute('aria-pressed'), 'true');
-  assert.match(await v.loc('#nowLine').innerText(), /loop.*75%.*First steps/i);
+  assert.match(await v.loc('#nowLine').innerText(), /loop.*75%.*Loop it slowly/i);
   await v.page.waitForFunction(() => profile.path.looped, null, { timeout: 25000 });
   assert.ok(await v.page.evaluate(() => !audio.paused), 'keeps looping until the learner moves on');
   // Steps three and four are the ear check and the neck.
@@ -154,7 +159,7 @@ await check('first visit: one path through the first phrase, then it steps aside
   await v.page.waitForFunction(() => currentView() === 'practice' && audio.paused);
   await earCheck(v);
   assert.equal(await v.loc('#pathSteps [aria-current="step"]').getAttribute('data-step'), '3');
-  await v.click('[data-fret="' + await rightFret(v.page) + '"]');
+  await chooseFret(v, await rightFret(v.page));
   assert.match(await v.loc('#pathTitle').innerText(), /First phrase found/);
   assert.equal(await v.loc('#pathSkip').innerText(), 'Close');
   await v.page.reload();
@@ -182,7 +187,7 @@ await check('first visit: a wrong take does not tick off the ear check', async o
   assert.equal(await v.loc('#pathSteps [aria-current="step"]').getAttribute('data-step'), '0');
   assert.ok(!await v.loc('[data-step="2"]').evaluate(e => e.classList.contains('done')), 'the ear check is still open');
   await earCheck(v);
-  await v.loc('.askNeck').waitFor();
+  await v.loc('.askNeck:not(.start)').waitFor();
   assert.ok(await v.loc('[data-step="2"]').evaluate(e => e.classList.contains('done')), 'done once the right take is picked');
 });
 
@@ -194,7 +199,7 @@ await check('makers: a walkthrough never becomes scored practice on reload', asy
   await v.page.waitForFunction(() => currentView() === 'practice' && trial.rehearsal);
   assert.notEqual(address(v.page).get('view'), 'practice');
   await earCheck(v);
-  await v.click('[data-fret="' + await rightFret(v.page) + '"]');
+  await chooseFret(v, await rightFret(v.page));
   await v.page.reload();
   await v.page.waitForFunction(() => typeof currentView === 'function' && addressReady);
   assert.notEqual(await v.page.evaluate(() => currentView()), 'practice');
@@ -347,7 +352,7 @@ await check('practice: the fretboard question is answered on a neck, with a nudg
   const v = await open('/lesson?song=deal&view=practice&phrase=1', phone);
   await explore(v);
   await earCheck(v);
-  await v.loc('.askNeck').waitFor();
+  await v.loc('.askNeck:not(.start)').waitFor();
   assert.equal(await v.loc('.askNeck .neckString.asked').count(), 1);
   const options = v.loc('.askNeck button.marker.ask');
   assert.equal(await options.count(), 3);
@@ -359,15 +364,27 @@ await check('practice: the fretboard question is answered on a neck, with a nudg
   const answer = await rightFret(v.page);
   const wrong = [0, 1, 2].filter(k => k !== answer);
   const explain = await v.page.evaluate(() => Words.positions(sections[sel].explain));
-  await v.click('[data-fret="' + wrong[0] + '"]');
+  // Trying a fret is not an answer: every fret can be heard before one is chosen.
+  assert.ok(await v.loc('#fretChoose').isDisabled());
+  for (const k of [0, 1, 2]) {
+    await v.click('[data-fret="' + k + '"]');
+    assert.equal(await v.loc('[data-fret="' + k + '"]').getAttribute('aria-pressed'), 'true');
+  }
+  assert.match(await v.loc('#fretChoose').innerText(), /^Choose fret \d+$/);
+  assert.doesNotMatch(await v.loc('#fretFeedback').innerText(), /Not that one/);
+  assert.ok(await v.page.evaluate(() => !profile.attempts[sel]?.needsFret), 'listening leaves no mark');
+  const box = await v.loc('#fretChoose').boundingBox();
+  assert.ok(box.y >= 0 && box.y + box.height <= 844, 'the choose button is on screen once a fret is picked');
+  await chooseFret(v, wrong[0]);
+  assert.ok(await v.loc('#fretChoose').isDisabled(), 'a miss clears the pick');
   const nudge = await v.loc('#fretFeedback').innerText();
   assert.match(nudge, /^Not that one\..*Try another fret\.$/);
   assert.ok(nudge.length < explain.length + 40 && !nudge.includes(explain), 'the first miss is a nudge, not the whole answer');
   assert.ok(await v.loc('.askNeck .neckString.lit').count(), 'the string lights up');
   assert.ok(await v.page.evaluate(() => !profile.done.includes(sel)));
-  await v.click('[data-fret="' + wrong[1] + '"]');
+  await chooseFret(v, wrong[1]);
   assert.ok((await v.loc('#fretFeedback').innerText()).includes(explain), 'the second miss explains');
-  await v.click('[data-fret="' + answer + '"]');
+  await chooseFret(v, answer);
   await v.loc('#band').waitFor();
   assert.ok(await v.page.evaluate(() => profile.done.includes(0)));
   assert.equal(await v.page.evaluate(() => Memory.status(profile, 0)), 'guided');
@@ -384,9 +401,9 @@ await check('wording: no string-and-fret shorthand anywhere in practice', async 
       await v.page.waitForFunction(n => sel === n && trial && trial.stage !== 'move', i);
       assert.doesNotMatch(await v.loc('#practice').innerText(), shorthand, song + ' phrase ' + (i + 1) + ' ear check');
       await earCheck(v);
-      await v.loc('.askNeck').waitFor();
+      await v.loc('.askNeck:not(.start)').waitFor();
       assert.doesNotMatch(await v.loc('#practice').innerText(), shorthand, song + ' phrase ' + (i + 1) + ' neck');
-      await v.click('[data-fret="' + await rightFret(v.page) + '"]');
+      await chooseFret(v, await rightFret(v.page));
       await v.loc('#band').waitFor();
       // The phrase title may be a chord name, such as “The B7 bend”.
       const title = await v.page.evaluate(() => sections[sel].title);
@@ -425,7 +442,7 @@ await check('songbook: resume where you left off, with quiet progress dots', asy
   const v = await open('/lesson?song=deal&view=practice&phrase=1');
   await explore(v);
   await earCheck(v);
-  await v.click('[data-fret="' + await rightFret(v.page) + '"]');
+  await chooseFret(v, await rightFret(v.page));
   await v.loc('#band').waitFor();
   assert.match(await v.loc('#studio').innerText(), /1 of 6 found/);
   assert.equal(await v.loc('#songDots i.found').count(), 1);
@@ -504,7 +521,7 @@ await check('unknown song: says so and offers the songbook', async open => {
 
 // Text against its nearest solid background. Cover art, film frames and the
 // drawn neck keep their own palette and are checked by eye.
-const contrast = () => {
+const contrast = (skip = '.sr,.record,.projection,.poster,.concert,.neck,.askNeck') => {
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
   const parse = s => { const m = s.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
   const behind = el => {
@@ -520,7 +537,7 @@ const contrast = () => {
   for (const el of document.querySelectorAll('body *')) {
     if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) || el.disabled) continue;
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
-    if (el.closest('.sr,.record,.projection,.poster,.concert,.neck,.askNeck')) continue;
+    if (el.closest(skip)) continue;
     const cs = getComputedStyle(el), bg = behind(el);
     if (!bg) continue;
     const a = lum(parse(cs.color)), b = lum(bg), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
@@ -529,6 +546,200 @@ const contrast = () => {
   const page = parse(getComputedStyle(document.body).backgroundColor);
   return { low: [...new Set(low)], page: lum(page), text: lum(parse(getComputedStyle(document.body).color)) };
 };
+
+// Seed stored progress, as a returning learner would have it.
+async function remember(v, key, value) {
+  await v.page.evaluate(([k, x]) => localStorage.setItem(k, JSON.stringify(x)), [key, value]);
+}
+const DEAL = 'riftbook.deal.sessions.v1', BROWN = 'riftbook.brown.sessions.v1';
+
+await check('first visit: every step stays readable on a phone', async open => {
+  for (const size of [phone, smallPhone]) {
+    const v = await open('/lesson?song=deal', size);
+    await v.page.evaluate(() => { profile.path.heard = profile.path.looped = true; save(); firstSteps.refresh(); });
+    await v.click('[data-step="2"]');
+    await v.page.waitForFunction(() => currentView() === 'practice');
+    await earCheck(v);
+    await v.loc('.askNeck:not(.start)').waitFor();
+    assert.equal(await v.loc('#pathSteps [aria-current="step"]').getAttribute('data-step'), '3');
+    const card = await v.loc('#pathCard').boundingBox(), skip = await v.loc('#pathSkip').boundingBox();
+    for (const b of await v.loc('#pathSteps button').all()) {
+      const box = await b.boundingBox();
+      assert.ok(box.x >= card.x && box.x + box.width <= card.x + card.width + .5, 'each step sits inside the card');
+      const apart = box.x + box.width <= skip.x || box.x >= skip.x + skip.width || box.y + box.height <= skip.y || box.y >= skip.y + skip.height;
+      assert.ok(apart, 'no step sits under “Explore on my own”');
+    }
+    const label = v.loc('#pathSteps .current span:not(.sr)');
+    assert.equal(await label.innerText(), 'Find it on the neck');
+    assert.ok(await label.evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth), 'the current step is not cut off');
+    assert.ok(await fits(v.page));
+  }
+  // On a laptop the steps card is not cut off at the top when a step scrolls to the tab.
+  const v = await open('/lesson?song=deal');
+  await v.click('[data-step="0"]');
+  await v.page.waitForFunction(() => !audio.paused && currentView() === 'tab');
+  await v.page.waitForTimeout(400);
+  assert.ok((await v.loc('#pathCard').boundingBox()).y >= -1, 'the whole steps card is in view');
+  assert.ok((await v.loc('.staff').first().boundingBox()).y < 768, 'and so is the tab');
+});
+
+await check('practice: a found phrase has one main action and stays in the song', async open => {
+  const v = await open('/lesson?song=deal&view=practice&phrase=1');
+  await explore(v);
+  await earCheck(v);
+  await chooseFret(v, await rightFret(v.page));
+  await v.loc('#band').waitFor();
+  assert.equal(await v.loc('#practice .cta').count(), 1, 'one main action');
+  assert.match(await v.loc('#proceed').innerText(), /^Next phrase/);
+  assert.equal(await v.loc('#practice .handoff').count(), 0, 'another song is not offered after one phrase');
+  await v.click('#proceed');
+  await v.page.waitForFunction(() => sel === 1 && trial.stage === 'listen');
+  // Once half the song is found, the next song is offered.
+  const half = await open('/');
+  await remember(half, DEAL, { done: [0, 1], attempts: {}, path: { closed: true } });
+  await half.page.goto(origin + '/lesson?song=deal&view=practice&phrase=3');
+  await earCheck(half);
+  await chooseFret(half, await rightFret(half.page));
+  await half.loc('#band').waitFor();
+  assert.match(await half.loc('#practice .handoff').innerText(), /Brown-Eyed Women/);
+  assert.equal(await half.loc('#proceed').getAttribute('data-next'), '3', 'next is the first phrase still open');
+});
+
+await check('three-phrase practice: survives a reload, names a slower take honestly, and the songbook knows when it is done', async open => {
+  const v = await open('/');
+  await remember(v, DEAL, { done: [0], attempts: { 0: { help: true, at: 1 } }, path: { closed: true } });
+  await v.page.reload();
+  assert.match(await v.loc('#nextAction').innerText(), /Practice three phrases/);
+  await v.click('#nextAction');
+  await v.page.waitForFunction(() => typeof trial === 'object' && trial?.plan);
+  const plan = await v.page.evaluate(() => trial.plan);
+  assert.match(await v.loc('.pathLabel').innerText(), /1 \/ 3/);
+  // The page chose the slower pair. Answering it right first time is not a hint.
+  assert.ok(await v.page.evaluate(() => trial.carry && trial.easy));
+  await earCheck(v);
+  await chooseFret(v, await rightFret(v.page));
+  await v.loc('#band').waitFor();
+  assert.equal(await v.page.evaluate(() => Memory.status(profile, sel)), 'slow');
+  assert.match(await v.loc('.finishLine').innerText(), /slower take/);
+  assert.doesNotMatch(await v.loc('.finishLine').innerText(), /hint/i);
+  await v.click('#proceed');
+  await v.page.waitForFunction(n => sel === n && trial.stage === 'listen', plan[1]);
+  assert.equal(address(v.page).get('plan'), '1', 'the practice stays in the address');
+  await v.page.reload();
+  await v.page.waitForFunction(() => typeof currentView === 'function' && addressReady && currentView() === 'practice');
+  assert.equal(await v.page.evaluate(() => sel), plan[1]);
+  assert.match(await v.loc('.pathLabel').innerText(), /2 \/ 3/, 'a reload keeps the place in the three');
+  for (const n of [1, 2]) {
+    await earCheck(v);
+    await chooseFret(v, await rightFret(v.page));
+    await v.loc('#band').waitFor();
+    if (n === 1) { await v.click('#proceed'); await v.page.waitForFunction(k => sel === k && trial.stage === 'listen', plan[2]); }
+  }
+  assert.match(await v.loc('.finishLine').innerText(), /Three-phrase practice complete/);
+  assert.match(await v.loc('#proceed').innerText(), /Next phrase/, 'the rest of this song is still offered');
+  assert.equal(await v.loc('#practice .handoff').count(), 0);
+  const open3 = await v.page.evaluate(() => sections.findIndex((_, i) => !profile.done.includes(i)));
+  await v.page.goto(origin + '/');
+  assert.match(await v.loc('#carryBody').innerText(), /Three-phrase practice complete\. 3 of 6 phrases found here\. Next, /);
+  assert.match(await v.loc('#nextAction').innerText(), /Practice the next phrase/);
+  assert.match(await v.loc('#nextAction').getAttribute('href'), new RegExp('view=practice&phrase=' + (open3 + 1) + '$'));
+  // The cover offers a phrase still open, not the one just found.
+  const cover = v.loc('.album').nth(1);
+  assert.match(await cover.locator('a.poster').getAttribute('href'), new RegExp('view=practice&phrase=(?!' + (plan[2] + 1) + '$)\\d$'));
+  await v.click('#historyBtn');
+  assert.match(await v.loc('.historyList').nth(1).innerText(), /Found by ear, slower take/);
+  await v.page.keyboard.press('Escape');
+  await v.click('#nextAction');
+  await v.page.waitForFunction(k => typeof currentView === 'function' && currentView() === 'practice' && sel === k, open3);
+  assert.equal(await v.loc('.pathLabel').count(), 0, 'the next phrase is not counted as part of the finished three');
+});
+
+await check('practice: a starting shape far from the choices is still drawn', async open => {
+  const v = await open('/lesson?song=brown-eyed-women&view=practice&phrase=1', phone);
+  await earCheck(v);
+  await v.loc('.askNeck:not(.start)').waitFor();
+  assert.ok(await v.loc('.askNeck.start .marker.ghost').count() >= 2, 'the shape has a neck of its own');
+  assert.equal(await v.loc('.askNeck.start button').count(), 0, 'which cannot be mistaken for the question');
+  assert.match(await v.loc('.askNeck.start').getAttribute('aria-label'), /^Starting shape: /);
+  assert.ok(await fits(v.page));
+  // Inlays are smaller than any note marker.
+  const inlay = await v.loc('.askNeck:not(.start) .inlay').first().boundingBox(), mark = await v.loc('.marker.ask').first().boundingBox();
+  assert.ok(inlay.width <= 9 && inlay.width < mark.width / 3);
+});
+
+await check('concert: follows the dark setting, says what each tab is, and leaves the address when closed', async open => {
+  for (const [path, size] of [['/lesson?song=deal&film=solo', desktop], ['/lesson?song=brown-eyed-women&film=1&bar=50', phone]]) {
+    const v = await open(path, { ...size, colorScheme: 'dark' });
+    await v.loc('#cTryAudio').waitFor();
+    assert.ok(await v.loc('#modal').evaluate(e => { const c = getComputedStyle(e).backgroundColor.match(/\d+/g).map(Number); return c[0] + c[1] + c[2] < 150; }), 'the concert view is dark');
+    await v.click('#cShow');
+    await v.loc('#cExercise').waitFor();
+    const seen = await v.page.evaluate(contrast, '.sr,.cInfo,.cCinema,.record,.projection,.poster,main,header,footer');
+    assert.deepEqual(seen.low, [], 'concert text is readable in the dark');
+    assert.deepEqual(await v.loc('.cModes small').allInnerTexts(), ['A short exercise', 'The solo itself', 'A listening question']);
+    await v.page.keyboard.press('Escape');
+    // Closing takes the film out of the address.
+    await v.page.waitForFunction(() => !document.querySelector('#modal').open && !/film=|bar=/.test(location.search));
+    assert.ok(address(v.page).has('song'));
+    await v.page.reload();
+    await v.loc('#watch, #studio').first().waitFor({ state: 'attached' });
+    assert.ok(!await v.loc('#modal').evaluate(e => e.open), 'a reload stays in the lesson');
+  }
+});
+
+await check('guide: opens on the view you are in, with the rest one tap away', async open => {
+  const v = await open('/lesson?song=deal&view=tab&phrase=1');
+  await explore(v);
+  await v.click('#help');
+  assert.equal(await v.loc('#dialogTitle').innerText(), 'Follow the tab');
+  assert.ok(await v.loc('.guideMore details').count() >= 4);
+  assert.equal(await v.loc('.guideMore details[open]').count(), 0);
+  const first = (await v.loc('#dialogBody').innerText()).split('Watch the lesson')[0];
+  assert.doesNotMatch(first, /YouTube|Concert film/, 'the tab guide does not open with other views');
+  assert.ok(await v.loc('.guideMore .guide-keys').isVisible());
+  await v.page.keyboard.press('Escape');
+  await v.click('#practiceMode');
+  await v.click('#help');
+  assert.equal(await v.loc('#dialogTitle').innerText(), 'Practice one phrase');
+  const touch = await open('/lesson?song=deal', phone);
+  await explore(touch);
+  await touch.click('#help');
+  assert.equal(await touch.loc('#dialogTitle').innerText(), 'Watch the lesson');
+  assert.ok(await touch.loc('.guideMore .guide-keys').isHidden(), 'no keyboard shortcuts on a touch screen');
+});
+
+await check('wording: credits, labels and note names speak to the learner', async open => {
+  const v = await open('/lesson?song=deal&view=tab&phrase=1');
+  await explore(v);
+  const credit = v.loc('#studyCredit');
+  assert.doesNotMatch(await credit.locator('summary').innerText(), /performance check/i);
+  assert.match(await credit.locator('details').evaluate(e => e.textContent), /No one has yet checked this against the performance/);
+  assert.match(await v.loc('#songDots').getAttribute('title'), /0 of 6 phrases found/);
+  // The same fret has one name under the same harmony.
+  const names = await v.page.evaluate(() => notes.filter(n => /^[CF]#/.test(bars[atBar(n[0])][1])).map(n => noteName(n, bars[atBar(n[0])][1])));
+  assert.ok(names.includes('E♯') && !names.includes('F'));
+  // The speed button keeps its width, so the waveform beside it does not move.
+  const before = (await v.loc('#seek').boundingBox()).width;
+  await v.page.evaluate(() => changeSpeed(.75));
+  assert.ok(Math.abs((await v.loc('#seek').boundingBox()).width - before) < 1);
+  await v.click('#watchMode');
+  await v.loc('button.cut').nth(2).click();
+  assert.match(await v.loc('#chordLine, .chordLine').first().innerText(), /High E string/);
+});
+
+await check('address: the Watch chapter is kept and can be linked', async open => {
+  const v = await open('/lesson?song=deal');
+  await explore(v);
+  await v.loc('button.cut').nth(3).click();
+  await v.page.waitForFunction(() => new URLSearchParams(location.search).get('chapter') === '4');
+  const linked = await open('/lesson?song=deal&chapter=3');
+  assert.ok(await linked.loc('button.cut').nth(2).getAttribute('aria-current'), 'the linked chapter is selected');
+  await linked.loc('button.cut').first().click();
+  await linked.page.waitForFunction(() => !new URLSearchParams(location.search).has('chapter'));
+  const bad = await open('/lesson?song=deal&chapter=99');
+  assert.ok(await bad.loc('button.cut').first().getAttribute('aria-current'), 'an unknown chapter falls back to the first');
+});
+
 
 for (const scheme of ['light', 'dark']) {
   await check(scheme + ' theme: follows the system setting and keeps text readable', async open => {
@@ -543,12 +754,12 @@ for (const scheme of ['light', 'dark']) {
     assert.deepEqual((await v.page.evaluate(contrast)).low, [], 'ear check');
     const right = await earCheck(v, false);
     await v.click('[data-choice="' + right + '"]');
-    await v.loc('.askNeck').waitFor();
+    await v.loc('.askNeck:not(.start)').waitFor();
     assert.deepEqual((await v.page.evaluate(contrast)).low, [], 'neck question');
     const answer = await rightFret(v.page);
-    await v.click('[data-fret="' + (answer ? 0 : 1) + '"]');
+    await chooseFret(v, answer ? 0 : 1);
     assert.deepEqual((await v.page.evaluate(contrast)).low, [], 'after a miss');
-    await v.click('[data-fret="' + answer + '"]');
+    await chooseFret(v, answer);
     await v.loc('#band').waitFor();
     assert.deepEqual((await v.page.evaluate(contrast)).low, [], 'phrase found');
     // The deck, film frame and neck are dark in both themes.

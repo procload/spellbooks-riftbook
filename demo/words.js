@@ -19,8 +19,8 @@ const Words=(()=>{
   }
   return out;
  }
- const status={new:'Not yet',independent:'Found by ear',guided:'Found with a hint',review:'Worth another listen',ear:'Heard it'};
- const finish=help=>help?'Found with a hint. Come back when you want to try it by ear alone.':'Found by ear, both times.';
+ const status={new:'Not yet',independent:'Found by ear',guided:'Found with a hint',slow:'Found by ear, slower take',review:'Worth another listen',ear:'Heard it'};
+ const finish=(help,slow)=>help?'Found with a hint. Come back when you want to try it by ear alone.':slow?'Found by ear on the slower take. The full phrase is here when you want it.':'Found by ear, both times.';
  return {positions,shape,status,finish};
 })();
 if(typeof module==='object')module.exports=Words;

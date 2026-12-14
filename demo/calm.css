@@ -85,7 +85,9 @@ footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
  #pathSteps button{padding:0 10px 0 5px;min-height:38px;font-size:.85rem;gap:6px}
  #pathSteps button:not(.current) span:not(.sr){display:none}
  #pathSteps button:not(.current){padding:0 5px}
- #pathSkip{font-size:.82rem;min-height:38px}
+ /* The four steps take a row of their own, so the current step's name is never cut off. */
+ #pathSteps{flex:0 0 100%;overflow:visible;flex-wrap:wrap}
+ #pathSkip{font-size:.82rem;min-height:38px;margin-left:auto}
 }
 
 .chordLine small{line-height:1.2}
@@ -93,12 +95,16 @@ footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
 .notice a{color:var(--hot);font-weight:550;margin-left:6px;white-space:nowrap}
 
 /* Dark theme. Follows the system setting. The record deck, film frames, posters
-   and the concert view are already dark, so they keep the light palette's
-   values and only the paper around them changes. */
+   and the concert position map are already dark, so they keep the light palette's
+   values and only the paper around them changes. The concert view's own paper
+   turns dark with the rest, since it is the screen most used in a dim room. */
 @media (prefers-color-scheme:dark){
  html{color-scheme:dark}
  :root{--paper:#0f1812;--panel:#18241c;--ink:#ebe7d8;--moss:#a9b4a3;--stick:#7c8878;--line:#34443a;--clay:#c9572e;--hot:#f0946a;--peach:#5b3524}
- .record,.projection,.poster,.concert,.neck,.askNeck,.sample:first-child{--paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--peach:#f9dcba}
+ .record,.projection,.poster,.cInfo,.cCinema,.neck,.askNeck,.sample:first-child{--paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--peach:#f9dcba}
+ #modal.concert,.bew #modal.concert{--concert-ink:#24503d;--concert-line:#34443a;--c-surface:#1f2c23;--c-active:#4a2d1f;--c-hover:#2a3a2f}
+ .cStep[aria-current=true] b{background:#b5451d}
+ #soundPanel select,#cSection{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 7l5 5 5-5' fill='none' stroke='%23ebe7d8' stroke-width='1.6'/%3E%3C/svg%3E")}
  .record,.projection{box-shadow:0 0 0 1px #2c3b31}
  .overlayText,.sampleIcon,.answer,#toast{color:var(--paper)}
  .answer:disabled{background:#26332a;color:#8f9a8a}

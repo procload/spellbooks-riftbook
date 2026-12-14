@@ -191,6 +191,53 @@ test('a remembered place is used only when it names a real phrase', () => {
     assert.equal(Memory.resume({ last }, 6), null, JSON.stringify(last));
 });
 
+test('a phrase already found in practice is not the place to pick up', () => {
+  // The next phrase still open is offered, wrapping round the song.
+  assert.deepEqual(Memory.resume({ done: [0], last: { view: 'practice', phrase: 0 } }, 6), { view: 'practice', phrase: 1 });
+  assert.deepEqual(Memory.resume({ done: [0, 1, 5], last: { view: 'practice', phrase: 5 } }, 6), { view: 'practice', phrase: 2 });
+  // Reading a found phrase in the tab is still a place to return to.
+  assert.deepEqual(Memory.resume({ done: [1], last: { view: 'tab', phrase: 1 } }, 6), { view: 'tab', phrase: 1 });
+  // With every phrase found, return to the tab instead of restarting an ear check.
+  assert.deepEqual(Memory.resume({ done: [0, 1, 2, 3, 4, 5], last: { view: 'practice', phrase: 3 } }, 6), { view: 'tab', phrase: 3 });
+});
+
+test('a slower take the page chose is not recorded as a hint', () => {
+  const Words = require('../demo/words.js');
+  assert.equal(Memory.status({ done: [2], attempts: { 2: { slow: true } } }, 2), 'slow');
+  assert.equal(Memory.status({ done: [2], attempts: { 2: { help: true, slow: true } } }, 2), 'guided');
+  assert.equal(Words.status.slow, 'Found by ear, slower take');
+  assert.match(Words.finish(false, true), /slower take/);
+  assert.doesNotMatch(Words.finish(false, true), /hint/i);
+  assert.match(Words.finish(true, true), /hint/);
+  // A slower take is not yet "by ear", so the phrase stays in the next three.
+  const source = { done: [0], attempts: { 0: { help: true, at: 1 } } };
+  assert.ok(Memory.plan(source, { done: [0], attempts: { 0: { slow: true, at: 2 } } }).sequence.includes(0));
+});
+
+test('a finished three-phrase practice is acknowledged and points to the next open phrase', () => {
+  const source = { done: [0], attempts: { 0: { help: true, at: 1 } } };
+  const during = { plan: { sequence: [0, 3, 5], at: 10 }, done: [0], attempts: { 0: { at: 11 } } };
+  assert.equal(Memory.planDone(during), false);
+  assert.equal(Memory.plan(source, during).nextOpen, null);
+  const after = { plan: { sequence: [0, 3, 5], at: 10 }, done: [0, 3, 5], attempts: { 0: { slow: true, at: 11 }, 3: { at: 12 }, 5: { at: 13 } } };
+  assert.equal(Memory.planDone(after), true);
+  const plan = Memory.plan(source, after);
+  assert.equal(plan.finished, true);
+  assert.equal(plan.nextOpen, 1);
+  assert.match(plan.message, /^Three-phrase practice complete\. 3 of 6 phrases found here\. Next, bend F♯/);
+  // Phrases found before the practice began do not finish it.
+  assert.equal(Memory.planDone({ plan: { sequence: [0, 3, 5], at: 10 }, done: [0, 3, 5], attempts: { 0: { at: 2 }, 3: { at: 12 }, 5: { at: 13 } } }), false);
+  for (const bad of [undefined, {}, { plan: {} }, { plan: { sequence: [] } }, { plan: { sequence: 'abc' } }]) assert.equal(Memory.planDone(bad), false);
+});
+
+test('the address keeps a three-phrase practice and a Watch chapter', () => {
+  assert.equal(Memory.address({ song: 'brown-eyed-women', view: 'practice', phrase: 3, plan: true }), '?song=brown-eyed-women&view=practice&phrase=4&plan=1');
+  assert.equal(Memory.address({ song: 'brown-eyed-women', view: 'tab', phrase: 3, plan: true }), '?song=brown-eyed-women&view=tab&phrase=4');
+  assert.equal(Memory.address({ song: 'deal', view: 'watch', phrase: 0, chapter: 2 }), '?song=deal&chapter=3');
+  assert.equal(Memory.address({ song: 'deal', view: 'watch', phrase: 0, chapter: 0 }), '?song=deal');
+  assert.equal(Memory.address({ song: 'deal', view: 'tab', phrase: 0, chapter: 2 }), '?song=deal&view=tab&phrase=1');
+});
+
 test('the address names the song, view and phrase, and reads back the same place', () => {
   assert.equal(Memory.address({ song: 'deal', view: 'watch', phrase: 3 }), '?song=deal');
   assert.equal(Memory.address({ view: 'watch', phrase: 0 }), '');

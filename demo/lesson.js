@@ -59,7 +59,8 @@ const locate=t=>Math.max(0,sections.findLastIndex(s=>s.start<=t+.00001));
 const atBar=t=>Math.max(0,bars.findLastIndex(b=>b[0]<=t+.00001));
 const noteName=(n,c='')=>{
  const x=(tuning[n[1]]+(n[4]??n[2]))%12;
- return x===5&&c==='C#7'?'E♯':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][x];
+ // Over C♯ and F♯ harmony this fret is the leading tone, E♯, rather than F.
+ return x===5&&/^[CF]#/.test(c)?'E♯':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][x];
 };
 const portable=window.RIFT_COPY;
 const recording=name=>portable?portable.sounds[name]:songAudio+name+'.mp3';

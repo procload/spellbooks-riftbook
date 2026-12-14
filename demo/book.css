@@ -41,7 +41,7 @@
 .historyList small{font:400 .84rem var(--mono);color:var(--moss)}
 .historyList a{min-height:42px;text-decoration:none;border-top:1px solid var(--line);gap:12px}
 .historyList a span{font-weight:450}
-.historyList .state-independent,.historyList .state-guided,.historyList .state-ear{color:#1d5a37}
+.historyList .state-independent,.historyList .state-guided,.historyList .state-slow,.historyList .state-ear{color:#1d5a37}
 .historyList .state-review{color:var(--ink)}
 @media(min-width:761px){
  .poster{aspect-ratio:1.47}

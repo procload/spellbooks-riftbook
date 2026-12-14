@@ -20,11 +20,13 @@ window.firstSteps=(()=>{
  const current=()=>steps.findIndex(s=>!done(s.key));
  function toTab(){
   if(!$('watch').hidden)window.videoLesson.leave();
-  resetPlayer();enterLesson();setView('tab');go(sections[first].start);$('learn').scrollIntoView({block:'nearest'});
+  resetPlayer();enterLesson();setView('tab');go(sections[first].start);
+  // Keep the whole steps card in view above the tab, not cut off at its top edge.
+  card.scrollIntoView({block:'start'});
  }
  const run=[
   ()=>{toTab();listening=true;play()},
-  ()=>{toTab();changeSpeed(.75);setLoop(true,[sections[first].start,sections[first].end],'First steps');wraps=0;play()},
+  ()=>{toTab();changeSpeed(.75);setLoop(true,[sections[first].start,sections[first].end],'Loop it slowly');wraps=0;play()},
   ()=>{if(!$('watch').hidden)window.videoLesson.leave();resetPlayer();enterPractice(first,true)},
   ()=>{if(!$('watch').hidden)window.videoLesson.leave();if(mode!=='practice'||sel!==first){resetPlayer();enterPractice(first,true)}}
  ];
@@ -44,7 +46,7 @@ window.firstSteps=(()=>{
   if(!active)return;
   if(listening&&pos>=sections[first].end-.03){listening=false;pause();go(sections[first].start);mark('heard')}
  }
- function wrapped(){if(active&&loopSource==='First steps'&&++wraps>=1)mark('looped')}
+ function wrapped(){if(active&&loopSource==='Loop it slowly'&&++wraps>=1)mark('looped')}
  function close(){active=false;state.closed=true;save();draw()}
  $('pathSkip').onclick=close;
  audio.addEventListener('pause',()=>{listening=false});
