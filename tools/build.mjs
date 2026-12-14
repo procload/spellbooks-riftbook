@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../engine/lesson.cjs';
+import { inlinePlayer } from './inline-player.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const read = file => readFileSync(file, 'utf8');
@@ -53,7 +54,7 @@ for (const [song, script, name] of [
   writeFileSync('dist/' + script + '.js', 'const ' + name + ' = ' + JSON.stringify(data) + ';\n');
   const out = 'dist/engine/' + song;
   execFileSync(process.execPath, ['bin/riftbook.cjs', 'build', file, '-o', out], { stdio: 'inherit' });
-  const inline = read(out + '/index.html').match(/<script>([\s\S]+)<\/script>/)[1];
+  const inline = inlinePlayer(read(out + '/index.html'));
   hashes.push("'sha256-" + hash(inline, 'base64') + "'");
 }
 

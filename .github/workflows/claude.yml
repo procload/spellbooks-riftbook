@@ -8,7 +8,7 @@ on:
 permissions: {}
 
 jobs:
-  review:
+  eligibility:
     if: >-
       github.repository == 'procload/spellbooks-riftbook' &&
       github.ref == 'refs/heads/main' &&
@@ -19,13 +19,12 @@ jobs:
       github.event.comment.user.id == github.event.repository.owner.id &&
       (github.event.comment.body == '@claude' || startsWith(github.event.comment.body, '@claude '))
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 2
     permissions:
-      contents: read
       pull-requests: read
     outputs:
+      base: ${{ steps.pr.outputs.base }}
       head: ${{ steps.pr.outputs.head }}
-      result: ${{ steps.claude.outputs.structured_output }}
     steps:
       # issue_comment omits the head repository. Check it before passing the Claude token.
       - name: Identify an open same-repository PR to main
@@ -40,25 +39,36 @@ jobs:
                           .head.repo.id != null and .head.repo.id == .base.repo.id)
                    | "base=\(.base.sha)\nhead=\(.head.sha)"' >> "$GITHUB_OUTPUT"
 
+  review:
+    needs: eligibility
+    if: needs.eligibility.outputs.head && github.triggering_actor == 'procload'
+    environment:
+      name: claude-review
+      deployment: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      result: ${{ steps.claude.outputs.structured_output }}
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.pr.outputs.head
         with:
-          ref: ${{ steps.pr.outputs.base }}
+          ref: ${{ needs.eligibility.outputs.base }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Read changes as a patch without checking out or running PR code
-        if: steps.pr.outputs.head
         env:
-          BASE_SHA: ${{ steps.pr.outputs.base }}
-          HEAD_SHA: ${{ steps.pr.outputs.head }}
+          BASE_SHA: ${{ needs.eligibility.outputs.base }}
+          HEAD_SHA: ${{ needs.eligibility.outputs.head }}
         run: |
           git diff --no-ext-diff --no-textconv "$BASE_SHA...$HEAD_SHA" -- > review.patch
           jq -r '.comment.body' "$GITHUB_EVENT_PATH" > review-request.txt
 
       - name: Review the patch with read-only tools
         id: claude
-        if: steps.pr.outputs.head
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           github_token: ${{ github.token }}
@@ -81,8 +91,8 @@ jobs:
 
   # Only this job can comment. It has no checkout, Claude credential or model tools.
   comment:
-    needs: review
-    if: needs.review.outputs.head
+    needs: [eligibility, review]
+    if: needs.eligibility.outputs.head && github.triggering_actor == 'procload'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -92,7 +102,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.issue.number }}
-          HEAD_SHA: ${{ needs.review.outputs.head }}
+          HEAD_SHA: ${{ needs.eligibility.outputs.head }}
           RESULT: ${{ needs.review.outputs.result }}
         run: |
           body=$(jq -ner 'env.RESULT | fromjson | .review |

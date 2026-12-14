@@ -13,6 +13,23 @@ const scores = require('../demo/concert-score.js');
 const assets = require('../demo/assets.json');
 const read = file => readFileSync(path.join(__dirname, '../demo/', file), 'utf8');
 
+test('the CSP hash input is one unmodified inline player', async () => {
+  const { inlinePlayer } = await import('../tools/inline-player.mjs');
+  const body = '\n  play();\n';
+  const player = '<ScRiPt>' + body + '</SCRIPT>';
+  assert.equal(inlinePlayer('<body>' + player + '</body>'), body);
+  for (const html of ['', player + player, '<script> </script>', '<script>play()',
+    '<script src="other.js">play()</script>', player + '<SCRIPT src="other.js"></SCRIPT>']) {
+    assert.throws(() => inlinePlayer(html), /exactly one inline/);
+  }
+});
+
+test('Brown-Eyed Women short bars use two beats and display the chord without the length marker', () => {
+  const short = scores.brown.bars.filter(([beats]) => beats.length === 2);
+  assert.equal(short.length, 14);
+  for (const [, chord] of short) assert.equal(chord, 'A');
+});
+
 test('the reviewed media set is intact and contains only synthesized clips, fonts, art and one index', () => {
   const expected = ['deal.webp', 'cabin.webp', 'pick.svg', 'capitol.bin',
     'fonts/AveriaLibre-Regular.ttf', 'fonts/AveriaLibre-OFL.txt', 'fonts/Rubik-VariableFont_wght.ttf',

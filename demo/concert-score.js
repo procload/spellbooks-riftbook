@@ -59,8 +59,9 @@ const ConcertScores=(()=>{
  function part(name,form){
   brown.parts.push([brown.bars.length,name]);
   for(const token of form.split(' ')){
-   const [one,two]=token.replace('*','').split('/');
-   const n=token.endsWith('*')?2:4;
+   const short=token.endsWith('*');
+   const [one,two]=(short?token.slice(0,-1):token).split('/');
+   const n=short?2:4;
    brown.bars.push([pulses.slice(beat,beat+n),one,two]);
    beat+=n;
   }
