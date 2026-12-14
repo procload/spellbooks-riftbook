@@ -1,7 +1,11 @@
 {
-  "version": "0.0.0-fixture.1",
-  "source": "riftbook-fixture",
+  "schemaVersion": 1,
+  "contentVersion": "0.1.0",
+  "commit": "a0c07a16b6ec2124fe9e37ebb94a8fda913293fa",
   "files": {
-    "tokens.css": "27162783c870cc2d9e0d2c95a5cdcb7722db4aabf55fdbf766533ccfa2cca969"
+    "web/tokens.css": {
+      "sha256": "27162783c870cc2d9e0d2c95a5cdcb7722db4aabf55fdbf766533ccfa2cca969",
+      "bytes": 73
+    }
   }
 }

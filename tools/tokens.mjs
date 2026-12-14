@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +26,18 @@ function selectTokens(css) {
   return `:root{--foundation-cream:${cream};--foundation-radius-lg:${radius}}`;
 }
 
+const stylesheet = 'web/tokens.css';
+function checkContents(dir, names) {
+  if (!lstatSync(dir).isDirectory()) throw Error('Expected a token directory');
+  const entries = readdirSync(dir);
+  if (entries.length !== names.length || entries.some(name => !names.includes(name))) {
+    throw Error('Expected only manifest.json and web/tokens.css');
+  }
+}
+
 export function readTokens(dir = vendor, expected) {
+  checkContents(dir, ['manifest.json', 'web']);
+  checkContents(join(dir, 'web'), ['tokens.css']);
   function read(file) {
     const path = join(dir, file);
     if (!lstatSync(path).isFile()) throw Error('Expected a regular file: ' + file);
@@ -35,44 +46,39 @@ export function readTokens(dir = vendor, expected) {
   const manifest = read('manifest.json');
   if (expected !== undefined && hash(manifest) !== expected) throw Error('Manifest checksum mismatch');
   const data = JSON.parse(manifest);
-  const { version, source, files } = data;
-  if (Object.keys(data).length !== 3 ||
-      typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version) ||
-      typeof source !== 'string' || !/^[\w.-]+(?:\/[\w.-]+)?(?:@[\w.-]+)?$/.test(source) ||
-      !files || !Object.hasOwn(files, 'tokens.css') ||
-      Object.keys(files).some(name => !['tokens.css', 'typography.css'].includes(name))) {
-    throw Error('Invalid token manifest');
+  const { schemaVersion, contentVersion, commit, files } = data;
+  const entry = files?.[stylesheet];
+  if (Object.keys(data).length !== 4 || schemaVersion !== 1 ||
+      typeof contentVersion !== 'string' || !/^\d+\.\d+\.\d+$/.test(contentVersion) ||
+      typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit) ||
+      !entry || Object.keys(files).length !== 1 || Object.keys(entry).length !== 2 ||
+      !Number.isSafeInteger(entry.bytes) || entry.bytes <= 0 || typeof entry.sha256 !== 'string') {
+    throw Error('Invalid v1 token manifest');
   }
-  const tokens = read('tokens.css');
-  if (hash(tokens) !== files['tokens.css']) throw Error('tokens.css checksum mismatch');
-  // Typography is optional upstream. Verify its digest on import only, since
-  // it stays outside the public checkout and the site uses its own typefaces.
-  if (Object.hasOwn(files, 'typography.css') &&
-      (typeof files['typography.css'] !== 'string' || !/^[a-f0-9]{64}$/.test(files['typography.css']) ||
-        (expected !== undefined && hash(read('typography.css')) !== files['typography.css']))) {
-    throw Error('typography.css checksum mismatch');
-  }
-  return { version, source, manifest, tokens, css: selectTokens(tokens.toString()) };
+  const tokens = read(stylesheet);
+  if (tokens.length !== entry.bytes) throw Error('tokens.css byte count mismatch');
+  if (hash(tokens) !== entry.sha256) throw Error('tokens.css checksum mismatch');
+  return { contentVersion, commit, manifest, tokens, css: selectTokens(tokens.toString()) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command, dir, digest, ...extra] = process.argv.slice(2);
   if (command === 'update' && dir && digest && !extra.length) {
     const { manifest, tokens } = readTokens(dir, digest);
-    for (const path of [dirname(vendor), vendor]) {
+    for (const path of [dirname(vendor), vendor, join(vendor, 'web')]) {
       const stat = lstatSync(path, { throwIfNoEntry: false });
       if (!stat) mkdirSync(path);
       else if (!stat.isDirectory()) throw Error('Expected a vendor directory');
     }
-    for (const file of ['tokens.css', 'manifest.json']) {
+    for (const file of [stylesheet, 'manifest.json']) {
       const stat = lstatSync(join(vendor, file), { throwIfNoEntry: false });
       if (stat && !stat.isFile()) throw Error('Expected a regular file: ' + file);
     }
-    writeFileSync(join(vendor, 'tokens.css'), tokens);
+    writeFileSync(join(vendor, stylesheet), tokens);
     writeFileSync(join(vendor, 'manifest.json'), manifest);
   } else if (command !== 'check' || dir !== undefined) {
     throw Error('Usage: node tools/tokens.mjs check | update <release-dir> <manifest-sha256>');
   }
-  const { version, source } = readTokens();
-  console.log('Verified', source, version);
+  const { contentVersion, commit } = readTokens();
+  console.log('Verified', contentVersion, commit);
 }

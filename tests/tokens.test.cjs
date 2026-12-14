@@ -8,7 +8,8 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
 const hash = data => createHash('sha256').update(data).digest('hex');
-const css = ':root{--foundation-cream:#ffefcd;--foundation-radius-lg:18px}';
+const css = (extra = '') => `:root{--foundation-cream:#ffefcd;--foundation-radius-lg:18px${extra}}`;
+const path = 'web/tokens.css';
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'riftbook-tokens-'));
@@ -16,54 +17,65 @@ function fixture(t) {
   const release = join(dir, 'release');
   const vendor = join(dir, 'vendor/foundations');
   const tool = join(dir, 'tools/tokens.mjs');
-  mkdirSync(release);
+  mkdirSync(join(release, 'web'), { recursive: true });
   mkdirSync(join(dir, 'tools'));
   copyFileSync(join(__dirname, '../tools/tokens.mjs'), tool);
   const run = (...args) => execFileSync(process.execPath, [tool, ...args], { encoding: 'utf8', stdio: 'pipe' });
-  function stage(tokens = css, files = {}) {
+  function stage(tokens = css(), overrides = {}) {
     const manifest = JSON.stringify({
-      source: 'riftbook-fixture', version: '0.0.0-fixture.2',
-      files: { 'tokens.css': hash(tokens), ...files }
+      schemaVersion: 1, contentVersion: '0.1.1', commit: 'a'.repeat(40),
+      files: { [path]: { bytes: Buffer.byteLength(tokens), sha256: hash(tokens) } }, ...overrides
     });
-    writeFileSync(join(release, 'tokens.css'), tokens);
+    writeFileSync(join(release, path), tokens);
     writeFileSync(join(release, 'manifest.json'), manifest);
     return hash(manifest);
   }
   return { release, vendor, stage, update: digest => run('update', release, digest), check: () => run('check') };
 }
 
-test('pin an exact local release twice and consume only the two songbook values', async t => {
-  const { release, vendor, stage, update, check } = fixture(t);
-  const type = ':root{--foundation-font:serif}';
-  writeFileSync(join(release, 'typography.css'), type);
-  writeFileSync(join(release, 'notes.txt'), 'not part of the release');
-  const digest = stage(css.replace('}', ';--paper:red}'), { 'typography.css': hash(type) });
+test('pin an exact v1 directory twice and consume only the two songbook values', async t => {
+  const { vendor, stage, update, check } = fixture(t);
+  const digest = stage(css(';--paper:red'));
   update(digest);
   update(digest);
-  assert.match(check(), /0\.0\.0-fixture\.2/);
-  assert.deepEqual(readdirSync(vendor).sort(), ['manifest.json', 'tokens.css']);
+  assert.match(check(), /0\.1\.1/);
+  assert.deepEqual(readdirSync(vendor).sort(), ['manifest.json', 'web']);
+  assert.deepEqual(readdirSync(join(vendor, 'web')), ['tokens.css']);
   assert.equal(hash(readFileSync(join(vendor, 'manifest.json'))), digest);
   const { readTokens } = await import('../tools/tokens.mjs');
-  assert.equal(readTokens(vendor).css, css);
-  writeFileSync(join(vendor, 'tokens.css'), css);
+  assert.equal(readTokens(vendor).css, css());
+  writeFileSync(join(vendor, path), css(';--paper:tan'));
   assert.throws(check, /tokens.css checksum/);
 });
 
-test('bad pins, altered bytes and missing or unsafe values cannot replace a working pin', t => {
+test('wrong schema, source, version or file set cannot replace a working pin', t => {
+  const { release, vendor, stage, update, check } = fixture(t);
+  const first = stage();
+  update(first);
+  for (const invalid of [{ schemaVersion: 2 }, { commit: 'main' }, { contentVersion: 'latest' },
+    { files: { '../extra.css': {} } }, { unknown: true }]) {
+    assert.throws(() => update(stage(css(), invalid)), /Invalid v1 token manifest/);
+  }
+  writeFileSync(join(release, 'web/typography.css'), 'extra');
+  assert.throws(() => update(stage()), /Expected only/);
+  assert.equal(hash(readFileSync(join(vendor, 'manifest.json'))), first);
+  check();
+});
+
+test('reject changed bytes and unsafe or missing values before writing either file', t => {
   const { release, vendor, stage, update, check } = fixture(t);
   const first = stage();
   update(first);
   assert.throws(() => update(hash('another manifest')), /Manifest checksum/);
-  writeFileSync(join(release, 'tokens.css'), css + ' ');
+  writeFileSync(join(release, path), css() + ' ');
+  assert.throws(() => update(first), /byte count/);
+  writeFileSync(join(release, path), css().replace('18px', '15px'));
   assert.throws(() => update(first), /tokens.css checksum/);
-  writeFileSync(join(release, 'typography.css'), 'changed');
-  assert.throws(() => update(stage(css, { 'typography.css': hash('original') })), /typography.css checksum/);
-  assert.throws(() => update(stage(css, { '../extra.css': hash('extra') })), /Invalid token manifest/);
-  assert.throws(() => update(stage(css.replace('#ffefcd', 'url(other)'))), /cream/);
-  assert.throws(() => update(stage(css.replace('18px', 'red'))), /radius/);
+  assert.throws(() => update(stage(css().replace('#ffefcd', 'url(other)'))), /cream/);
+  assert.throws(() => update(stage(css().replace('18px', 'red'))), /radius/);
   assert.throws(() => update(stage(':root{}')), /cream/);
-  assert.throws(() => update(stage(css + 'body{color:red}')), /:root/);
-  assert.throws(() => update(stage(css.replace('}', ';--foundation-cream:#ffffff}'))), /duplicate/);
+  assert.throws(() => update(stage(css() + 'body{color:red}')), /:root/);
+  assert.throws(() => update(stage(css(';--foundation-cream:#ffffff'))), /duplicate/);
   assert.equal(hash(readFileSync(join(vendor, 'manifest.json'))), first);
   check();
 });
