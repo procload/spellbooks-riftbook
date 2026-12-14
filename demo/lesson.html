@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f0eee9">
+<meta name="theme-color" content="#f0eee9" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0f1812" media="(prefers-color-scheme:dark)">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Study the changes with your favorite teachers, then play them in the interactive tab.">
 <title>Deal · Buffalo ’89 | Riftbook Sessions</title>
@@ -14,13 +15,14 @@
 <link rel="stylesheet" href="session.css">
 <link rel="stylesheet" href="book.css">
 <link rel="stylesheet" href="concert.css">
+<link rel="stylesheet" href="calm.css">
 </head>
 <body>
 <header class="top wrap lessonTop">
   <a class="brand brandLink" href="./" aria-label="Riftbook songbook"><img src="pick.svg" width="37" height="42" alt="">Riftbook</a>
   <nav aria-label="Study mode">
     <button id="watchMode" class="navBtn active" aria-pressed="true">Watch</button>
-    <button id="lessonMode" class="navBtn" aria-pressed="false">Solo tab</button>
+    <button id="lessonMode" class="navBtn" aria-pressed="false">Tab</button>
     <button id="practiceMode" class="navBtn" aria-pressed="false">Practice</button>
   </nav>
   <div class="topTools">
@@ -31,10 +33,16 @@
   </div>
 </header>
 <main class="wrap">
+  <p class="notice" id="noSong" role="status" hidden>We don’t have that song yet, so here is Deal. <a href="./">Browse the songbook</a></p>
+  <section class="panel pathCard" id="pathCard" hidden aria-label="First steps">
+    <div class="pathWords"><h2 id="pathTitle"></h2><p id="pathHint" aria-live="polite"></p></div>
+    <ol id="pathSteps"></ol>
+    <button class="textBtn" id="pathSkip">Explore on my own</button>
+  </section>
   <section class="panel planCard" id="planCard" hidden>
     <i data-icon="ear"></i>
     <div class="planWords"><h2 id="planHeading">From your Deal practice</h2><p id="planMessage"></p></div>
-    <div class="planAction"><button id="viewPlan">See plan</button><button class="cta" id="startPlan">Practice 3 phrases</button></div>
+    <div class="planAction"><button id="viewPlan">See plan</button><button class="cta" id="startPlan">Practice three phrases</button></div>
   </section>
   <section id="watch" aria-label="Deal video lesson">
     <div class="cinema">
@@ -103,7 +111,7 @@
         <div class="chordLine" id="chordLine" aria-label="Practice bars"></div>
         <div class="studyActions">
           <button class="cta" id="slowLoop"></button>
-          <button class="openTab" id="goTab"><i data-icon="tab"></i>Open tab</button>
+          <button class="openTab" id="goTab"><i data-icon="tab"></i>Open tab at 75%</button>
         </div>
       </div>
     </section>
@@ -112,7 +120,7 @@
   <section class="record" aria-label="Deal, verse solo player">
     <div class="art">
       <div class="recordTitle"><h1>Deal</h1>
-        <div class="artist">Grateful Dead</div>
+        <div class="artist">Grateful Dead</div><span class="dots" id="songDots" role="img"></span>
         <div class="details">
           <span><i data-icon="notes"></i>A major</span><span><i data-icon="metro"></i>137 BPM</span><span><i data-icon="fork"></i>Standard<span class="longTune">&nbsp;tuning</span></span>
         </div>
@@ -151,7 +159,7 @@
       </div>
     </div>
   </section>
-  <div id="cuebar" class="cuebar" hidden></div>
+  <div id="cuebar" class="cuebar" role="status" aria-label="Now playing"></div>
   <div class="work">
     <section class="panel score" id="learn" aria-label="Interactive score">
       <div class="scoreHead">
@@ -160,9 +168,9 @@
           <button class="switchBtn" id="neckBtn" aria-pressed="false"><i data-icon="neck"></i>Fretboard</button>
         </div>
         <div class="paging">
-          <button class="iconBtn" id="barPrev" aria-label="Previous bars"><i data-icon="left"></i></button>
-          <span id="barLabel">Bars 1–2</span>
-          <button class="iconBtn" id="barNext" aria-label="Next bars"><i data-icon="right"></i></button>
+          <button class="iconBtn" id="barPrev" aria-label="Previous bar"><i data-icon="left"></i></button>
+          <span id="barLabel">Bar 1</span>
+          <button class="iconBtn" id="barNext" aria-label="Next bar"><i data-icon="right"></i></button>
         </div>
       </div>
       <div class="notation">
@@ -173,7 +181,7 @@
       <div class="teaching">
         <i data-icon="tip"></i>
         <div class="copy"><h2 id="lessonHeading">The opening rake</h2><p id="lessonCue"></p><div id="signed" hidden></div></div>
-        <button class="textBtn" id="try">Try it <i data-icon="right"></i></button>
+        <button class="textBtn" id="try">Ear check <i data-icon="right"></i></button>
       </div>
     </section>
     <section class="panel practice" id="practice" hidden aria-label="Practice exercise"></section>
@@ -183,7 +191,7 @@
     </aside>
   </div>
   </div>
-  <footer><div><strong>Riftbook</strong><span> by Spellbooks</span></div><button id="sources">Buffalo ’89 <span aria-hidden="true">·</span> Credits <i data-icon="info"></i></button></footer>
+  <footer><div><strong>Riftbook</strong><span> by Spellbooks</span> <span aria-hidden="true">·</span> <a class="makeLink" href="make.html">Make a lesson</a></div><button id="sources">Buffalo ’89 <span aria-hidden="true">·</span> Credits <i data-icon="info"></i></button></footer>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle">
   <div class="modalTop"><span id="kicker"></span><button id="dismiss" class="iconBtn" aria-label="Close"><i data-icon="x"></i></button></div>
@@ -192,11 +200,11 @@
 <audio id="trackAudio" preload="metadata" playsinline></audio>
 <audio id="smallAudio" preload="none" playsinline></audio>
 <div id="toast" hidden role="status"></div>
-<script src="memory.js"></script><script src="score.js"></script><script src="brown-score.js"></script>
+<script src="memory.js"></script><script src="words.js"></script><script src="score.js"></script><script src="brown-score.js"></script>
 <script src="wind-score.js"></script><script src="wind.js"></script><script src="wind-guide.js"></script>
 <script src="brown.js"></script><script src="select.js"></script><script src="lesson.js"></script><script src="player.js"></script><script src="practice.js"></script><script src="panels.js"></script>
 <script src="chapters.js"></script><script src="session.js"></script><script src="editor.js"></script>
 <script src="concert-score.js"></script><script src="clock.js"></script><script src="chart.js"></script><script src="match-panel.js"></script><script src="wind-review.js"></script><script src="concert.js"></script>
-<script src="transfer.js"></script>
+<script src="transfer.js"></script><script src="path.js"></script>
 </body>
 </html>

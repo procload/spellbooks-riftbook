@@ -22,7 +22,7 @@ window.transfer=(()=>{
   openPanel('Practice plan','Three phrases in '+route().key+' major',`
   <p>${p.from} We’ll test the same skill in a new key, then try two more phrases.</p>
   <ol class="planList">${p.sequence.map((i,n)=>'<li><button data-start="'+i+'">'+(n+1)+'. '+sections[i].title+'<small>'+route().next[i].replace(/^./,s=>s.toUpperCase())+'.</small></button></li>').join('')}</ol>
-  <p class="fine">If you needed help, you’ll hear two notes at a slower pace. Complete a check unaided and a new phrase moves up. Your answers stay in this browser.</p>
+  <p class="fine">Where a hint helped, you’ll hear two notes at a slower pace. Find one by ear and a new phrase moves up. Your answers stay in this browser.</p>
   <div class="actions"><button class="cta" id="playPlan">Start practice</button><button class="subBtn" id="later">Back to lesson</button></div>`);
   qa('[data-start]').forEach(b=>b.onclick=()=>begin(+b.dataset.start));
   $('playPlan').onclick=()=>begin();$('later').onclick=()=>modal.close();
@@ -36,3 +36,5 @@ if(['1','solo'].includes(request.get('film')))showConcert(false,request.get('fil
 else if(request.get('film')==='audio')showConcert(false,'solo','tape');
 else if(request.has('practice')&&/^[0-5]$/.test(request.get('practice')))enterPractice(+request.get('practice'),true);
 else if((isBrown||isWind)&&request.has('plan'))window.transfer.begin();
+else if(['tab','practice'].includes(request.get('view')))applyAddress(request);
+addressReady=true;lastView=currentView();

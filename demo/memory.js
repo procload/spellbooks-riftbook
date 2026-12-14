@@ -36,14 +36,46 @@ const Memory=(()=>{
   const ordered=[...new Set([root,...available, ...related[root],...seen,0,1,2,3,4,5])];
   const sequence=ordered.filter(i=>here(i)!=='independent').concat(ordered.filter(i=>here(i)==='independent')).slice(0,3);
   const level=state(root),assisted=['review','guided'].includes(level);
-  const premise={review:'You missed the ear check',guided:'You used a hint',ear:'You picked the right take',independent:'You passed both checks without a hint'}[level];
-  const from=premise?premise+' on “'+route.lines[root]+'” in '+route.name+'.':'';
+  const where='“'+route.lines[root]+'” in '+route.name;
+  const from={review:where+' is worth another listen.',guided:'You found '+where+' with a hint.',ear:'You heard the right take on '+where+'.',independent:'You found '+where+' by ear.'}[level]||'';
   const needsHelp=here(root)==='review'||(assisted&&here(root)==='new');
   let message=from+' '+(needsHelp?'Start with two slow notes, then ':'Now ')+route.next[root]+'.';
   if(root!==sequence[0])message='You’ve already applied “'+route.lines[root]+'” here. Next, '+route.next[sequence[0]]+'.';
   if(sequence.every(i=>here(i)==='independent'))message='All six ear and fretboard checks are complete. Take another pass with just the backing track.';
   return {active:!!seen.length,root,level,assisted,sequence,from,message,first:sequence[0]};
  }
- return {read,keys,deal,fresh,skills,next,status,plan,path}
+ // Six quiet dots: filled once a phrase is found, ringed once it has been tried.
+ function dots(p,count=6){
+  let out='';
+  for(let i=0;i<count;i++){const s=status(p,i);out+='<i class="'+(p.done?.includes(i)?'found':s==='new'?'':'tried')+'"></i>'}
+  return out;
+ }
+ // Someone who has not practised yet, or is part-way through the first steps, and has not closed them.
+ function newcomer(p){
+  const touched=[...(p.done||[]),...Object.keys(p.attempts||{})].map(Number);
+  // Part-way through the first steps counts, until another phrase has been practised.
+  return !p.path?.closed&&(!touched.length||(!!p.path?.started&&touched.every(i=>i===0)));
+ }
+ // The place a learner left, if the stored value still names a real phrase.
+ function resume(p,count=6){
+  const last=p.last;
+  if(!last||!['tab','practice'].includes(last.view)||!Number.isInteger(last.phrase)||last.phrase<0||last.phrase>=count)return null;
+  return {view:last.view,phrase:last.phrase};
+ }
+ // The query for a view and phrase. Watch is the plain address. A walkthrough is written as the tab.
+ function address({song,view,phrase,make,rehearsal}={}){
+  const q=new URLSearchParams(),v=rehearsal&&view==='practice'?'tab':view;
+  if(song)q.set('song',song);
+  if(v==='tab'||v==='practice'){q.set('view',v);q.set('phrase',phrase+1)}
+  if(make)q.set('make','1');
+  const text=q.toString();
+  return text?'?'+text:'';
+ }
+ // The view and phrase an address asks for, kept inside the song.
+ function place(search,count=6){
+  const q=new URLSearchParams(search),v=q.get('view'),n=parseInt(q.get('phrase'),10);
+  return {view:v==='tab'||v==='practice'?v:'watch',phrase:Math.min(count-1,Math.max(0,(Number.isFinite(n)?n:1)-1))};
+ }
+ return {read,keys,deal,fresh,skills,next,status,plan,path,dots,newcomer,resume,address,place}
 })();
 if(typeof module==='object')module.exports=Memory;

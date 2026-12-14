@@ -3,7 +3,7 @@
 Choose [Against the Wind](https://riftbook.spellbooks.ai/lesson?song=against-the-wind) from the [songbook](https://riftbook.spellbooks.ai/). The same three lesson modes work across the songbook.
 
 - **Watch** follows five teachers through the accompaniment. The four notes under a chapter are the starting pitches of four vocal lines. Tap one to hear the line or loop all four at 75% speed. Choose **Edit** for more chapter choices, including the chorus and outro. If YouTube cannot play a chapter inline, the direct link opens the original video at the lesson cue.
-- **Melody tab** follows the singer in standard tuning. Play the notes as if you were singing. Switch to **Fretboard** to see the same notes on the neck. The speaker menu lets you play with a muted rhythm, just the guitar, or just the rhythm.
+- **Tab** follows the singer in standard tuning. Play the notes as if you were singing. Switch to **Fretboard** to see the same notes on the neck. The speaker menu lets you play with a muted rhythm, just the guitar, or just the rhythm.
 - **Practice** pairs six ear exercises with fretboard questions. Your earlier work in Brown-Eyed Women or Deal guides the suggested practice sequence. Progress is saved separately for each song.
 
 ## Listening against the performance

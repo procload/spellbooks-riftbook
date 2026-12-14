@@ -1,0 +1,127 @@
+/* Loaded last. The practice player keeps the music at the top of the page,
+   the status line never moves, and menus open where there is room. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#studio .art{height:auto;min-height:0;padding:16px 0 15px}
+#studio .art:before{background-size:cover;background-position:72% 46%}
+#studio .art:after{background:linear-gradient(90deg,#122614 0%,#132714f0 30%,#13271499 55%,#13271433 100%)}
+.bew #studio .art:after{background:linear-gradient(90deg,#0b1d23 0%,#0b1e23f0 30%,#0a202499 55%,#0a202433 100%)}
+.wind #studio .art:after{background:linear-gradient(90deg,#102816 0%,#102816f0 30%,#10281699 55%,#10281633 100%)}
+#studio .recordTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;padding:0 150px 0 24px;margin:0}
+#studio .recordTitle h1{font-size:clamp(1.9rem,3.1vw,2.55rem);line-height:1.02;letter-spacing:-.03em;-webkit-text-stroke:.7px;margin:0}
+#studio .recordTitle h1 br{display:none}
+#studio .recordTitle .artist{font-size:clamp(1.08rem,1.6vw,1.36rem);margin:0;-webkit-text-stroke:.2px;opacity:.94}
+#studio .art .details{position:static;flex-basis:100%;margin-top:7px;font-size:.86rem;filter:none}
+#studio .filmBtn{top:50%;bottom:auto;right:20px;transform:translateY(-50%)}
+#studio .filmBtn:active{transform:translateY(calc(-50% + 1px))}
+#studio.practising .deck,#studio.practising .cuebar{display:none}
+#studio.practising .art{border-radius:var(--r)}
+.cuebar{flex-wrap:nowrap;align-items:center;min-height:46px;padding:8px 6px 0;color:#30452f}
+.cuebar #nowLine{min-width:0}
+.cuebar button{flex:none;white-space:nowrap}
+.popup.below{bottom:auto!important;top:calc(100% + 7px)}
+@media(max-width:730px){
+ #studio .art{padding:12px 0 11px}
+ #studio .recordTitle{padding:0 96px 0 14px;gap:1px 10px}
+ #studio .art .details{font-size:.79rem;margin-top:5px}
+ #studio .filmBtn{right:10px}
+}
+@media(max-width:620px){
+ .cuebar{min-height:3.45em;align-items:flex-start;line-height:1.3}
+ .cuebar button{min-height:0;margin-top:1px}
+}
+/* Six quiet dots: hollow, tried, found. */
+.dots{display:inline-flex;gap:6px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;opacity:.55}
+.dots i.tried{opacity:.95;background:radial-gradient(circle,currentColor 0 2px,transparent 2.6px)}
+.dots i.found{opacity:1;background:currentColor}
+#studio .recordTitle .dots{align-self:center;margin-left:4px;color:var(--cream)}
+.album .jacket .dots{display:flex;margin-top:clamp(8px,2.6cqw,13px);color:var(--cream);filter:drop-shadow(0 1px 2px #0009)}
+.album .openBook{max-width:88%}
+.album .openBook span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Learners see songs and their own progress. Maker tools have their own door. */
+body:not(.maker) #instructors,body:not(.maker) #editQueue,body:not(.maker) .lessonTop .topTools .hair{display:none}
+footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
+.makeLead{color:var(--moss);max-width:610px;margin:-6px 0 6px;line-height:1.5}
+.build.teach{padding-top:18px;border-bottom:1px solid var(--line);padding-bottom:26px}
+.makeSongs{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.makeSongs a{display:inline-flex;align-items:center;min-height:40px;font-weight:500}
+/* Concert view: the essentials first, the rest behind More. */
+.cExtras{display:contents}
+#cMore .ic{width:1em;height:1em;transition:transform .15s}
+#cMore[aria-expanded=true] .ic{transform:rotate(180deg)}
+.concert:not(.moreTools) #flag{display:none}
+.concert .cPoster b{display:none}
+.concert .cPoster>span:first-child{font:700 clamp(1.2rem,2.3vw,1.9rem)/1.15 var(--display);letter-spacing:-.02em}
+@media(max-width:760px){
+ .cBottom,.wind .cBottom{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
+ .cBottom #cState{width:100%;flex:none}
+}
+/* First steps: one path through one phrase, then it steps aside. */
+.pathCard{display:flex;align-items:center;gap:8px 22px;padding:12px 18px;margin-top:18px;background:#eef0e4}
+.pathWords{flex:1;min-width:0}
+.pathWords h2{font:700 1.16rem/1.2 var(--display);letter-spacing:-.02em}
+.pathWords p{font-size:.93rem;color:#40513e;margin-top:2px}
+#pathSteps{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+#pathSteps button{gap:8px;min-height:42px;padding:0 13px 0 7px;border-radius:22px;border:1px solid #b9bfae;background:var(--panel);font-size:.92rem;font-weight:450;white-space:nowrap}
+#pathSteps b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#dfe2d5;font:500 .82rem var(--mono)}
+#pathSteps b .ic{width:15px;height:15px}
+#pathSteps .current{border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay);font-weight:560}
+#pathSteps .current b{background:var(--clay);color:#fff}
+#pathSteps .done{color:#2c5138}
+#pathSteps .done b{background:#cfe0c9}
+#pathSkip{font-size:.88rem;white-space:nowrap;min-height:40px}
+.pathCard+.planCard{margin-top:12px}
+@media(max-width:1050px){
+ .pathCard{flex-wrap:wrap}.pathWords{flex-basis:100%}#pathSteps{flex:1;overflow-x:auto;scrollbar-width:none}
+}
+@media(max-width:620px){
+ .pathCard{padding:10px 12px;margin-top:12px;gap:6px 10px}
+ .pathCard.begun .pathWords h2{display:none}
+ .pathWords h2{font-size:1.05rem}.pathWords p{font-size:.88rem}
+ #pathSteps button{padding:0 10px 0 5px;min-height:38px;font-size:.85rem;gap:6px}
+ #pathSteps button:not(.current) span:not(.sr){display:none}
+ #pathSteps button:not(.current){padding:0 5px}
+ #pathSkip{font-size:.82rem;min-height:38px}
+}
+
+.chordLine small{line-height:1.2}
+.notice{margin:16px 0 0;padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.95rem}
+.notice a{color:var(--hot);font-weight:550;margin-left:6px;white-space:nowrap}
+
+/* Dark theme. Follows the system setting. The record deck, film frames, posters
+   and the concert view are already dark, so they keep the light palette's
+   values and only the paper around them changes. */
+@media (prefers-color-scheme:dark){
+ html{color-scheme:dark}
+ :root{--paper:#0f1812;--panel:#18241c;--ink:#ebe7d8;--moss:#a9b4a3;--stick:#7c8878;--line:#34443a;--clay:#c9572e;--hot:#f0946a;--peach:#5b3524}
+ .record,.projection,.poster,.concert,.neck,.askNeck,.sample:first-child{--paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--peach:#f9dcba}
+ .record,.projection{box-shadow:0 0 0 1px #2c3b31}
+ .overlayText,.sampleIcon,.answer,#toast{color:var(--paper)}
+ .answer:disabled{background:#26332a;color:#8f9a8a}
+ .sample{background:#1f2c23;border-color:#3a4a3f}
+ .sample.heard{background:#3b2a1f;border-color:#8a5a3e}
+ .shape,.walk{background:#1f2c23}
+ .pathCard{background:#1c2a20}
+ .planCard{background:#1b2a22;border-color:#3d4f43}
+ .cut:hover,.chordLine button:hover{background:#223026}
+ .cut[aria-current],.chordLine .sounding,.chordLine .sounding:hover{background:#4a2d1f}
+ .measure.looped{background:linear-gradient(#5b352455,#5b352455)}
+ .measure.looped .tabNote:not(.sounding){background:#2a2219}
+ .tabNote.sounding{color:#fff7ea;background:#b5451d}
+ .phraseRow.chosen{color:var(--ink)}
+ #coach input,#coach textarea,.editor input,.editor select{background-color:#111c15;color:var(--ink);border-color:var(--stick)}
+ #pathSteps .current b{color:#fff;background:#b5451d}
+ .cuebar,.pathWords p,.bridgeCue p,.carry p,.planCard p,.copy p,.prCopy{color:var(--moss)}
+ .tabNote{color:var(--ink)}
+ .correct{color:#9fd0ab}
+ #pathSteps button{border-color:#3d4d42}
+ #pathSteps b{background:#2b3a30}
+ #pathSteps .done{color:#9fd0ab}
+ #pathSteps .done b{background:#2c4a36}
+ .cutNum{color:#93a08c}
+ .pathLabel{color:#8fc3a6}
+ .cut[aria-current] .cutNum,.cut[aria-current] b,.cut[aria-current] .cutLen,.cut[aria-current] small{color:#ffc9a8}
+}
+@media (prefers-color-scheme:dark) and (hover:hover){
+ .phraseRow:not(.chosen):hover,.choices button:not(.active):hover,.subBtn:hover,.popup .iconBtn:hover{background:#223026}
+}

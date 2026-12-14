@@ -103,3 +103,100 @@ test('the CI production command refuses a preview branch before invoking Wrangle
     cwd: path.join(__dirname, '..'), env: { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'topic' }, stdio: 'pipe'
   }), /requires a main build/);
 });
+
+const Words = require('../demo/words.js');
+
+test('exercise text spells positions out and never leaves string and fret shorthand', () => {
+  assert.equal(Words.positions('Start on D11, then G9.'), 'Start on D string 11, then G string 9.');
+  assert.equal(Words.positions('Let G0 ring'), 'Let open G ring');
+  for (const text of ['C♯7 to F♯m', 'A major', 'E7♯9', 'the B7 chord', 'an E7 chord']) assert.equal(Words.positions(text), text);
+  assert.equal(Words.positions('Bend B7 until it matches'), 'Bend B string 7 until it matches');
+  const lessons = { deal: 'lesson.js', brown: 'brown.js', wind: 'wind.js' };
+  for (const file of Object.values(lessons)) {
+    const fields = [...read(file).matchAll(/(?:line|test|explain|win|detail):'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]);
+    assert.ok(fields.length >= 6, file + ' has exercise text');
+    for (const field of fields) assert.doesNotMatch(Words.positions(field), /(?<![\w♯♭])[EADGB]\d{1,2}(?![\w♯♭°])/, file + ': ' + field);
+  }
+});
+
+test('a starting shape reads as strings and frets for the fretboard question', () => {
+  assert.deepEqual(Words.shape('D11 · G9 · B10'), [[4, 11], [3, 9], [2, 10]]);
+  assert.deepEqual(Words.shape('D11 · 10 · 9, A12'), [[4, 11], [4, 10], [4, 9], [5, 12]]);
+  assert.deepEqual(Words.shape('no positions here'), []);
+});
+
+test('progress is described by what was found, in plain words', () => {
+  assert.equal(Words.status.independent, 'Found by ear');
+  assert.equal(Words.status.new, 'Not yet');
+  for (const label of Object.values(Words.status)) assert.doesNotMatch(label, /unaided|failed|wrong|missed/i);
+  assert.match(Words.finish(false), /by ear/);
+  assert.match(Words.finish(true), /hint/);
+  const plan = Memory.plan({ attempts: { 4: { review: true } }, done: [0] }, {});
+  assert.doesNotMatch(JSON.stringify(plan), /unaided/i);
+});
+
+test('progress dots show found, tried and untouched phrases', () => {
+  const html = Memory.dots({ done: [0, 2], attempts: { 0: {}, 1: { review: true }, 2: {} } }, 6);
+  assert.equal((html.match(/<i/g) || []).length, 6);
+  assert.equal((html.match(/class="found"/g) || []).length, 2);
+  assert.equal((html.match(/class="tried"/g) || []).length, 1);
+  assert.equal((Memory.dots({}, 6).match(/class="(found|tried)"/g) || []).length, 0);
+});
+
+test('every phrase names the string its fretboard question is asked on', () => {
+  for (const file of ['lesson.js', 'brown.js', 'wind.js']) {
+    const strings = [...read(file).matchAll(/answer:[^}]*?,\s*string:\s*(\d)/g)].map(m => +m[1]);
+    assert.equal(strings.length, 6, file);
+    for (const s of strings) assert.ok(s >= 1 && s <= 6);
+  }
+});
+
+test('the first-steps script and the calm stylesheet ship with every page that needs them', () => {
+  const build = readFileSync(path.join(__dirname, '../tools/build.mjs'), 'utf8');
+  for (const file of ['words.js', 'path.js', 'calm.css', 'make.html']) assert.ok(build.includes("'" + file + "'"), file);
+  for (const page of ['index.html', 'lesson.html', 'make.html']) {
+    assert.match(read(page), /calm\.css/);
+    assert.match(read(page), /prefers-color-scheme:dark/);
+  }
+  assert.match(read('calm.css'), /@media \(prefers-color-scheme:dark\)/);
+});
+
+test('the songbook offers first steps only to someone who has not practised yet', () => {
+  assert.equal(Memory.newcomer({}), true);
+  assert.equal(Memory.newcomer({ done: [], attempts: {} }), true);
+  // Progress from before the first-steps card existed has no path entry.
+  assert.equal(Memory.newcomer({ done: [0, 1], attempts: {} }), false);
+  assert.equal(Memory.newcomer({ done: [], attempts: { 2: { review: true } } }), false);
+  // Part-way through the steps, the card and the invitation stay.
+  assert.equal(Memory.newcomer({ done: [], attempts: { 0: { earOnly: true } }, path: { started: true, heard: true } }), true);
+  // Once another phrase has been practised, the learner has moved on.
+  assert.equal(Memory.newcomer({ done: [2], attempts: {}, path: { started: true } }), false);
+  assert.equal(Memory.newcomer({ done: [], attempts: { 3: { earOnly: true } }, path: { started: true } }), false);
+  assert.equal(Memory.newcomer({ done: [0], attempts: { 0: {} }, path: { started: true } }), true);
+  assert.equal(Memory.newcomer({ path: { closed: true } }), false);
+  assert.equal(Memory.newcomer({ done: [0], path: { started: true, closed: true } }), false);
+});
+
+test('a remembered place is used only when it names a real phrase', () => {
+  assert.deepEqual(Memory.resume({ last: { view: 'tab', phrase: 1 } }, 6), { view: 'tab', phrase: 1 });
+  assert.deepEqual(Memory.resume({ last: { view: 'practice', phrase: 5 } }, 6), { view: 'practice', phrase: 5 });
+  for (const last of [undefined, null, { view: 'watch', phrase: 1 }, { view: 'tab', phrase: '1' }, { view: 'tab', phrase: 6 },
+    { view: 'tab', phrase: -1 }, { view: 'tab', phrase: 1.5 }, { view: 'javascript:', phrase: 0 }, { view: 'tab' }])
+    assert.equal(Memory.resume({ last }, 6), null, JSON.stringify(last));
+});
+
+test('the address names the song, view and phrase, and reads back the same place', () => {
+  assert.equal(Memory.address({ song: 'deal', view: 'watch', phrase: 3 }), '?song=deal');
+  assert.equal(Memory.address({ view: 'watch', phrase: 0 }), '');
+  assert.equal(Memory.address({ song: 'deal', view: 'tab', phrase: 2 }), '?song=deal&view=tab&phrase=3');
+  assert.equal(Memory.address({ song: 'deal', view: 'practice', phrase: 0, make: true }), '?song=deal&view=practice&phrase=1&make=1');
+  // A maker's walkthrough is never written as practice.
+  assert.equal(Memory.address({ song: 'deal', view: 'practice', phrase: 0, make: true, rehearsal: true }), '?song=deal&view=tab&phrase=1&make=1');
+  for (const view of ['tab', 'practice']) for (let phrase = 0; phrase < 6; phrase++)
+    assert.deepEqual(Memory.place(Memory.address({ song: 'brown-eyed-women', view, phrase }), 6), { view, phrase });
+  assert.deepEqual(Memory.place('?song=deal', 6), { view: 'watch', phrase: 0 });
+  assert.deepEqual(Memory.place('?view=tab&phrase=99', 6), { view: 'tab', phrase: 5 });
+  assert.deepEqual(Memory.place('?view=tab&phrase=-4', 6), { view: 'tab', phrase: 0 });
+  assert.deepEqual(Memory.place('?view=tab&phrase=abc', 6), { view: 'tab', phrase: 0 });
+  assert.deepEqual(Memory.place('?view=elsewhere&phrase=2', 6), { view: 'watch', phrase: 1 });
+});

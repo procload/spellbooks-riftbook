@@ -338,9 +338,9 @@ const VideoSession=(()=>{
     const n=start+j,b=bars[n],btn=document.createElement('button');
     const entry=isWind?notes.find(note=>note[0]>=bt(n)):null;
     const txt=isWind?noteName(entry):theory?['A','B','C♯','E','F♯'][j]:[b[1],b[2]].filter(Boolean).map(chord).join('  ');
-    const label=isWind?'Line '+(n+1):theory?['G2','G4','B2','B5','E2'][j]:'Bar '+(n+1);
+    const label=isWind?'Line '+(n+1):theory?['G2','G4','B2','B5','E2'][j].replace(/^(.)(\d+)$/,'$1 string<br>fret $2'):'Bar '+(n+1);
     btn.innerHTML='<small>'+label+'</small><b>'+txt+'</b>';
-    btn.setAttribute('aria-label',theory?'Play '+txt+' on '+label:(isWind?'Hear line ':'Hear bar ')+(n+1)+', '+txt);
+    btn.setAttribute('aria-label',theory?'Play '+txt+' on the '+label.replace('<br>',', '):(isWind?'Hear line ':'Hear bar ')+(n+1)+', '+txt);
     btn.onclick=()=>{
      if(theory){halt();stopStudy();studyMode='note';highlightChord(j);pluck(pentatonic[j],true);pluckTimer=setTimeout(stopStudy,690)}
      else startTake(n,1,false);
@@ -355,9 +355,12 @@ const VideoSession=(()=>{
   $('planCard').hidden=true;
   interrupt();$('watch').hidden=true;$('studio').hidden=false;selected($('watchMode'),false);
  }
- function tab(){
-  const first=bar();leave();resetPlayer();enterLesson();setView('tab');go(bt(first));changeSpeed(.75);
-  setLoop(true,[bt(first),bt(first+4)]);reflow();
+ // The navigation opens the tab plainly at this chapter's phrase. Only the
+ // chapter's own Open tab button starts the slow loop, and the status line says so.
+ function tab(slow=false){
+  const first=bar(),from=curr().title;leave();resetPlayer();enterLesson();setView('tab');go(bt(first));
+  if(slow===true){changeSpeed(.75);setLoop(true,[bt(first),bt(first+4)],from)}
+  reflow();
   $('learn').scrollIntoView({block:'nearest'});
  }
  function practice(){
@@ -369,7 +372,7 @@ const VideoSession=(()=>{
   if(visible())return;
   pause();stopSamples();closeMenus();$('studio').hidden=true;$('watch').hidden=false;
   selected($('watchMode'),true);selected($('lessonMode'),false);selected($('practiceMode'),false);
-  window.transfer?.refresh();controls();$('watchMode').scrollIntoView({block:'nearest'});
+  window.transfer?.refresh();controls();syncAddress();$('watchMode').scrollIntoView({block:'nearest'});
  }
  function credits(){
   openPanel('Chapter sources','Watch the full lessons',`
@@ -390,7 +393,7 @@ const VideoSession=(()=>{
  $('showExercise').onclick=()=>{
   halt();$('bridge').scrollIntoView({block:'center'});$('slowLoop').focus({preventScroll:true});
  };
- $('goTab').onclick=tab; $('watchMode').onclick=show;$('references').onclick=credits;
+ $('goTab').onclick=()=>tab(true); $('watchMode').onclick=show;$('references').onclick=credits;
  queue();paint();
  return {api,leave,show,interrupt,practice,tab,focus,credits,replace,get list(){return profile.playlist||C.defaults}};
 })();

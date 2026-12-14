@@ -14,10 +14,10 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 // copy a checkout, a user's work directory, or even the whole demo directory.
 const files = [
   'against-the-wind.html', 'wind-alias.js', 'wind.js', 'wind-guide.js', 'wind-review.js', 'wind.svg',
-  'index.html', 'lesson.html', 'main.css', 'book.css', 'concert.css', 'session.css',
+  'index.html', 'lesson.html', 'make.html', 'main.css', 'book.css', 'concert.css', 'session.css', 'calm.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
-  'match-panel.js', 'memory.js', 'panels.js', 'player.js', 'practice.js', 'sample-worklet.js',
-  'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js'
+  'match-panel.js', 'memory.js', 'panels.js', 'path.js', 'player.js', 'practice.js', 'sample-worklet.js',
+  'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js', 'words.js'
 ];
 rmSync('dist', { recursive: true, force: true });
 for (const dir of ['', 'fonts', 'audio/bew']) mkdirSync('dist/' + dir, { recursive: true });
@@ -59,7 +59,7 @@ for (const [song, script, name] of [
 }
 
 // Check the actual entry points, including scripts loaded only by a lesson.
-for (const page of ['index.html', 'lesson.html', 'against-the-wind.html']) {
+for (const page of ['index.html', 'lesson.html', 'make.html', 'against-the-wind.html']) {
   for (const [, file] of read('dist/' + page).matchAll(/(?:src|href)="([^"?#]+)[^"]*"/g)) {
     if (file.startsWith('https://') || file === './') continue;
     readFileSync('dist/' + file + (file.endsWith('/') ? 'index.html' : ''));

@@ -76,10 +76,17 @@ try {
       }
       return r.fulfill({status:range ? 206 : 200, headers, contentType:'audio/wav', body});
     });
-    assert.equal(await loc('.sourceCode').getAttribute('href'), 'https://github.com/procload/spellbooks-riftbook');
     await shot('songbook');
+    // Maker material has its own page. The songbook keeps to songs and progress.
+    assert.equal(await loc('header .sourceCode').count(), 0);
+    await click('.makeLink');
+    await page.waitForURL('**/make*');
+    assert.equal(await loc('.repo').getAttribute('href'), 'https://github.com/procload/spellbooks-riftbook');
     await click('summary');
     assert.match(await loc('blockquote').innerText(), /\$riftbook-lesson/);
+    await shot('make');
+    await click('.brandLink');
+    await page.waitForURL(origin + '/');
     for (const song of songs) {
       const brown = song === 'brown-eyed-women', wind = song === 'against-the-wind';
       const preview = '[data-song="' + (wind ? 'wind' : brown ? 'brown' : 'deal') + '"]';
@@ -140,6 +147,9 @@ try {
         await click('#cPlay');
         await loc('#cGuide').selectOption('both');
         await loc('#cTab .cGroup span').first().click();
+        // Review tools wait behind More so the film has the screen.
+        if (await loc('#cMore').getAttribute('aria-expanded') !== 'true') assert.ok(await loc('#flag').isHidden());
+        await click('#cMore');
         await click('#flag');
         assert.match(await loc('.spot').innerText(), /0:52/);
         await click('.remove');
@@ -195,7 +205,7 @@ try {
       await click('.brandLink');
       await page.waitForURL(origin + '/');
       await click('#historyBtn');
-      assert.match(await loc('#dialogBody').innerText(), /Unaided/);
+      assert.match(await loc('#dialogBody').innerText(), /Found by ear/);
       assert.equal(await loc('.historyList').count(), 3);
       if (wind) assert.match(await loc('#countLabel').innerText(), /3 of 18/);
       await click('#dismiss');

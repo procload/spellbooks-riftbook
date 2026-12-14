@@ -37,22 +37,22 @@ const bt=i=>bars[i]?.[0]??D;
 const sections=isWind?WindLesson.sections:isBrown?BrownLesson.sections:[
  {bar:0,title:'The opening rake',cue:'Brush the D, G and B strings in one downstroke. Let the A on the B string sing out.',
   ask:'Which rake lands on A?',target:'A',hint:'Listen for the top note. One ending stops a fret short of A.',detail:'On the B string, fret 9 is G♯. Fret 10 gives the top note of this A shape.',
-  line:'D11 · G9 · B10',test:'Shift the rake up two frets for B major. Where does the last note land on the B string?',opts:['Fret 10','Fret 11','Fret 12'],answer:2,explain:'Keep the shape intact. Move B10 up two frets to B12.',win:'Play D13, G11 and B12. Bring the same shape back to D11, G9 and B10 over A.',focus:0},
+  line:'D11 · G9 · B10',test:'Shift the rake up two frets for B major. Where does the last note land on the B string?',opts:['Fret 10','Fret 11','Fret 12'],answer:2,string:2,explain:'Keep the shape intact. Move B10 up two frets to B12.',win:'Play D13, G11 and B12. Bring the same shape back to D11, G9 and B10 over A.',focus:0},
  {bar:4,title:'The B7 bend',cue:'On B7, nudge the B string at fret 12 up a half step. Come straight back down to B.',
   ask:'Which bend stops at C?',target:'C',hint:'Start on B. Listen for the smaller of the two bends.',detail:'B up one fret is C. The wider bend reaches C♯.',
-  line:'B12 · bend ½ step',test:'B is at fret 12 on the B string. Which fret gives you the target pitch of the half-step bend?',opts:['Fret 13','Fret 14','Fret 15'],answer:0,explain:'A half step is one fret. Play fret 13, then match it with a bend from 12.',win:'Play B13 first. Bend B12 until it matches that pitch, then release.',focus:6},
+  line:'B12 · bend ½ step',test:'B is at fret 12 on the B string. Which fret gives you the target pitch of the half-step bend?',opts:['Fret 13','Fret 14','Fret 15'],answer:0,string:2,explain:'A half step is one fret. Play fret 13, then match it with a bend from 12.',win:'Play B13 first. Bend B12 until it matches that pitch, then release.',focus:6},
  {bar:8,title:'Walking down',cue:'Step down the D string, then cross to the A string. Aim for fret 9 as F♯ minor arrives.',
   ask:'Which walk lands on F♯?',target:'F♯',hint:'One line stops on G. The other takes one more half step down to F♯.',detail:'Listen for the root of F♯ minor on the A string at fret 9.',
-  line:'D11 · 10 · 9, A12 · 11 · 9',test:'Move the ending one whole step lower to E. Which fret on the A string is it?',opts:['Fret 8','Fret 7','Fret 6'],answer:1,explain:'One whole step is two frets. Start at 9 and count down two.',win:'Sing the F♯ first. Play the last three notes on the A string and hold fret 9.',focus:9},
+  line:'D11 · 10 · 9, A12 · 11 · 9',test:'Move the ending one whole step lower to E. Which fret on the A string is it?',opts:['Fret 8','Fret 7','Fret 6'],answer:1,string:5,explain:'One whole step is two frets. Start at 9 and count down two.',win:'Sing the F♯ first. Play the last three notes on the A string and hold fret 9.',focus:9},
  {bar:12,title:'The climb',cue:'Group the fast climb in threes. Keep it light and aim for the high A at the top of the next pass.',
   ask:'Which climb reaches the high A?',target:'high A',hint:'The high E string at fret 17 gives you A. Listen for a jump from E up to A.',detail:'The final jump goes from B17 to high E17. Both notes sit at fret 17.',
-  line:'B14 · 15 · 16 · 17, high E17',test:'Drop that high A by an octave on the same string. Where does it land?',opts:['Fret 7','Fret 9','Fret 5'],answer:2,explain:'An octave spans twelve frets. Subtract twelve from 17.',win:'Compare high E5 and high E17. Count the climb in threes before changing strings.',focus:17},
+  line:'B14 · 15 · 16 · 17, high E17',test:'Drop that high A by an octave on the same string. Where does it land?',opts:['Fret 7','Fret 9','Fret 5'],answer:2,string:1,explain:'An octave spans twelve frets. Subtract twelve from 17.',win:'Compare high E5 and high E17. Count the climb in threes before changing strings.',focus:17},
  {bar:18,title:'Up the neck',cue:'Start on high A. Walk down 19, 18, 17, 16 on the high E string to catch G♯ over C♯7.',
   ask:'Which line ends on G♯?',target:'G♯',hint:'Listen for three even half steps down from B. The other ending drops too far.',detail:'G♯ is the fifth of C♯7. The last step goes from A at fret 17 to G♯ at 16.',
-  line:'High E17 · 19 · 18 · 17 · 16',test:'Find G♯ an octave lower on the high E string. Which fret is it?',opts:['Fret 4','Fret 5','Fret 6'],answer:0,explain:'Move twelve frets down from 16. The note name stays the same.',win:'Play 7, 6, 5, 4 on high E. Now move the line up twelve frets for this solo.',focus:18},
+  line:'High E17 · 19 · 18 · 17 · 16',test:'Find G♯ an octave lower on the high E string. Which fret is it?',opts:['Fret 4','Fret 5','Fret 6'],answer:0,string:1,explain:'Move twelve frets down from 16. The note name stays the same.',win:'Play 7, 6, 5, 4 on high E. Now move the line up twelve frets for this solo.',focus:18},
  {bar:26,title:'Coming home',cue:'Listen for the opening A shape again. Near the end, slide from C to C♯ on the A string.',
   ask:'Which bass line rises into C♯?',target:'C♯',hint:'Follow the first two notes. They should rise by one fret before the high A.',detail:'The bass rises from A-string fret 3 to fret 4. The higher A follows on the G string.',
-  line:'A3 · A4 · G2',test:'Play the same C to C♯ move one octave higher on the G string. Which frets?',opts:['4 to 5','5 to 6','6 to 7'],answer:1,explain:'G-string fret 5 is C. Raise it one fret to C♯.',win:'Slide from A3 to A4. Land on G2, then try the slide an octave higher at G5 to G6.',focus:34}
+  line:'A3 · A4 · G2',test:'Play the same C to C♯ move one octave higher on the G string. Which frets?',opts:['4 to 5','5 to 6','6 to 7'],answer:1,string:3,explain:'G-string fret 5 is C. Raise it one fret to C♯.',win:'Slide from A3 to A4. Land on G2, then try the slide an octave higher at G5 to G6.',focus:34}
 ];
 sections.forEach((s,i)=>{s.start=bt(s.bar);s.end=bt(sections[i+1]?.bar??bars.length)});
 const locate=t=>Math.max(0,sections.findLastIndex(s=>s.start<=t+.00001));
@@ -66,6 +66,7 @@ const recording=name=>isWind?scoreData.recording(name):portable?portable.sounds[
 const storageKey=portable?'riftbook.deal.copy.'+portable.id:Memory.keys[currentSong];
 const profile=(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')||portable?.settings||{}}catch{return portable?.settings||{}}})();
 profile.done=Array.isArray(profile.done)?profile.done:[];profile.cues=profile.cues||{};profile.attempts=profile.attempts||{};
+if(profile.playlist?.length||profile.teacher||Object.keys(profile.cues).length)document.body.classList.add('maker');
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(profile));return true}catch{return false}}
 let msgTimer;
 function notify(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('toast').hidden=true,3050)}

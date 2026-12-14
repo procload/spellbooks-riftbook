@@ -60,7 +60,7 @@
 .cut:not(:last-child):not([aria-current]):not(:has(+[aria-current])):after{content:'';height:1px;position:absolute;bottom:0;left:6px;right:6px;background:#dbdbcf}
 .cut:hover{background:#eaebde}
 .cut[aria-current]{background:#f7dcc2}
-.cutNum{font:1rem var(--mono);color:#75816e;justify-content:center}
+.cutNum{font:1rem var(--mono);color:#5f6b59;justify-content:center}
 .cut[aria-current] .cutNum,.cut[aria-current] b,.cut[aria-current] .cutLen{color:#9e3512}
 .cut.completed:not([aria-current]) .cutNum{color:#2a683f}
 .cutDesc{display:flex;flex-direction:column;gap:5px}
