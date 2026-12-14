@@ -4,7 +4,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
  const key=isBrown?'E':'A';
  let mode=resume?.mode??(!isBrown&&where==='study'?'like':'with');
  let showTab=false,exampleOpen=resume?.exampleOpen??false,target=null;
- let phrase=null,preview=null,previewIndex=0,rate=1,pausingFilm=false;
+ let phrase=null,preview=null,previewIndex=0,rate=resume?.rate??1,pausingFilm=false;
  const filmId=new URL(scoreData.map.sources[0].url).searchParams.get('v');
  const film=isBrown?{...BrownLesson.film,id:filmId}:{id:filmId,venue:'Rich Stadium',place:'Orchard Park, NY',date:'July 4, 1989',channel:'Grateful Dead'};
  const tape=source==='tape',local=source==='local';
@@ -610,7 +610,9 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
   jump(solo);reveal();
  };
  $('cToStudy').onclick=()=>{
-  const bar=lastBar,which=bar>=chart.solo&&bar<chart.solo+20?(bar>=chart.solo+10?4:2):0;
+  // Each Capitol solo maps to a separate pair of four-bar study phrases.
+  const part=score.parts[chart.read(time).m.part][1];
+  const which=part==='Solo II'?4:part==='Solo I'?2:0;
   modal.close();closeFilm?.();
   if(!$('watch').hidden)window.videoLesson.leave();
   pause();enterLesson();setView('tab');seekTo(sections[which].start);
@@ -707,7 +709,7 @@ function showConcert(autoplay=true,where=$('watch').hidden?'study':'start',sourc
    b.setAttribute('aria-pressed',String(rate===+b.dataset.tempo));
   }
  }
- syncRates(1);
+ syncRates(rate);
  for(const b of qa('.cRates button'))b.onclick=()=>{
   if(failed)return syncRates(+b.dataset.tempo);
   if(!ready)return;

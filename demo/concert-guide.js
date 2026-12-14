@@ -13,7 +13,7 @@ const ConcertGuide=(()=>{
    <p id="cCue"></p>
   </div>
   <div class="cActions">
-   <button id="cHear" title="Hear the exercise with a synthesized backing" aria-pressed="false"></button>
+   <button id="cHear" data-playing="false"></button>
    <button id="cLoopIt" title="Repeat these bars in the recording" aria-pressed="false">${icon('loop')}<span>Loop it</span></button>
    <button id="cShow" aria-expanded="false" aria-controls="cExample">${icon('tab')}<span>Show tab</span></button>
    <button id="cToSolo">Go to solo ${icon('right')}</button>
@@ -60,7 +60,8 @@ const ConcertGuide=(()=>{
   for(const b of qa('#cExercise button'))b.setAttribute('aria-current',String(+b.dataset.step===i));
  }
  function playing(active){
-  $('cHear').setAttribute('aria-pressed',String(active));
+  $('cHear').dataset.playing=String(active);
+  $('cHear').title=active?'Stop the example':'Hear the exercise with a synthesized backing';
   $('cHear').innerHTML=active?icon('pause')+'Stop':icon('speaker')+'Hear it';
  }
 

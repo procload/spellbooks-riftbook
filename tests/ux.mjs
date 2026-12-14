@@ -77,7 +77,7 @@ await check('concert: an exact bar link teaches an exercise even when the film i
   await click('#cHear');
   await page.waitForFunction(() => document.getElementById('cMode').textContent === 'Example');
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-  assert.equal(await loc('#cHear').getAttribute('aria-pressed'),'false');
+  assert.equal(await loc('#cHear').getAttribute('data-playing'),'false');
   await click('#cShow');
   await click('#cExercise button:last-child');
   await click('#cUnderstand');
@@ -90,6 +90,12 @@ await check('concert: an exact bar link teaches an exercise even when the film i
   await loc('#tabSurface').waitFor();
   assert.match(await loc('#studyCredit summary').innerText(), /Original exercise/);
   assert.equal(await loc('#modal').isVisible(),false);
+  assert.equal(await page.evaluate(() => sel), 2);
+  await page.goto(origin + '/lesson?song=brown-eyed-women&film=1&bar=63');
+  await click('#cLike');
+  await click('#cToStudy');
+  await loc('#tabSurface').waitFor();
+  assert.equal(await page.evaluate(() => sel), 4);
 });
 
 await check('concert: bad bar links keep the requested start or solo cue', async open => {
@@ -99,13 +105,17 @@ await check('concert: bad bar links keep the requested start or solo cue', async
     await page.goto(origin + '/lesson?song=brown-eyed-women&film=solo&bar=' + value);
     assert.equal(await loc('#cBar').textContent(), 'Bar 47');
   }
+  await page.goto(origin + '/lesson?song=deal&film=solo&bar=1');
+  assert.equal(await loc('#cBar').textContent(), 'Bar 1');
+  await page.goto(origin + '/lesson?song=deal&film=1&bar=64');
+  assert.equal(await loc('#cBar').textContent(), 'Bar 64');
   await page.goto(origin + '/lesson?song=deal&film=1&bar=-1');
   assert.equal(await loc('#cBar').textContent(), 'Bar 1');
   await page.evaluate(() => {AudioContext.prototype.resume = () => Promise.reject(new Error('Blocked audio'))});
   await loc('#cHear').click();
   await loc('#cHint').waitFor();
   assert.match(await loc('#cHint').innerText(), /Example audio unavailable/);
-  assert.equal(await loc('#cHear').getAttribute('aria-pressed'),'false');
+  assert.equal(await loc('#cHear').getAttribute('data-playing'),'false');
 });
 
 await check('names: the three views are Watch, Tab and Practice in every song', async open => {

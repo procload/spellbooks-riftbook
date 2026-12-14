@@ -77,6 +77,20 @@ try {
       return r.fulfill({status:range ? 206 : 200, headers, contentType:'audio/wav', body});
     });
     await shot('songbook');
+    // If the new source rejects the embed before ready, keep the speed for
+    // Hear it and a retry on the same performance's audio.
+    await page.goto(origin + '/lesson?song=brown-eyed-women&film=audio&bar=50');
+    await page.waitForFunction(() => document.querySelector('#cMedia')?.currentTime > 100);
+    assert.equal(await loc('#cBar').innerText(), 'Bar 50');
+    await click('.cRates [data-tempo="0.5"]');
+    if (await loc('#cSwitch').isHidden()) await click('#cMore');
+    await click('#cSwitch');
+    await loc('#cRetry').waitFor();
+    assert.equal(await loc('.cRates [data-tempo="0.5"]').getAttribute('aria-pressed'), 'true');
+    await click('#cLoopIt');
+    await page.waitForFunction(() => document.querySelector('#cMedia')?.currentTime > 100);
+    assert.equal(await loc('#cMedia').evaluate(el => el.playbackRate), .5);
+    await page.goto(origin + '/');
     // Maker material has its own page. The songbook keeps to songs and progress.
     assert.equal(await loc('header .sourceCode').count(), 0);
     await click('.makeLink');
@@ -159,10 +173,10 @@ try {
       await click('#cHear');
       await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example');
       await click('#cShow');
-      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'true');
+      assert.equal(await loc('#cHear').getAttribute('data-playing'), 'true');
       assert.match(await loc('#cExerciseCredit summary').textContent(), /Original exercise by Riftbook/);
       await click('#cUnderstand');
-      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
+      assert.equal(await loc('#cHear').getAttribute('data-playing'), 'false');
       await click('#cView');
       await click('#cShow');
       await loc('#cPosition').selectOption('12');
@@ -176,11 +190,11 @@ try {
       await click('#cHear');
       await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example');
       await loc('#cMedia').evaluate(el => el.play());
-      await page.waitForFunction(() => document.querySelector('#cHear').getAttribute('aria-pressed') === 'false');
+      await page.waitForFunction(() => document.querySelector('#cHear').getAttribute('data-playing') === 'false');
       await click('#cHear');
       await click('#cSwitch');
       await loc('#cRetry').waitFor();
-      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
+      assert.equal(await loc('#cHear').getAttribute('data-playing'), 'false');
       if (brown) {
         // A matching synthetic reference exercises the real Worker and decoder.
         // The shipped Capitol reference is checked separately by its digest.
@@ -334,7 +348,7 @@ try {
       await page.waitForFunction(() => document.querySelector('#cMode').textContent === 'Example');
       assert.equal(await page.evaluate(() => testFilm.state), 2);
       await page.evaluate(() => testFilm.playVideo());
-      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
+      assert.equal(await loc('#cHear').getAttribute('data-playing'), 'false');
       await click('#cLoopIt');
       await click('#cUnderstand');
       assert.deepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','9'] : ['12','13']);
@@ -364,7 +378,7 @@ try {
       assert.notDeepEqual(await loc('.cStep b').allTextContents(), brown ? ['9','12'] : ['9','13']);
       await click('#cHear');
       await click('.cRates [data-tempo="0.5"]');
-      assert.equal(await loc('#cHear').getAttribute('aria-pressed'), 'false');
+      assert.equal(await loc('#cHear').getAttribute('data-playing'), 'false');
       assert.equal(await loc('.cRates [data-tempo="0.5"]').getAttribute('aria-pressed'), 'true');
       await loc('#cPosition').selectOption('12');
       await loc('#cDegree').selectOption('0');

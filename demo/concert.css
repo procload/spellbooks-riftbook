@@ -316,7 +316,7 @@
 .cActions button{min-height:42px;border-radius:10px;padding:6px 13px;gap:6px;font-size:.94rem;border:1px solid var(--line);background:#fffdf7}
 .cActions .ic{width:19px;height:19px}
 .cActions #cHear,.cActions #cHear[hidden]+#cLoopIt{background:var(--concert-ink);color:var(--cream);border-color:var(--concert-ink)}
-.cActions #cHear[aria-pressed=true],.cActions #cLoopIt[aria-pressed=true]{color:white;background:var(--clay);border-color:var(--clay)}
+.cActions #cHear[data-playing=true],.cActions #cLoopIt[aria-pressed=true]{color:white;background:var(--clay);border-color:var(--clay)}
 .cActions #cShow[aria-expanded=true]{background:#faf0df;border-color:#bf896d}
 #cHint,#cExample{grid-column:1/-1}
 #cHint{color:var(--hot);font-size:.88rem}
