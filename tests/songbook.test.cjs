@@ -86,3 +86,61 @@ test('the CI production command refuses a preview branch before invoking Wrangle
     cwd: path.join(__dirname, '..'), env: { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'topic' }, stdio: 'pipe'
   }), /requires a main build/);
 });
+
+const Words = require('../demo/words.js');
+
+test('exercise text spells positions out and never leaves string and fret shorthand', () => {
+  assert.equal(Words.positions('Start on D11, then G9.'), 'Start on D string 11, then G string 9.');
+  assert.equal(Words.positions('Let G0 ring'), 'Let open G ring');
+  // Chord names, sharps and keys are left alone.
+  // Chord names with sharps and plain keys are left alone.
+  for (const text of ['C♯7 to F♯m', 'A major', 'E7♯9']) assert.equal(Words.positions(text), text);
+  const lessons = { deal: 'lesson.js', brown: 'brown.js', wind: 'wind.js' };
+  for (const file of Object.values(lessons)) {
+    const fields = [...read(file).matchAll(/(?:line|test|explain|win|detail):'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]);
+    assert.ok(fields.length >= 6, file + ' has exercise text');
+    for (const field of fields) assert.doesNotMatch(Words.positions(field), /(?<![\w♯♭])[EADGB]\d{1,2}(?![\w♯♭°])/, file + ': ' + field);
+  }
+});
+
+test('a starting shape reads as strings and frets for the fretboard question', () => {
+  assert.deepEqual(Words.shape('D11 · G9 · B10'), [[4, 11], [3, 9], [2, 10]]);
+  assert.deepEqual(Words.shape('D11 · 10 · 9, A12'), [[4, 11], [4, 10], [4, 9], [5, 12]]);
+  assert.deepEqual(Words.shape('no positions here'), []);
+});
+
+test('progress is described by what was found, in plain words', () => {
+  assert.equal(Words.status.independent, 'Found by ear');
+  assert.equal(Words.status.new, 'Not yet');
+  for (const label of Object.values(Words.status)) assert.doesNotMatch(label, /unaided|failed|wrong|missed/i);
+  assert.match(Words.finish(false), /by ear/);
+  assert.match(Words.finish(true), /hint/);
+  const plan = Memory.plan({ attempts: { 4: { review: true } }, done: [0] }, {});
+  assert.doesNotMatch(JSON.stringify(plan), /unaided/i);
+});
+
+test('progress dots show found, tried and untouched phrases', () => {
+  const html = Memory.dots({ done: [0, 2], attempts: { 0: {}, 1: { review: true }, 2: {} } }, 6);
+  assert.equal((html.match(/<i/g) || []).length, 6);
+  assert.equal((html.match(/class="found"/g) || []).length, 2);
+  assert.equal((html.match(/class="tried"/g) || []).length, 1);
+  assert.equal((Memory.dots({}, 6).match(/class="(found|tried)"/g) || []).length, 0);
+});
+
+test('every phrase names the string its fretboard question is asked on', () => {
+  for (const file of ['lesson.js', 'brown.js', 'wind.js']) {
+    const strings = [...read(file).matchAll(/answer:[^}]*?,\s*string:\s*(\d)/g)].map(m => +m[1]);
+    assert.equal(strings.length, 6, file);
+    for (const s of strings) assert.ok(s >= 1 && s <= 6);
+  }
+});
+
+test('the first-steps script and the calm stylesheet ship with every page that needs them', () => {
+  const build = readFileSync(path.join(__dirname, '../tools/build.mjs'), 'utf8');
+  for (const file of ['words.js', 'path.js', 'calm.css', 'make.html']) assert.ok(build.includes("'" + file + "'"), file);
+  for (const page of ['index.html', 'lesson.html', 'make.html']) {
+    assert.match(read(page), /calm\.css/);
+    assert.match(read(page), /prefers-color-scheme:dark/);
+  }
+  assert.match(read('calm.css'), /@media \(prefers-color-scheme:dark\)/);
+});

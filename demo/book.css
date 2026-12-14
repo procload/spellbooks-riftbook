@@ -48,7 +48,7 @@
 .wind .jacket h2{font-size:9.4cqw;line-height:.92;letter-spacing:-.046em;-webkit-text-stroke:.1cqw;margin-top:3.35cqw}
 @media(min-width:761px){
  .poster{aspect-ratio:1.47}
- .gig{font-size:clamp(10px,2.9cqw,14px)}
+ .gig{font-size:clamp(12px,2.9cqw,14px)}
  .jacket{top:11%}
  .musician{font-size:5.4cqw}
  .strip{padding:0 14px;gap:10px;height:65px;font-size:.92rem}
@@ -60,7 +60,7 @@
  .strip{padding:0 10px;gap:7px;font-size:.8rem}
  .strip .speed{padding-left:7px}
  .preview{height:34px;width:34px}
- .shelf .gig{font-size:clamp(.57rem,3.45cqw,.68rem)}
+ .shelf .gig{font-size:12px}
  .shelf .strip{gap:6px;padding:0 9px}
  .shelf .strip .key,.shelf .strip .speed{font-size:.78rem}
  .shelf .strip .speed{padding-left:6px}
@@ -123,7 +123,7 @@
 }
 @media(max-width:890px){
  .lessonTop .topTools{gap:10px}.shelfHeading{margin:23px 0 17px}
- .strip .key,.strip .speed{font-size:.9rem}.gig{font-size:clamp(.68rem,2.43cqw,.93rem)}
+ .strip .key,.strip .speed{font-size:.9rem}.gig{font-size:clamp(12px,2.43cqw,.93rem)}
  .planCard{margin-bottom:0}.carry h2{font-size:1.37rem}
 }
 @media(max-width:760px){

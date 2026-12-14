@@ -15,6 +15,7 @@
     "build": "node tools/build.mjs",
     "test": "node --test tests/*.test.cjs",
     "test:browser": "node tests/browser.mjs",
+    "test:ux": "node tests/ux.mjs",
     "ci:build": "npm test && npm run build",
     "ci:check": "wrangler deploy --dry-run",
     "ci:deploy": "node tools/deploy-cloudflare.mjs && npm run check-production",

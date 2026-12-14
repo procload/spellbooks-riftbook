@@ -147,6 +147,8 @@ try {
         await click('#cPlay');
         await loc('#cGuide').selectOption('both');
         await loc('#cTab .cGroup span').first().click();
+        // Review tools wait behind More so the film has the screen.
+        if (await loc('#cMore').getAttribute('aria-expanded') !== 'true') assert.ok(await loc('#flag').isHidden());
         await click('#cMore');
         await click('#flag');
         assert.match(await loc('.spot').innerText(), /0:52/);
