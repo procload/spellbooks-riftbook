@@ -97,7 +97,8 @@ h1{font:700 clamp(5.2rem,7.8vw,6.9rem)/.95 var(--display);-webkit-text-stroke:2p
 .paging span{text-align:center;min-width:92px}
 .notation{height:221px;position:relative;flex-grow:1;min-height:202px}
 #tabSurface,#neckSurface{position:absolute;inset:0}
-.staff{position:absolute;left:29px;right:3px;top:31%;bottom:15%;border-right:1px solid #737c70;touch-action:pan-y;cursor:crosshair}
+.staff{position:absolute;left:29px;right:3px;top:31%;bottom:15%;border-right:1px solid #737c70;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.staff.scrubbing{cursor:grabbing}
 .stringNames{position:absolute;left:3px;top:31%;bottom:15%;font:400 .93rem/1 var(--mono)}
 .stringNames span{position:absolute;top:0;transform:translateY(-50%)}
 .stringNames span:nth-child(2){top:20%}.stringNames span:nth-child(3){top:40%}.stringNames span:nth-child(4){top:60%}.stringNames span:nth-child(5){top:80%}.stringNames span:nth-child(6){top:100%}

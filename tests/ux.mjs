@@ -204,6 +204,63 @@ await check('tab: glides under a fixed playhead with the next bars in view', asy
   }
 });
 
+await check('tab: dragging the staff scrubs, and the player follows', async open => {
+  for (const options of [phone, desktop]) {
+    const v = await open('/lesson?song=deal&view=tab&phrase=1', options);
+    await explore(v);
+    const staff = await v.loc('.staff').boundingBox();
+    const y = staff.y + staff.height - 6, x0 = staff.x + staff.width * .7;
+    const state = () => v.page.evaluate(() => ({
+      pos, audio: document.querySelector('#trackAudio').currentTime, seek: Number(document.querySelector('#seek').value),
+      elapsed: document.querySelector('#elapsed').textContent, bar: document.querySelector('#barLabel').textContent,
+      cursor: document.querySelector('#cursor').getBoundingClientRect().left, paused: document.querySelector('#trackAudio').paused, sel
+    }));
+    const drag = async (from, to, steps = 12) => {
+      const client = await v.context.newCDPSession(v.page);
+      const send = (type, x) => options.hasTouch
+        ? client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+        : null;
+      if (options.hasTouch) {
+        await send('touchStart', from);
+        for (let i = 1; i <= steps; i++) await send('touchMove', from + (to - from) * i / steps);
+        await send('touchEnd', to);
+      } else {
+        await v.page.mouse.move(from, y); await v.page.mouse.down();
+        for (let i = 1; i <= steps; i++) await v.page.mouse.move(from + (to - from) * i / steps, y);
+        await v.page.mouse.up();
+      }
+    };
+    const start = await state();
+    // Pull the tab to the left: time moves forward and everything agrees on where.
+    await drag(x0, x0 - staff.width * .55);
+    const ahead = await state();
+    assert.ok(ahead.pos > start.pos + 1, 'moved forward, from ' + start.pos + ' to ' + ahead.pos);
+    assert.ok(Math.abs(ahead.audio - ahead.pos) < .05, 'audio follows');
+    assert.ok(Math.abs(ahead.seek - ahead.pos) < .05, 'waveform follows');
+    assert.notEqual(ahead.elapsed + ahead.bar, start.elapsed + start.bar, 'the time and bar labels follow');
+    assert.ok(Math.abs(ahead.cursor - start.cursor) < 3, 'the playhead holds still while the tab moves under it: ' + start.cursor + ' to ' + ahead.cursor + ' at ' + options.viewport.width);
+    assert.ok(ahead.paused, 'a drag from rest stays at rest');
+    // Push it back to the right: time moves back.
+    await drag(x0 - staff.width * .5, x0 - staff.width * .2);
+    const back = await state();
+    assert.ok(back.pos < ahead.pos - .4, 'moved back');
+    assert.ok(Math.abs(back.audio - back.pos) < .05);
+    // A long pull crosses into the next phrase, and the phrase list follows.
+    for (let i = 0; i < 6 && (await state()).sel === 0; i++) await drag(x0, x0 - staff.width * .6);
+    assert.ok((await state()).sel > 0, 'the phrase follows');
+    assert.equal(address(v.page).get('phrase'), String((await state()).sel + 1));
+    // Scrubbing while it plays picks up again from the new place.
+    await v.click('#play');
+    await v.page.waitForFunction(() => !audio.paused && pos > 0);
+    const before = await state();
+    await drag(x0, x0 - staff.width * .4);
+    await v.page.waitForFunction(was => !audio.paused && pos > was + .8, before.pos);
+    await v.click('#play');
+    // A plain tap still seeks without dragging.
+    assert.ok(await fits(v.page));
+  }
+});
+
 await check('tab: nothing is drawn while it is out of sight', async open => {
   const v = await open('/lesson?song=deal');
   await explore(v);

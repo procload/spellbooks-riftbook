@@ -214,7 +214,7 @@ function pluck(n,watchExercise=false){
 // always in view. Each bar is as wide as its notes need. With reduced motion
 // the strip steps a bar at a time and the playhead does the moving.
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let strip=null,lastBar=-1,lastAt=-2;
+let strip=null,lastBar=-1,lastAt=-2,scrubbing=null;
 function invalidate(){page=-1;strip=null;lastBar=-1}
 function stepBar(dir){
  const now=atBar(pos);
@@ -274,20 +274,51 @@ function drawTab(){
  roll.style.width=total+'px';
  const cursor=document.createElement('div');cursor.id='cursor';staff.append(cursor);
  strip={view,total,left,map,roll,cursor,offset:0,height:staff.clientHeight};
- // A tap within a finger's width of a fret number counts as that number. Anywhere else moves the playhead.
- staff.onpointerdown=e=>{
-  if(e.target.closest('button'))return;
+ // A drag pulls the tab under the playhead like tape, and the audio, waveform and phrase follow.
+ // A tap within a finger's width of a fret number counts as that number. Any other tap moves the playhead.
+ let hold=null;
+ const tap=e=>{
   const box=staff.getBoundingClientRect(),x=e.clientX-box.left+strip.offset,y=e.clientY-box.top;
   let near=null,best=16;
   for(const q of cached){const d=Math.hypot(q.x-x,q.y*box.height-y);if(d<best){best=d;near=q}}
   if(near){touchNote(near.n);return}
   seekTo(map.reduce((q,p)=>Math.abs(p.x-x)<Math.abs(q.x-x)?p:q).t)
  };
+ staff.onpointerdown=e=>{
+  if(e.target.closest('button')||(e.pointerType==='mouse'&&e.button))return;
+  hold={id:e.pointerId,x:e.clientX,from:xAt(pos).x,moved:false,playing:!audio.paused};
+ };
+ staff.onpointermove=e=>{
+  if(!hold||e.pointerId!==hold.id||!strip)return;
+  const dx=e.clientX-hold.x;
+  if(!hold.moved){
+   if(Math.abs(dx)<8)return;
+   hold.moved=true;hold.x=e.clientX;scrubbing=xAt(pos).x-strip.offset;
+   try{staff.setPointerCapture(e.pointerId)}catch{}
+   if(hold.playing)pause();stopShort();staff.classList.add('scrubbing');
+   return;
+  }
+  seekTo(timeAt(clamp(hold.from-dx,0,strip.total)));
+ };
+ const release=e=>{
+  if(!hold||e.pointerId!==hold.id)return;
+  const h=hold;hold=null;
+  if(!h.moved){if(e.type==='pointerup')tap(e);return}
+  if(strip)strip.pin=scrubbing;
+  scrubbing=null;staff.classList.remove('scrubbing');
+  if(h.playing)play();else render();
+ };
+ staff.onpointerup=staff.onpointercancel=release;
  markLoop();lastAt=-2;
 }
 function xAt(time){
  const map=strip.map,j=Math.max(0,map.findLastIndex(n=>n.t<=time+.00001)),n=map[j],v=map[j+1]||n;
  return {x:n.x+clamp((time-n.t)/(v.t-n.t||1),0,1)*(v.x-n.x),at:n.t};
+}
+// The time under a point on the roll, the reverse of xAt.
+function timeAt(x){
+ const map=strip.map,j=Math.max(0,map.findLastIndex(n=>n.x<=x+.01)),n=map[j],v=map[j+1]||n;
+ return n.t+clamp((x-n.x)/(v.x-n.x||1),0,1)*(v.t-n.t);
 }
 function markLoop(){
  if(!strip)return;
@@ -298,13 +329,16 @@ function placeCursor(){
  const s=strip;if(!s)return;
  const {x,at}=xAt(pos),max=Math.max(0,s.total-s.view),lead=s.view*.22;
  let target=s.offset;
- if(calm.matches){target=s.left[atBar(pos)]-10;if(x-target>s.view*.92)target=x-s.view*.5}
+ if(scrubbing!==null)target=x-scrubbing;
+ else if(calm.matches){target=s.left[atBar(pos)]-10;if(x-target>s.view*.92)target=x-s.view*.5}
  else if(rolling)target=x-lead;
+ // After a drag the playhead stays where the finger left it, until playback or another seek moves it.
+ else if(s.pin!=null&&Math.abs(x-s.offset-s.pin)<2)target=s.offset;
  else if(x-s.offset<s.view*.06||x-s.offset>s.view*.86)target=x-lead;
  target=clamp(target,0,max);
  const d=target-s.offset;
- s.offset=rolling&&!calm.matches&&Math.abs(d)>.5&&Math.abs(d)<s.view*1.5?s.offset+d*.14:target;
- s.roll.classList.toggle('gliding',rolling);
+ s.offset=scrubbing===null&&rolling&&!calm.matches&&Math.abs(d)>.5&&Math.abs(d)<s.view*1.5?s.offset+d*.14:target;
+ s.roll.classList.toggle('gliding',rolling||scrubbing!==null);
  s.roll.style.transform='translate3d('+(-s.offset).toFixed(1)+'px,0,0)';
  s.cursor.style.left=(x-s.offset).toFixed(1)+'px';
  const key=at+'|'+(pos<at+.6);
