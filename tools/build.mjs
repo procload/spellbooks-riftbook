@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { validate } from '../engine/lesson.cjs';
 import { checkPublication, catalog, guideCredit } from './public-lessons.mjs';
 import { inlinePlayer } from './inline-player.mjs';
+import { readTokens } from './tokens.mjs';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const read = file => readFileSync(file, 'utf8');
@@ -14,9 +15,10 @@ const hash = (data, format = 'hex') => createHash('sha256').update(data).digest(
 // Only these sources and reviewed media can enter the Worker. Never recursively
 // copy a checkout, a user's work directory, or even the whole demo directory.
 checkPublication();
+const { css } = readTokens();
 const files = [
   'positions.js', 'coach.js', 'concert-guide.js',
-  'index.html', 'lesson.html', 'make.html', 'main.css', 'book.css', 'concert.css', 'session.css', 'calm.css',
+  'index.html', 'lesson.html', 'make.html', 'book.css', 'concert.css', 'session.css', 'calm.css',
   'brown.js', 'chapters.js', 'concert-score.js', 'concert.js', 'editor.js', 'lesson.js',
   'match-panel.js', 'memory.js', 'panels.js', 'path.js', 'player.js', 'practice.js', 'sample-worklet.js',
   'select.js', 'session.js', 'songbook.js', 'sound-match.js', 'transfer.js', 'words.js'
@@ -24,6 +26,7 @@ const files = [
 rmSync('dist', { recursive: true, force: true });
 for (const dir of ['', 'fonts', 'audio/bew']) mkdirSync('dist/' + dir, { recursive: true });
 for (const file of files) writeFileSync('dist/' + file, read('demo/' + file));
+writeFileSync('dist/main.css', css + '\n' + read('demo/main.css'));
 for (const [file, { sha256: expected }] of Object.entries(json('demo/assets.json'))) {
   if (!/^(?:audio\/(?:bew\/)?[\w-]+\.mp3|fonts\/[\w-]+\.(?:txt|ttf)|(?:deal|cabin)\.webp|pick\.svg|capitol\.bin)$/.test(file)) {
     throw Error('Unexpected asset path');

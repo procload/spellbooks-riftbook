@@ -62,6 +62,15 @@ try {
     assert.match(await page.title(), /Songbook/);
     assert.equal(await loc('.poster').count(), songs.length);
     assert.match(await loc('#countLabel').innerText(), /2 songs/);
+    const [cream, radius, text, corners] = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return ['--foundation-cream', '--foundation-radius-lg', '--cream', '--r']
+        .map(name => root.getPropertyValue(name).trim());
+    });
+    assert.match(cream, /^#[\da-f]{6}$/i, 'the local cream pin is missing from the build');
+    assert.equal(radius, '', 'panel corners belong to the songbook');
+    assert.equal(text, cream);
+    assert.equal(corners, width === 390 ? '13px' : '16px');
     // Model the Archive's byte ranges at a mid-concert solo cue
     // so seeking the test track works before the full file is buffered.
     const bytes = readFileSync(concertWav);
