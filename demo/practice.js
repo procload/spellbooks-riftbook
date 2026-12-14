@@ -147,6 +147,8 @@ function showTrial(){
     // A slower pair the page chose is not a hint. A wrong take, or one carried over from an earlier miss, is.
     const help=u.neckMiss||u.wrong||(u.easy&&!u.carry);
     profile.attempts[sel]={review:false,help,...(u.carry&&!help?{slow:true}:{}),at:Date.now()};
+    // The three phrases are finished the first time all are found. A later miss does not reopen them.
+    if(profile.plan&&Memory.planDone(profile))profile.plan.done=true;
     save();highlightList()}u.stage='won';showTrial()
   }
  }else{

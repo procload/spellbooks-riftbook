@@ -230,6 +230,13 @@ test('a finished three-phrase practice is acknowledged and points to the next op
   // A miss on a phrase found earlier is a recent attempt, not a find.
   for (const miss of [{ review: true, help: true, at: 20 }, { needsFret: true, help: true, at: 20 }])
     assert.equal(Memory.planDone({ ...after, attempts: { ...after.attempts, 3: miss } }), false);
+  // Once marked finished, a later miss does not reopen the three, and the next phrase is still offered.
+  const missed = { ...after, plan: { ...after.plan, done: true }, attempts: { ...after.attempts, 3: { review: true, help: true, at: 20 } } };
+  assert.equal(Memory.planDone(missed), true);
+  assert.equal(Memory.plan(source, missed).nextOpen, 1);
+  assert.match(Memory.plan(source, missed).message, /^Three-phrase practice complete/);
+  // A time stored as text still compares as a number.
+  assert.equal(Memory.planDone({ ...after, plan: { sequence: [0, 3, 5], at: '10' } }), true);
   for (const bad of [undefined, {}, { plan: {} }, { plan: { sequence: [] } }, { plan: { sequence: 'abc' } }]) assert.equal(Memory.planDone(bad), false);
 });
 

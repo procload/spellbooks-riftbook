@@ -640,6 +640,7 @@ await check('three-phrase practice: survives a reload, names a slower take hones
     if (n === 1) { await v.click('#proceed'); await v.page.waitForFunction(k => sel === k && trial.stage === 'listen', plan[2]); }
   }
   assert.match(await v.loc('.finishLine').innerText(), /Three-phrase practice complete/);
+  assert.equal(await v.page.evaluate(() => profile.plan.done), true, 'the finish is remembered');
   assert.match(await v.loc('#proceed').innerText(), /Next phrase/, 'the rest of this song is still offered');
   assert.equal(await v.loc('#practice .handoff').count(), 0);
   // A reload after the third phrase is plain practice, not the three begun again.
@@ -734,8 +735,10 @@ await check('wording: credits, labels and note names speak to the learner', asyn
   assert.doesNotMatch(await brown.loc('#studyCredit summary').innerText(), /checked/i);
   assert.match(await brown.loc('#studyCredit details').evaluate(e => e.textContent), /not a transcription of the performance/);
   // The same fret has one name under the same harmony.
-  const names = await v.page.evaluate(() => notes.filter(n => /^[CF]#/.test(bars[atBar(n[0])][1])).map(n => noteName(n, bars[atBar(n[0])][1])));
+  const names = await v.page.evaluate(() => notes.filter(n => /^[CF]#(?!m(?!aj)|dim)/.test(bars[atBar(n[0])][1])).map(n => noteName(n, bars[atBar(n[0])][1])));
   assert.ok(names.includes('E♯') && !names.includes('F'));
+  // Minor and diminished harmony keeps the plain name.
+  assert.deepEqual(await v.page.evaluate(() => { const n = notes.find(n => (tuning[n[1]] + (n[4] ?? n[2])) % 12 === 5); return ['C#7', 'F#', 'F#maj7', 'C#m', 'F#m7', 'C#dim', 'A7'].map(c => noteName(n, c)); }), ['E♯', 'E♯', 'E♯', 'F', 'F', 'F', 'F']);
   // The speed button keeps its width, so the waveform beside it does not move.
   const before = (await v.loc('#seek').boundingBox()).width;
   await v.page.evaluate(() => changeSpeed(.75));

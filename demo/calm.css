@@ -102,6 +102,7 @@ footer .makeLink{color:inherit;text-underline-offset:3px;white-space:nowrap}
  html{color-scheme:dark}
  :root{--paper:#0f1812;--panel:#18241c;--ink:#ebe7d8;--moss:#a9b4a3;--stick:#7c8878;--line:#34443a;--clay:#c9572e;--hot:#f0946a;--peach:#5b3524}
  .record,.projection,.poster,.cInfo,.cCinema,.neck,.askNeck,.sample:first-child{--paper:#f0eee9;--panel:#f9f7f0;--ink:#152d20;--moss:#516052;--stick:#8a9483;--line:#c6c8ba;--clay:#ba4b25;--hot:#af3e16;--peach:#f9dcba}
+ /* calm.css loads after concert.css, so these win over its light defaults at equal weight. */
  #modal.concert,.bew #modal.concert{--concert-ink:#24503d;--concert-line:#34443a;--c-surface:#1f2c23;--c-active:#4a2d1f;--c-hover:#2a3a2f}
  .cStep[aria-current=true] b{background:#b5451d}
  #soundPanel select,#cSection{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 7l5 5 5-5' fill='none' stroke='%23ebe7d8' stroke-width='1.6'/%3E%3C/svg%3E")}

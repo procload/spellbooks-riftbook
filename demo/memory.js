@@ -21,9 +21,11 @@ const Memory=(()=>{
  }
  // A three-phrase practice is finished once each of its phrases has been found since it began.
  // Found since a moment: a later miss on a phrase found earlier writes a new time, but is not a find.
- const foundSince=(dest,i,since)=>{const a=dest?.attempts?.[i];return !!dest?.done?.includes(i)&&!!a&&!a.review&&!a.needsFret&&(a.at||0)>=(since||0)};
+ const foundSince=(dest,i,since)=>{const a=dest?.attempts?.[i];return !!dest?.done?.includes(i)&&!!a&&!a.review&&!a.needsFret&&(Number(a.at)||0)>=(Number(since)||0)};
  function planDone(dest){
   const pl=dest?.plan;
+  // Once the three have been found the practice stays finished, whatever is missed afterwards.
+  if(pl?.done===true&&Array.isArray(pl.sequence)&&pl.sequence.length>0)return true;
   return !!pl&&Array.isArray(pl.sequence)&&pl.sequence.length>0&&pl.sequence.every(i=>foundSince(dest,i,pl.at));
  }
  // The three phrases remembered in this song, while they are well formed.
